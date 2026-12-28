@@ -1,7 +1,7 @@
 // Drei Karten ziehen.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MINKA, calls, fakeShare, heading, home, open, turned } from './helpers.js';
+import { MINKA, calls, fakeShare, heading, home, open, shareLink, turned } from './helpers.js';
 
 const TRIO = '#19-sonne,kelche-01,staebe-02';
 
@@ -30,7 +30,7 @@ test('Drei Karten: umdrehen, lesen, teilen, neu mischen', async (t) => {
   assert.match(page.url(), /\/drei-karten\/#[\w-]+,[\w-]+,[\w-]+$/);
 
   await fakeShare(page, { share: 'ok' });
-  await page.click('#share');
+  await shareLink(page);
   assert.deepEqual(await calls(page), [['share', page.url()]]);
   await page.click('header a[hreflang=en]');
   await page.waitForURL('**/en/three-cards/#*');

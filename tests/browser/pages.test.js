@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import { MINKA, all, axeClean, calls, fakeShare, heading, home, open, opened, overflow, ownPicture, saveMinka, serveOutdated, site } from './helpers.js';
+import { MINKA, all, axeClean, calls, fakeShare, heading, home, open, opened, overflow, ownPicture, saveMinka, shareLink, serveOutdated, site } from './helpers.js';
 
 // Die Kartenseiten haben denselben Aufbau, deshalb genügen im Browser einige mit kurzem und langem Namen.
 const samples = ['karten/der-narr/', 'karten/das-rad-des-schicksals/', 'karten/koenigin-der-schwerter/', 'en/cards/the-high-priestess/', 'en/cards/king-of-pentacles/'];
@@ -74,14 +74,14 @@ test('Übersicht zeigt 78 Karten und öffnet die Seite der gewählten', async (t
 test('Kartenseite: Teilen verweist ohne eigene Katze auf die Seite, mit ihr auf die Karte mit Katze', async (t) => {
   const { page, problems } = await open(t, 'en/cards/the-sun/');
   await fakeShare(page, { share: 'ok' });
-  await page.click('#share');
+  await shareLink(page);
   assert.deepEqual(await calls(page), [['share', page.url()]]);
   await saveMinka(page);
   await page.reload();
   await page.waitForFunction(() => document.querySelector('h1').textContent === 'Minka as The Sun');
   await ownPicture(page, '.card img');
   await fakeShare(page, { share: 'ok' });
-  await page.click('#share');
+  await shareLink(page);
   assert.deepEqual(await calls(page), [['share', `${home}en/#19-sonne${MINKA}`]]);
   assert.deepEqual(problems, []);
 });
@@ -90,26 +90,26 @@ test('Karte teilen führt in jedem Browser zu einem Link', async (t) => {
   const { page } = await open(t, `#19-sonne${MINKA}`);
   await opened(page);
   const url = page.url();
-  const label = () => page.locator('#share').innerText();
+  const label = () => page.locator('#send-link').innerText();
   const field = page.locator('.link');
 
   await fakeShare(page, { share: 'ok', clipboard: 'ok' });
-  await page.click('#share');
+  await shareLink(page);
   assert.deepEqual(await calls(page), [['share', url]], 'Teilen-Menü');
 
   await fakeShare(page, { share: 'AbortError', clipboard: 'ok' });
-  await page.click('#share');
+  await shareLink(page);
   assert.deepEqual(await calls(page), [['share', url]], 'Abbrechen kopiert nichts');
-  assert.equal(await label(), 'Karte teilen');
+  assert.equal(await label(), 'Link teilen');
 
   await fakeShare(page, { share: 'NotAllowedError', clipboard: 'ok' });
-  await page.click('#share');
-  await page.waitForFunction(() => document.getElementById('share').textContent === 'Link kopiert');
+  await shareLink(page);
+  await page.waitForFunction(() => document.getElementById('send-link').textContent === 'Link kopiert');
   assert.deepEqual(await calls(page), [['share', url], ['clipboard', url]], 'Menü verboten: kopieren');
 
   for (const clipboard of ['NotAllowedError', undefined]) {
     await fakeShare(page, { clipboard });
-    await page.click('#share');
+    await shareLink(page);
     await field.waitFor();
     assert.equal(await field.inputValue(), url, 'Zwischenablage gesperrt: Link zum Kopieren');
     assert.equal(await field.evaluate((input) => input.selectionEnd - input.selectionStart), url.length);

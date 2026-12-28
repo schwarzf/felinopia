@@ -2,7 +2,7 @@
 
 // Seite einer einzelnen Karte: Eine gespeicherte eigene Katze übernimmt auch hier die Hauptrolle.
 (() => {
-  const { lang, base, titleWithCat, enableShare } = window.Page;
+  const { lang, base, titleWithCat } = window.Page;
   const cardPage = document.querySelector('[data-card]');
   const { load, toHash, render } = window.OwnCat;
   const { card: id, name } = cardPage.dataset;
@@ -20,6 +20,12 @@
       picture.alt = title.textContent;
     }).catch(() => { /* Vorlage nicht geladen: normale Karte bleibt stehen */ });
   }
-  enableShare(share, () => ({ title: title.textContent, url: shown ? home.href + toHash(id, shown) : location.href }));
+  window.Sharing.attach(share, () => ({
+    cards: [{ id, name }],
+    cat: shown,
+    text: cardPage.querySelector('blockquote').textContent,
+    file: location.pathname.split('/').at(-2),
+    link: (sharedCat) => (sharedCat ? home.href + toHash(id, sharedCat) : location.pathname),
+  }));
   share.hidden = false;
 })();

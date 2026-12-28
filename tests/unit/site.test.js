@@ -102,6 +102,10 @@ test('Die Datenschutzerklärung nennt jeden Eintrag im Browserspeicher', () => {
   for (const page of ['datenschutz/', 'en/privacy/']) for (const key of ['cat', 'theme', 'sound', 'katzentarot-album']) assert.match(html[page], new RegExp(`[„“]${key}[“”]`), `${page}: ${key}`);
 });
 
+test('Die Datenschutzerklärung nennt die Plattformen zum Teilen', () => {
+  for (const page of ['datenschutz/', 'en/privacy/']) for (const name of ['WhatsApp', 'Facebook', 'Pinterest']) assert.ok(html[page].includes(name), `${page}: ${name}`);
+});
+
 test('Die Datenschutzerklärung nennt alles, was von der eigenen Katze gespeichert wird', () => {
   for (const word of ['Fell', 'Muster', 'Felllänge', 'Alter', 'Augenfarbe', 'Namen']) assert.ok(html['datenschutz/'].includes(word), word);
   for (const word of ['coat', 'pattern', 'coat length', 'age', 'eye colour', 'name']) assert.ok(html['en/privacy/'].includes(word), word);
@@ -145,6 +149,37 @@ test('Das Album ist von jeder Seite aus erreichbar, ohne JavaScript bleibt es le
   for (const page of ['album/', 'en/album/']) {
     assert.equal(html[page].match(/<li data-id="[^"]+" hidden>/g).length, 78, page);
     assert.equal(html[page].match(/<li data-id/g).length, 78, page);
+  }
+});
+
+// Vorschau in sozialen Medien und Messengern
+test('Jede Seite hat Titel, Text und Bild für die Vorschau eines Links', () => {
+  for (const page of pages) {
+    const tag = (name) => new RegExp(`<meta (?:property|name)="${name}" content="([^"]+)">`).exec(html[page])?.[1];
+    assert.equal(tag('og:url'), HOME + page, page);
+    assert.equal(tag('og:locale'), language(page) === 'de' ? 'de_DE' : 'en_GB', page);
+    assert.equal(tag('og:description'), html[page].match(/<meta name="description" content="([^"]+)"/)[1], page);
+    assert.equal(tag('twitter:card'), 'summary_large_image', page);
+    const title = html[page].match(/<title>([^<]+)</)[1];
+    assert.ok(tag('og:title') && title.includes(tag('og:title')), page);
+    const card = /<article class="reading" data-card="([^"]+)"/.exec(html[page])?.[1];
+    assert.equal(tag('og:image'), `${HOME}assets/previews/${language(page)}/${card ?? 'katzentarot'}.jpg`, page);
+  }
+});
+
+test('Die Vorschaubilder gehören zum aktuellen Stand der Karten', () => {
+  // Nach Änderungen an Bild, Name oder Spruch: node tools/previews.js
+  const made = JSON.parse(readFileSync(new URL('../../data/previews.json', import.meta.url), 'utf8'));
+  const { DECK } = vm.runInNewContext(`const window = {}; ${code['deck.js']}; window`);
+  for (const lang of ['de', 'en']) {
+    for (const { id, [lang]: [name, quote] } of DECK) {
+      const hash = createHash('sha256').update(readFileSync(new URL(`cards/${lang}/${id}.svg`, site))).update(name + quote).digest('hex').slice(0, 12);
+      assert.equal(made[`${lang}/${id}`], hash, `${lang}/${id}`);
+      const jpg = readFileSync(new URL(`assets/previews/${lang}/${id}.jpg`, site));
+      assert.equal(jpg.readUInt16BE(0), 0xffd8, id);
+      assert.ok(jpg.length > 15_000 && jpg.length < 200_000, `${lang}/${id}: ${jpg.length}`);
+    }
+    assert.ok(existsSync(new URL(`assets/previews/${lang}/katzentarot.jpg`, site)));
   }
 });
 

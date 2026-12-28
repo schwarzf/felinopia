@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cat Tarot: Draw your card</title>
   <meta name="description" content="Tarot with cats: draw a card and hear what the cat makes of it.">
+  <meta property="og:title" content="Cat Tarot: Draw your card">
+  <meta property="og:description" content="Tarot with cats: draw a card and hear what the cat makes of it.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cat Tarot">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:url" content="https://schwarzf.github.io/katzentarot/en/">
+  <meta property="og:image" content="https://schwarzf.github.io/katzentarot/assets/previews/en/katzentarot.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="alternate" hreflang="de" href="https://schwarzf.github.io/katzentarot/">
   <link rel="alternate" hreflang="en" href="https://schwarzf.github.io/katzentarot/en/">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -13,16 +23,17 @@
   <meta name="theme-color" content="#f1e8d4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b1222" media="(prefers-color-scheme: dark)">
   <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
-  <link rel="stylesheet" href="../assets/style.css?v=76efdf5814">
-  <script src="../assets/deck.js?v=76efdf5814" defer></script>
-  <script src="../assets/cat.js?v=76efdf5814" defer></script>
-  <script src="../assets/days.js?v=76efdf5814" defer></script>
-  <script src="../assets/sound.js?v=76efdf5814" defer></script>
-  <script src="../assets/page.js?v=76efdf5814" defer></script>
-  <script src="../assets/draw.js?v=76efdf5814" defer></script>
-  <script src="../assets/home.js?v=76efdf5814" defer></script>
+  <link rel="stylesheet" href="../assets/style.css?v=4e835d9735">
+  <script src="../assets/deck.js?v=4e835d9735" defer></script>
+  <script src="../assets/cat.js?v=4e835d9735" defer></script>
+  <script src="../assets/days.js?v=4e835d9735" defer></script>
+  <script src="../assets/sound.js?v=4e835d9735" defer></script>
+  <script src="../assets/page.js?v=4e835d9735" defer></script>
+  <script src="../assets/share.js?v=4e835d9735" defer></script>
+  <script src="../assets/draw.js?v=4e835d9735" defer></script>
+  <script src="../assets/home.js?v=4e835d9735" defer></script>
 </head>
-<body data-base="../" data-version="76efdf5814">
+<body data-base="../" data-version="4e835d9735">
   <header>
     <a class="nav" href="album/">Album</a>
     <a href="../" lang="de" hreflang="de">Deutsch</a>
@@ -49,6 +60,17 @@
         <blockquote></blockquote>
         <p class="meaning"></p>
         <p class="actions"><button id="share" type="button" data-label="Share card">Share card</button> <button id="again" type="button">Shuffle again</button> <button class="today" type="button" hidden>Back to the card of the day</button></p>
+      <section id="sharing" aria-label="Share" hidden>
+        <img alt="" hidden>
+        <div>
+          <fieldset class="format"><legend>Format</legend><label><input type="radio" name="format" value="story" checked><span>Story</span></label><label><input type="radio" name="format" value="post"><span>Post</span></label></fieldset>
+          <label class="name" data-label="Mention “{name}” in the picture and the link" hidden><input type="checkbox" id="with-name" checked> <span></span></label>
+          <p class="actions"><button id="share-image" type="button" hidden>Share picture</button> <a id="save-image" hidden>Save picture</a> <button id="send-link" type="button" data-label="Share link">Share link</button></p>
+          <p id="platforms">Share on: <a target="_blank" rel="noopener noreferrer">WhatsApp</a> <a target="_blank" rel="noopener noreferrer">Facebook</a> <a target="_blank" rel="noopener noreferrer">Pinterest</a></p>
+          <p class="hint holding"></p>
+          <p class="hint" role="status"></p>
+        </div>
+      </section>
         <p class="asleep" hidden>The cat is asleep now. Tomorrow it will have a new opinion.</p>
         <p class="collected" hidden><span></span> <a href="album/">View album</a></p>
         <p class="invite" hidden><a href="../en/app/">Use it as an app with a daily reminder</a></p>

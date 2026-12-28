@@ -3,7 +3,8 @@
 // Startseite: Die erste Karte eines Tages ist die Karte des Tages, danach zieht man frei.
 // Freie und geteilte Karten stehen mit der eigenen Katze im Link. Die Tageskarte nicht, sonst zeigte ein Lesezeichen morgen noch die alte.
 (() => {
-  const { lang, fill, enableShare, hideLink } = window.Page;
+  const { lang, base, fill } = window.Page;
+  const { attach, close } = window.Sharing;
   const { find, pickRandom, depict, quoted, expect, setOpen, replayEarly } = window.Draw;
   const LABELS = {
     de: {
@@ -34,7 +35,6 @@
   const { load, toHash, fromHash } = window.OwnCat;
   const { today, keep, deal, dateOf, album, isUsable } = window.Days;
   const reading = document.getElementById('reading');
-  const share = document.getElementById('share');
   const again = document.getElementById('again');
   const prompt = document.getElementById('prompt');
   const toToday = [...document.querySelectorAll('.today')];
@@ -46,7 +46,7 @@
   let latest = 0;
   let forToday = false; // Die ausliegenden Karten sind für heute, noch ist keine gewählt.
   let shownDay = null; // Datum der offenen Tageskarte
-  let link = '';
+  let shown = null; // offene Karte und Katze
 
   const setHash = (hash) => {
     history.replaceState(null, '', hash || location.pathname);
@@ -66,7 +66,8 @@
     reading.querySelector('h2').textContent = title;
     reading.querySelector('blockquote').textContent = quoted(quote);
     for (const [part, text] of Object.entries({ meaning, detail, question })) reading.querySelector(`.${part}`).textContent = text;
-    hideLink(share);
+    close();
+    shown = { card, cat };
     setOpen(card.id);
     expect([]);
     shownDay = isToday ? dateOf(now) : null;
@@ -82,8 +83,7 @@
     prompt.hidden = true;
     deck.hidden = true;
     reading.hidden = false;
-    link = toHash(card.id, cat);
-    setHash(isToday ? '' : link);
+    setHash(isToday ? '' : toHash(card.id, cat));
   };
 
   const showDeck = () => {
@@ -143,7 +143,11 @@
     picks[0].focus({ preventScroll: true });
   });
   for (const button of toToday) button.addEventListener('click', async () => { await showToday(); focusCard(); });
-  enableShare(share, () => ({ title: reading.querySelector('h2').textContent, url: new URL(link, location.href).href }));
+  // Ohne eigene Katze führt der Link zur Kartenseite, denn nur dort zeigt die Vorschau in Messengern die Karte.
+  attach(document.getElementById('share'), () => {
+    const { card: { id, path, [lang]: [name, quote] }, cat } = shown;
+    return { cards: [{ id, name }], cat, text: quoted(quote), file: path[lang], link: (sharedCat) => (sharedCat ? toHash(id, sharedCat) : `${base}${lang === 'en' ? 'en/cards/' : 'karten/'}${path[lang]}/`) };
+  });
   // Bleibt die Seite über Nacht offen, liegt am Morgen eine neue Karte bereit.
   const checkDay = () => { if (!document.hidden && shownDay && shownDay !== dateOf(new Date())) showToday(); };
   document.addEventListener('visibilitychange', checkDay);

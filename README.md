@@ -11,6 +11,7 @@ Adresse: https://schwarzf.github.io/katzentarot/ (Englisch: `/en/`)
 - `tools/`: zeichnet die Karten. `kit.py` enthält Posen, Fellfarben, Symbole und Kulissen, `majors.py` die großen und `minors.py` die kleinen Arkana.
 - `tools/build.py` baut alles. `pictures.py` schreibt die Bilder, `pages.py` die Seiten, `deck.py` verbindet Texte und Zeichnungen.
 - `tools/texts.py`: alle Texte der Seiten in beiden Sprachen. Kurze Texte, die erst im Browser erscheinen, stehen als `LABELS` im jeweiligen Skript.
+- `tools/previews.js`: malt die Vorschaubilder für Links in sozialen Medien nach `site/assets/previews/`. Nach Änderungen an Kartenbild, Name oder Spruch einmal `node tools/previews.js` starten, ein Test erinnert daran.
 - `tools/app.py`: App auf dem Startbildschirm und Kalenderdateien für die tägliche Erinnerung. Die Symbole zeichnet `node tools/icons.js` aus `favicon.svg`, das ist nur nach einer Änderung am Gesicht nötig.
 - `tools/legal.py`: Impressum und Datenschutzerklärung. Die Angaben des Betreibers stehen in `data/operator.json`. Neue Funktionen, die Daten speichern oder übertragen, gehören auch dort hinein.
 - `site/assets/`: Gestaltung und Programm, siehe unten.
@@ -27,6 +28,7 @@ Jede Seite lädt nur, was sie braucht. Welche Skripte das sind, steht in `tools/
 | `cat.js` | eigene Katze: Farben, Muster, Speicher, Link | `OwnCat` |
 | `days.js` | Karte des Tages, Album und Sicherungslink im Speicher | `Days` |
 | `sound.js` | Miauen abspielen | `Meow` |
+| `share.js` | Teilen: malt das Bild aus den Karten, Link und Plattformen | `Sharing` |
 | `draw.js` | Gemeinsames beim Ziehen: Karte zeigen, Tonschalter, frühes Tippen | `Draw` |
 | `home.js`, `spread.js`, `overview.js`, `album.js`, `card.js`, `editor.js`, `app.js` | je eine Seite: Startseite, drei Karten, Übersicht, Album, einzelne Karte, „Meine Katze“, App und Erinnerung | |
 

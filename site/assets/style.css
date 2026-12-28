@@ -141,6 +141,28 @@ blockquote { margin: 1rem 0; color: var(--accent); font-size: 1.4rem; font-style
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0; }
 .actions button, .actions a, #prompt button, .own a, #editor button { border: 1.5px solid var(--line); text-decoration: none; }
 .actions button:hover, .actions a:hover, #prompt button:hover, .own a:hover, #editor button:hover { background: var(--ink); color: var(--ground); }
+#sharing { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem 1.5rem; max-width: 54rem; margin: 1.25rem auto 0; padding: 1.25rem; border: 1.5px solid var(--line); border-radius: .8rem; }
+#sharing img { border-radius: .4rem; box-shadow: 0 .3rem 1rem rgb(0 0 0 / .3); }
+#sharing img { max-width: 13rem; margin-inline: auto; }
+@media (min-width: 40rem) { #sharing { grid-template-columns: 11rem minmax(0, 1fr); align-items: start; } }
+#sharing[aria-busy] img { opacity: .5; }
+#sharing img[hidden] + div { grid-column: 1 / -1; }
+#sharing .actions { margin-top: 1rem; }
+#sharing .waiting { opacity: .5; }
+#sharing p { max-width: none; }
+.format { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0; padding: 0; border: 0; }
+.format legend { float: left; margin-right: .5rem; padding: 0; }
+.format label { position: relative; padding: .5rem 1rem; border: 1.5px solid var(--line); border-radius: 2rem; font-size: 1rem; line-height: 1.4; cursor: pointer; }
+.format input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.format label:has(:checked) { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+.format label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+#sharing .name { display: flex; align-items: center; gap: .7rem; min-height: 2.75rem; margin-top: .75rem; line-height: 1.35; overflow-wrap: anywhere; cursor: pointer; }
+#sharing .name[hidden] { display: none; }
+.name input { flex: none; width: 1.4rem; height: 1.4rem; margin: 0; accent-color: var(--accent); }
+#platforms { margin: 1rem 0 0; }
+#platforms a { display: inline-block; padding: .5rem .35rem; color: var(--ink); text-decoration-color: var(--line); text-underline-offset: .3em; }
+#platforms a:hover { color: var(--accent); }
+#sharing .hint:empty { display: none; }
 .own { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: center; gap: 1.5rem; max-width: 34rem; margin: 3rem auto 0; padding: 1.25rem 1.5rem; border: 1.5px solid var(--line); border-radius: .8rem; }
 .own h2 { font-size: 1.6rem; }
 .own p { margin: .4rem 0 1rem; line-height: 1.45; }

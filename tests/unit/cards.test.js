@@ -42,7 +42,11 @@ test('Kein Text kommt doppelt vor', () => {
 test('Die Kartendaten der Website entsprechen der Tabelle', () => {
   const context = { window: {} };
   vm.runInNewContext(read('site/assets/deck.js'), context);
-  const expected = cards.map((card) => ({ id: card.id, ...Object.fromEntries(['de', 'en'].map((lang) => [lang, FIELDS.map((field) => card[`${lang}_${field}`])])) }));
+  const expected = cards.map((card) => ({
+    id: card.id,
+    ...Object.fromEntries(['de', 'en'].map((lang) => [lang, FIELDS.map((field) => card[`${lang}_${field}`])])),
+    path: Object.fromEntries(['de', 'en'].map((lang) => [lang, card[`${lang}_name`].toLowerCase().replace(/[äöüß ]/g, (c) => ({ ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss', ' ': '-' })[c])])),
+  }));
   assert.deepEqual(JSON.parse(JSON.stringify(context.window.DECK)), expected);
 });
 

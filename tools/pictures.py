@@ -2,7 +2,7 @@
 import json
 import majors
 from basis import card,rueckseite,face_icon,_glyphs,_cmap,_upm,SVGPathPen
-from deck import SITE,LANGS,MAIN,rows,art
+from deck import SITE,LANGS,MAIN,rows,art,slug
 from kit import COATS,OWN,TEXTURES,cat
 
 def save(path,text): (SITE/path).write_text(text,encoding='utf-8')
@@ -45,7 +45,7 @@ def letters():
 
 def texts():
     """Kartentexte für den Browser"""
-    deck=[{'id':r['id'],**{l:[r[f'{l}_{k}'] for k in ('name','quote','meaning','detail','question')] for l in LANGS}} for r in rows]
+    deck=[{'id':r['id'],**{l:[r[f'{l}_{k}'] for k in ('name','quote','meaning','detail','question')] for l in LANGS},'path':{l:slug(r[f'{l}_name']) for l in LANGS}} for r in rows]
     save('assets/deck.js','// Erzeugt aus data/cards.tsv, nicht von Hand ändern.\nwindow.DECK = '+compact(deck)+';\n')
 
 def build(): cards(); templates(); letters(); texts()

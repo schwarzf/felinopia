@@ -14,7 +14,7 @@ const axe = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
 const BASE = '/katzentarot/';
 export const site = new URL('../../site/', import.meta.url);
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.txt': 'text/plain', '.png': 'image/png', '.ics': 'text/calendar', '.webmanifest': 'application/manifest+json' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.txt': 'text/plain', '.png': 'image/png', '.jpg': 'image/jpeg', '.ics': 'text/calendar', '.webmanifest': 'application/manifest+json' };
 export const all = readdirSync(site, { recursive: true }).map((file) => file.replaceAll('\\', '/')).filter((file) => file.endsWith('index.html')).map((file) => file.slice(0, -'index.html'.length));
 export const MINKA = '&cat=black.bib.green&name=Minka';
 export let home;
@@ -82,19 +82,25 @@ export const drawFreely = async (page, index = 0) => {
   await opened(page);
 };
 export const heading = (page) => page.locator('#reading h2').innerText();
-export const saveMinka = (page) => page.evaluate(() => localStorage.setItem('cat', JSON.stringify({ coat: 'black', pattern: 'bib', eyes: 'green', name: 'Minka' })));
+export const saveMinka = (page, called = 'Minka') => page.evaluate((name) => localStorage.setItem('cat', JSON.stringify({ coat: 'black', pattern: 'bib', eyes: 'green', name })), called);
 export const ownPicture = (page, selector) => page.waitForFunction((target) => document.querySelector(target).src.startsWith('data:image/svg+xml'), selector);
 
 // Teilen-Menü und Zwischenablage gibt es im Testbrowser nicht, deshalb werden sie nachgebildet.
-export const fakeShare = (page, { share, clipboard }) => page.evaluate((modes) => {
+export const fakeShare = (page, { share, clipboard, files }) => page.evaluate((modes) => {
   window.calls = [];
   const fake = (kind, mode) => (mode === undefined ? undefined : async (data) => {
-    window.calls.push([kind, typeof data === 'string' ? data : data.url]);
+    window.calls.push([kind, typeof data === 'string' ? data : data.files ? data.files.map(({ name, type, size }) => [name, type, size, Object.keys(data).join()]) : data.url]);
     if (mode !== 'ok') throw new DOMException('abgelehnt', mode);
   });
   Object.defineProperty(navigator, 'share', { configurable: true, value: fake('share', modes.share) });
+  Object.defineProperty(navigator, 'canShare', { configurable: true, value: modes.files === undefined ? undefined : (data) => !data.files || modes.files });
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: modes.clipboard && { writeText: fake('clipboard', modes.clipboard) } });
-}, { share, clipboard });
+}, { share, clipboard, files });
+// Öffnet bei Bedarf das Feld zum Teilen und teilt den Link.
+export const shareLink = async (page) => {
+  if (!await page.locator('#sharing').isVisible()) await page.click('#share');
+  await page.click('#send-link');
+};
 export const calls = (page) => page.evaluate(() => window.calls);
 export const axeClean = async (page, state) => {
   await page.evaluate(axe);

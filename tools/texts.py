@@ -32,7 +32,13 @@ SPREAD={
   together=dict(major='The Major Arcana dominate. This is about a bigger theme in your life, not just about today.',staebe='The Wands dominate. There is plenty of energy and no shortage of ideas. Pick one and start.',kelche='The Cups dominate. Feelings and the people close to you are at the centre.',schwerter='The Swords dominate. A lot is going on in your head. An open conversation will do more than further brooding.',muenzen='The Pentacles dominate. This is about daily life, work and possessions. Small, practical steps help most.',mixed='Three different areas, and none of them dominates. Start with the card that speaks to you most.')),
 }
 
-# Sammelalbum über der Übersicht. Das Programm blendet es ein und trägt den Stand ein.
+# Feld zum Teilen auf der Startseite, bei drei Karten und auf jeder Kartenseite
+SHARE={
+ 'de':dict(h='Teilen',format='Format',story='Story',post='Beitrag',name='„{name}“ auf dem Bild und im Link nennen',image='Bild teilen',save='Bild speichern',link='Link teilen',on='Teilen über'),
+ 'en':dict(h='Share',format='Format',story='Story',post='Post',name='Mention “{name}” in the picture and the link',image='Share picture',save='Save picture',link='Share link',on='Share on'),
+}
+
+# Sammelalbum. Das Programm blendet es ein und trägt den Stand ein.
 ALBUM={
  'de':dict(dir='album',nav='Album',h='Dein Album',title='Dein Sammelalbum: Katzentarot',lead='Hier wohnen die Katzen, die du schon gezogen hast. Welche noch fehlen, verrät das Album nicht.',blocked='Dein Browser erlaubt das Speichern nicht, deshalb gibt es hier kein Album. Häufig liegt das am privaten Modus.',noscript='Für das Album muss JavaScript eingeschaltet sein.',empty='Noch ist es leer. Jeden Tag kommt deine Karte des Tages dazu, und keine wiederholt sich. Nach 78 Karten ist es voll.',progress='Gesammelte Karten',start='Karte des Tages ziehen',praise='Erfolg teilen',yes='Album übernehmen',no='Nicht übernehmen',close='Schließen',
   summary='Album sichern oder übertragen',about='Dein Album liegt nur in diesem Browser. Manche Browser löschen es, wenn du länger nicht hier warst. Mit dem Sicherungslink holst du es zurück oder nimmst es auf ein anderes Gerät mit. Er enthält deine Karten und ihr Datum.',save='Sicherungslink teilen',paste='Sicherungslink einfügen',open='Album übernehmen',erase='Album löschen',sure='Wirklich löschen? Ohne Sicherungslink lässt sich dein Album nicht zurückholen.',erase_yes='Endgültig löschen',erase_no='Behalten'),
@@ -84,4 +90,4 @@ APP={
   event='Cat Tarot: card of the day',note='Your card of the day is waiting. Open Cat Tarot from your home screen or in your browser: {}'),
 }
 
-for texts in (T,HOME,CARD,SPREAD,ALBUM,EDITOR,APP): assert texts['de'].keys()==texts['en'].keys(), texts['de'].keys()^texts['en'].keys()
+for texts in (T,HOME,CARD,SPREAD,SHARE,ALBUM,EDITOR,APP): assert texts['de'].keys()==texts['en'].keys(), texts['de'].keys()^texts['en'].keys()

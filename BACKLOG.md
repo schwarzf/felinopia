@@ -1,6 +1,6 @@
 # Backlog
 
-Ideen, damit Besucher regelmäßig wiederkommen. Umgesetzt sind bisher die Punkte 1 bis 4. Die Reihenfolge ist die vorgeschlagene Reihenfolge der Umsetzung.
+Ideen, damit Besucher regelmäßig wiederkommen. Umgesetzt sind bisher die Punkte 1 bis 5. Die Reihenfolge ist die vorgeschlagene Reihenfolge der Umsetzung.
 
 ## Ausgangslage
 
@@ -91,6 +91,8 @@ Dabei gilt:
 
 ## 5. Karten in sozialen Medien teilen
 
+**Umgesetzt am 29. Dezember 2026** (`site/assets/share.js`, `tools/previews.js`). Auf echten Geräten noch auszuprobieren.
+
 **Ziel:** Gezogene Karten bringen neue Besucher, und die Tageskarte wird zum täglichen Beitrag. Unabhängig von den Punkten 2 bis 4, lässt sich also vorziehen.
 
 Heute teilt der Knopf nur einen Link ohne Bild. In sozialen Medien zählt aber das Bild.
@@ -116,7 +118,7 @@ Heute teilt der Knopf nur einen Link ohne Bild. In sozialen Medien zählt aber d
 - Notizen aus dem Tagebuch kommen nie auf das Bild.
 - Die Adressen der Teilen-Links vor der Umsetzung in den offiziellen Anleitungen der Plattformen prüfen.
 
-**Offene Entscheidung:** Welche Plattformen bekommen am Computer einen eigenen Knopf? Vorschlag: WhatsApp, Facebook und Pinterest, weitere erst bei Bedarf.
+**Entschieden:** Am Computer gibt es Links zu WhatsApp, Facebook und Pinterest, weitere erst bei Bedarf.
 
 ## 6. Tagebuch
 

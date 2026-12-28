@@ -2,7 +2,8 @@
 
 // Drei Karten: Jeder Platz hat eine eigene Bedeutung. Im Link stehen die drei Karten, durch Kommas getrennt.
 (() => {
-  const { lang, base, enableShare, hideLink } = window.Page;
+  const { lang, base } = window.Page;
+  const { attach, close } = window.Sharing;
   const { find, pickRandom, depict, quoted, expect, replayEarly } = window.Draw;
   const spread = document.getElementById('spread');
   const { load, toHash, fromHash } = window.OwnCat;
@@ -10,7 +11,6 @@
   const texts = [...spread.querySelectorAll('.readings section')];
   const summary = spread.querySelector('.sum');
   const actions = spread.querySelector('.actions');
-  const share = document.getElementById('share');
   const languageLink = document.querySelector('header [hreflang]');
   const languageUrl = languageLink.getAttribute('href');
   const facedown = spots.map((spot) => spot.querySelector('.pick'));
@@ -62,7 +62,7 @@
     open = 0;
     spots.forEach((spot, i) => { if (!facedown[i].isConnected) spot.querySelector('.card').replaceWith(facedown[i]); });
     for (const part of [...texts, summary, actions]) part.hidden = true;
-    hideLink(share);
+    close();
   };
 
   const start = () => {
@@ -96,7 +96,13 @@
     facedown[0].focus({ preventScroll: true });
     if (spread.getBoundingClientRect().top < 0) spread.scrollIntoView();
   });
-  enableShare(share, () => ({ title: document.title, url: location.href }));
+  attach(document.getElementById('share'), () => ({
+    cards: drawn.map(({ id, [lang]: [name] }, i) => ({ id, name, place: spots[i].querySelector('.spot-name').textContent })),
+    cat,
+    text: summarise(),
+    file: location.pathname.split('/').at(-2),
+    link: (sharedCat) => toHash(drawn.map(({ id }) => id).join(), sharedCat),
+  }));
   addEventListener('hashchange', readLink);
   readLink();
   replayEarly();

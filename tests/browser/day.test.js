@@ -1,7 +1,7 @@
 // Startseite: Karte des Tages und freies Ziehen.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MINKA, album, axeClean, calls, drawFirst, drawFreely, eyebrow, fakeShare, heading, home, open, openAt, opened, overflow, saveMinka, turned } from './helpers.js';
+import { MINKA, album, axeClean, calls, drawFirst, drawFreely, eyebrow, fakeShare, heading, home, open, openAt, opened, overflow, saveMinka, shareLink, turned } from './helpers.js';
 
 test('Karte ziehen, Sprache wechseln, neu mischen', async (t) => {
   const { page, problems } = await open(t, '');
@@ -170,7 +170,7 @@ test('Die Karte des Tages lässt sich mit der eigenen Katze teilen', async (t) =
   await saveMinka(page);
   await drawFirst(page);
   await fakeShare(page, { share: 'ok' });
-  await page.click('#share');
+  await shareLink(page);
   const [[, url]] = await calls(page);
   const [{ id }] = await album(page);
   assert.equal(url, `${home}#${id}${MINKA}`);
