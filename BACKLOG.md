@@ -1,0 +1,117 @@
+# Backlog
+
+Ideen, damit Besucher regelmäßig wiederkommen. Noch nichts davon ist umgesetzt. Die Reihenfolge ist die vorgeschlagene Reihenfolge der Umsetzung.
+
+## Ausgangslage
+
+Man kann beliebig oft neu mischen, und die Seite merkt sich keine gezogene Karte. Nach wenigen Minuten hat man alles ausprobiert, und morgen ist nichts anders als heute.
+
+## Konzept
+
+Aus dem einmaligen Ausprobieren wird ein kleines tägliches Ritual:
+
+1. **Anlass:** Jeden Tag wartet genau eine neue Karte.
+2. **Fortschritt:** Jede Tageskarte kommt ins Sammelalbum. 78 Katzen, 78 Tage.
+3. **Bindung:** Notizen und die eigene Katze machen das Album persönlich.
+
+Dabei gilt:
+
+- Kein Konto, kein Server, keine Übertragung. Alles bleibt im Browser.
+- Kein Druck: Wer einen Tag auslässt, verliert nichts. Gezählt werden gesammelte Karten, keine Serien.
+- Freies Ziehen und drei Karten bleiben ohne Einschränkung.
+- Alles gibt es auf Deutsch und Englisch.
+
+## 1. Karte des Tages
+
+**Ziel:** Ein Grund, morgen wiederzukommen.
+
+- Die erste Karte, die man an einem Tag auf der Startseite umdreht, ist die Karte des Tages. Man wählt sie wie bisher aus vier verdeckten Karten.
+- Sie bleibt bis Mitternacht (Ortszeit des Geräts). Wer die Startseite am selben Tag wieder öffnet, sieht sie sofort.
+- Darunter steht ein Satz wie „Die Katze schläft jetzt. Morgen hat sie eine neue Meinung.“
+- Statt „Neu mischen“ heißt der Knopf dort „Frei ziehen“. Frei gezogene Karten zählen nicht fürs Album.
+- Eine Tageskarte wiederholt sich erst, wenn alle 78 da waren.
+
+**Fertig, wenn**
+
+- die Karte nach dem Neuladen und nach dem Wechsel der Sprache dieselbe ist,
+- am nächsten Kalendertag wieder vier verdeckte Karten liegen,
+- ein geteilter Link die Karte des Absenders zeigt und die eigene Tageskarte weder verbraucht noch ersetzt,
+- bei gesperrtem Speicher das Ziehen wie bisher funktioniert.
+
+**Zu beachten:** Heute steht die gezogene Karte in der Adresszeile. Ein Lesezeichen zeigt dann immer wieder diese alte Karte. Die Tageskarte gehört deshalb nur in den Link zum Teilen, nicht in die Adresszeile.
+
+## 2. Sammelalbum
+
+**Ziel:** Sichtbarer Fortschritt über Wochen.
+
+- „Alle Karten“ zeigt oben „23 von 78 gesammelt“ und markiert die gesammelten Karten.
+- Nach dem Umdrehen der Tageskarte steht dort kurz „Neu in deinem Album“ mit dem Stand und einem Link.
+- Ist das Album voll, gibt es eine Glückwunschseite zum Teilen. Danach beginnt eine neue Runde, die alte bleibt erhalten.
+- Ohne Wiederholungen ist das Album nach 78 Tageskarten voll. Bei reinem Zufall wären es im Schnitt etwa 385.
+
+**Fertig, wenn**
+
+- ein leeres Album nicht wie ein Fehler aussieht, sondern erklärt, wie es sich füllt,
+- der Zustand jeder Karte auch für Vorleseprogramme erkennbar ist,
+- alle Kartenseiten offen und verlinkt bleiben, auch für Suchmaschinen und ohne JavaScript,
+- man das Album löschen kann.
+
+**Offene Entscheidung:** Fehlende Karten verdeckt oder nur blasser zeigen? Vorschlag: blasser, damit die Übersicht zum Nachschlagen brauchbar bleibt.
+
+## 3. Album sichern
+
+**Ziel:** Niemand verliert nach Wochen sein Album. Gehört zeitlich direkt zu Punkt 2.
+
+- Ein Sicherungslink enthält das Album hinter dem `#`, wie heute schon die eigene Katze. Auf einem anderen Gerät geöffnet, stellt er es nach einer Rückfrage wieder her.
+- Beim Wiederherstellen werden beide Alben zusammengeführt, nichts wird überschrieben.
+
+**Zu beachten**
+
+- Safari kann solche Daten löschen, wenn man die Website während sieben Tagen Safari-Nutzung nicht öffnet. So hat WebKit es 2020 angekündigt. Für Web-Apps auf dem Startbildschirm soll eine eigene Zählung gelten. Vor der Umsetzung am aktuellen Stand und auf einem iPhone prüfen.
+- Eine eigene Domain wäre für den Browser eine neue Website. Vor einem Umzug braucht es einen Weg, Album und Katze mitzunehmen.
+
+## 4. App auf dem Startbildschirm und Erinnerung
+
+**Ziel:** Die Seite ist morgens einen Tipp entfernt.
+
+- Name, Symbol und Farben für den Startbildschirm hinterlegen (Web-App-Manifest), dazu eine kurze Anleitung für iPhone und Android.
+- Ein täglicher Kalendereintrag zum Herunterladen (`.ics`) mit wählbarer Uhrzeit. Er erinnert ohne Konto und ohne Server.
+- Beides erst anbieten, wenn jemand etwa drei Karten gesammelt hat, und nie als Fenster über der Karte.
+
+## 5. Tagebuch
+
+**Ziel:** Das Album wird persönlich.
+
+- Unter der „Frage an dich“ gibt es bei der Tageskarte ein kleines Notizfeld.
+- Im Album stehen zu jeder gesammelten Karte Datum und Notiz.
+- Ein Monatsrückblick fasst zusammen, zum Beispiel „Im Januar hattest du fünfmal Kelche“.
+
+**Zu beachten:** Notizen können sehr persönlich sein. Sie gehören nie in einen Link zum Teilen, auch nicht in den Sicherungslink. Für sie braucht es eine Datei zum Herunterladen.
+
+## 6. Belohnungen für die eigene Katze
+
+**Ziel:** Etwas, auf das man hinsammelt.
+
+- Nach 7 Karten ein Halstuch, nach 30 ein Hut, nach 78 eine goldene Kartenrückseite.
+- Die Stücke wählt man auf der Seite „Meine Katze“ aus. Noch fehlende sind dort zu sehen, mit der Zahl der nötigen Karten.
+- Aufwendig, weil jedes Stück zu allen Posen, Mustern und zum Kätzchen passen muss.
+
+## 7. Besondere Tage
+
+**Ziel:** Abwechslung über das Jahr und Anlässe zum Teilen.
+
+- Eigene Sprüche oder Kartenrückseiten, zum Beispiel zu Neujahr, Vollmond, Weltkatzentag (8. August) und Halloween.
+- Zum Jahreswechsel eine Jahreskarte, die das ganze Jahr im Album steht.
+
+## Gilt für alle Punkte
+
+- **Speicher:** Alle Projekte unter `schwarzf.github.io` teilen sich denselben Browserspeicher. Neue Einträge brauchen eindeutige Namen, zum Beispiel `katzentarot-album`.
+- **Datenschutzerklärung:** Jeden neuen Eintrag in `tools/legal.py` in beiden Sprachen ergänzen. Der Test in `tests/unit/site.test.js` prüft eine feste Liste von Einträgen, neue gehören auch dort hinein.
+- **Tests:** Datum und Tageswechsel mit gestellter Uhr prüfen, auch die Zeitumstellung und eine zurückgestellte Uhr.
+- **Erfolg:** Es gibt keine Besucherzählung. Ob mehr Besucher wiederkommen, lässt sich deshalb nur über Rückmeldungen erkennen.
+
+## Bewusst nicht geplant
+
+- **Serien, die bei einem verpassten Tag auf null fallen:** Sie frustrieren und passen nicht zum entspannten Ton.
+- **Konten und Newsletter:** Zu viel Aufwand und zu viele persönliche Daten für den Nutzen.
+- **Push-Nachrichten:** Sie bräuchten einen Server. Der Kalendereintrag erfüllt denselben Zweck.
