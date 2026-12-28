@@ -11,9 +11,9 @@ T={
 # Startseite
 HOME={
  'de':dict(title='Katzentarot: Zieh deine Karte',about='Tarot mit Katzen: Zieh eine Karte und lass dir von der Katze sagen, was sie davon hält.',h='Katzentarot',lead='Jeden Tag wartet eine neue Karte. Die Katze hat dazu eine Meinung.',modes=('Legung','Eine Karte','Drei Karten'),noscript='Zum Kartenziehen braucht diese Seite JavaScript.',
-  deck='Vier verdeckte Karten',turn='Karte {} umdrehen',today='Zur Karte des Tages',share='Karte teilen',again='Neu mischen',asleep='Die Katze schläft jetzt. Morgen hat sie eine neue Meinung.',album='Album ansehen',detail='Bedeutung',question='Frage an dich',note='Deine Notiz'),
+  deck='Vier verdeckte Karten',turn='Karte {} umdrehen',today='Zur Karte des Tages',share='Karte teilen',again='Neu mischen',asleep='Die Katze schläft jetzt. Morgen hat sie eine neue Meinung.',album='Album ansehen',detail='Bedeutung',question='Frage an dich',note='Deine Notiz',reward='Ansehen'),
  'en':dict(title='Cat Tarot: Draw your card',about='Tarot with cats: draw a card and hear what the cat makes of it.',h='Cat Tarot',lead='A new card is waiting every day. The cat has an opinion about it.',modes=('Spread','One card','Three cards'),noscript='This page needs JavaScript to draw a card.',
-  deck='Four face-down cards',turn='Turn over card {}',today='Back to the card of the day',share='Share card',again='Shuffle again',asleep='The cat is asleep now. Tomorrow it will have a new opinion.',album='View album',detail='Meaning',question='A question for you',note='Your note'),
+  deck='Four face-down cards',turn='Turn over card {}',today='Back to the card of the day',share='Share card',again='Shuffle again',asleep='The cat is asleep now. Tomorrow it will have a new opinion.',album='View album',detail='Meaning',question='A question for you',note='Your note',reward='Take a look'),
 }
 
 # Seite einer einzelnen Karte
@@ -53,12 +53,14 @@ EDITOR={
   'pattern':'Muster','patterns':dict(plain='Einfarbig',bib='Weiße Brust',tabby='Getigert',tabbybib='Getigert mit Weiß',spotted='Getupft',marbled='Gestromt',patches='Gescheckt',calico='Dreifarbig',tortie='Schildpatt',mask='Dunkles Gesicht'),
   'hair':'Felllänge','hairs':dict(short='Kurzhaar',long='Langhaar'),'age':'Alter','ages':dict(adult='Erwachsen',kitten='Kätzchen'),
   'eyes':'Augen','eye':dict(green='Grün',yellow='Gelb',copper='Kupfer',blue='Blau',odd='Zwei Farben'),
+  'extras':'Belohnungen','extras_about':'Mit jeder neuen Karte des Tages kommst du der nächsten näher.','from':'ab {} Karten','extra':dict(scarf=('Halstuch',7),hat=('Zauberhut',30),gold=('Goldene Rückseite',78)),
   'name':'Name','draw':'Karte ziehen','draw-named':'Mit {name} ziehen','clear':'Katze löschen','cleared':'Deine Katze ist gelöscht.','blocked':'Dein Browser erlaubt das Speichern nicht. Deine Katze kann deshalb nicht auf die Karten.','failed':'Die Vorschau lädt gerade nicht. Prüf deine Internetverbindung und wähle noch einmal.','hint':'Deine Katze wird nur in diesem Browser gespeichert. Wenn du eine Karte teilst, stehen Aussehen und Name im Link.'},
  'en':{'dir':'en/my-cat','title':'Your cat as a tarot card: Cat Tarot','h':'Your cat in the tarot','lead':'Put your cat together. It will then play the leading role on the cards.','noscript':'This page needs JavaScript to create your cat.','preview':'Preview of your cat',
   'coat':'Coat','coats':dict(ginger='Ginger',cream='Cream',brown='Brown',grey='Grey',black='Black',white='White'),
   'pattern':'Pattern','patterns':dict(plain='Plain',bib='White chest',tabby='Tabby',tabbybib='Tabby and white',spotted='Spotted',marbled='Marbled',patches='Patches',calico='Calico',tortie='Tortoise&shy;shell',mask='Dark face'),
   'hair':'Coat length','hairs':dict(short='Short',long='Long'),'age':'Age','ages':dict(adult='Adult',kitten='Kitten'),
   'eyes':'Eyes','eye':dict(green='Green',yellow='Yellow',copper='Copper',blue='Blue',odd='Two colours'),
+  'extras':'Rewards','extras_about':'Every new card of the day brings you closer to the next one.','from':'from {} cards','extra':dict(scarf=('Scarf',7),hat=('Wizard hat',30),gold=('Golden card back',78)),
   'name':'Name','draw':'Draw a card','draw-named':'Draw with {name}','clear':'Delete cat','cleared':'Your cat has been deleted.','blocked':'Your browser does not allow saving, so your cat cannot appear on the cards.','failed':'The preview is not loading. Check your internet connection and choose again.','hint':'Your cat is stored in this browser only. If you share a card, its looks and name are part of the link.'},
 }
 

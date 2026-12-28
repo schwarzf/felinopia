@@ -73,14 +73,15 @@ def card(num,name,art,top=None,title=True):
 <g clip-path="url(#w)">{art}</g><path d="{W}" fill="none" stroke="{I}" stroke-width="12"/><path d="{W}" fill="none" stroke="{G}" stroke-width="6"/>
 {corner(1,1,44,44)}{corner(-1,1,656,44)}{corner(1,-1,44,1156)}{corner(-1,-1,656,1156)}
 {top or lettering(num,92,46)}{lettering(name,1116,60) if title else ''}</svg>'''
-def rueckseite():
-    o=f'<rect width="700" height="1200" rx="34" fill="{N}"/><rect x="18" y="18" width="664" height="1164" rx="22" fill="none" stroke="{G}" stroke-width="4"/><rect x="42" y="42" width="616" height="1116" rx="12" fill="#1c2e52" stroke="{G}" stroke-width="2"/>'
+def rueckseite(ground=N,field='#1c2e52',pattern='#2d4470',line=G,cat=('#10192b','#8c5a60','#e8c04f','#22304d')):
+    fur,ear,eye,muzzle=cat
+    o=f'<rect width="700" height="1200" rx="34" fill="{ground}"/><rect x="18" y="18" width="664" height="1164" rx="22" fill="none" stroke="{line}" stroke-width="4"/><rect x="42" y="42" width="616" height="1116" rx="12" fill="{field}" stroke="{line}" stroke-width="2"/>'
     for r in range(14):
         for c in range(7):
             x,y=83+c*89,80+r*80
-            o+=paw(x,y,.75,'#2d4470') if (r+c)%2 else star(x,y,13,'#2d4470')
-    for i in range(32): o+=g(p("M-9,-196 L0,-262 L9,-196Z" if i%2 else "M-5,-196 L0,-232 L5,-196Z",G,'none',0),f"translate(350 600) rotate({i*11.25})")
-    o+=ci(350,600,190,N,G,5)+ci(350,600,174,'none',G,1.5)
-    o+=g(head('#10192b','#8c5a60','#e8c04f',False,G,'#22304d'),"translate(350 622) scale(1.35)")
+            o+=paw(x,y,.75,pattern) if (r+c)%2 else star(x,y,13,pattern)
+    for i in range(32): o+=g(p("M-9,-196 L0,-262 L9,-196Z" if i%2 else "M-5,-196 L0,-232 L5,-196Z",line,'none',0),f"translate(350 600) rotate({i*11.25})")
+    o+=ci(350,600,190,ground,line,5)+ci(350,600,174,'none',line,1.5)
+    o+=g(head(fur,ear,eye,False,line,muzzle),"translate(350 622) scale(1.35)")
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 1200" width="700" height="1200">{o}</svg>'
 def face_icon(): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-92 -122 184 200"><rect x="-92" y="-122" width="184" height="200" rx="36" fill="{N}"/>'+head('#d8803a','#eeb49c','#f3e6c8',False,I,C,'#a4521f')+'</svg>'

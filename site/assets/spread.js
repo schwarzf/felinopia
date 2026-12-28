@@ -2,7 +2,7 @@
 
 // Drei Karten: Jeder Platz hat eine eigene Bedeutung. Im Link stehen die drei Karten, durch Kommas getrennt.
 (() => {
-  const { lang, base } = window.Page;
+  const { lang } = window.Page;
   const { attach, close } = window.Sharing;
   const { find, pickRandom, depict, quoted, expect, replayEarly } = window.Draw;
   const spread = document.getElementById('spread');
@@ -43,7 +43,7 @@
     const picture = document.createElement('div');
     picture.className = 'card';
     const front = Object.assign(new Image(700, 1200), { className: 'front', src, alt: title });
-    const back = Object.assign(new Image(700, 1200), { className: 'back', src: `${base}cards/back.svg`, alt: '' });
+    const back = Object.assign(new Image(700, 1200), { className: 'back', src: window.Rewards.back(), alt: '' });
     picture.append(front, back);
     facedown[index].replaceWith(picture);
     const [, quote, , detail] = card[lang];

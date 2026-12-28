@@ -1,6 +1,6 @@
 # Backlog
 
-Ideen, damit Besucher regelmäßig wiederkommen. Umgesetzt sind bisher die Punkte 1 bis 6. Die Reihenfolge ist die vorgeschlagene Reihenfolge der Umsetzung.
+Ideen, damit Besucher regelmäßig wiederkommen. Umgesetzt sind bisher die Punkte 1 bis 7. Die Reihenfolge ist die vorgeschlagene Reihenfolge der Umsetzung.
 
 ## Ausgangslage
 
@@ -133,6 +133,8 @@ Heute teilt der Knopf nur einen Link ohne Bild. In sozialen Medien zählt aber d
 **Zu beachten:** Notizen können sehr persönlich sein. Sie gehören nie in einen Link zum Teilen, auch nicht in den Sicherungslink. Für sie braucht es eine Datei zum Herunterladen.
 
 ## 7. Belohnungen für die eigene Katze
+
+**Umgesetzt am 29. Dezember 2026** (`site/assets/rewards.js`, gezeichnet in `tools/kit.py`). Wo die Katze auf einer Karte schon eine Krone, einen Helm oder Ähnliches trägt, bleibt der Hut weg.
 
 **Ziel:** Etwas, auf das man hinsammelt.
 

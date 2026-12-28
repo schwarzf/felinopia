@@ -65,6 +65,7 @@
       '.count': !isEmpty && fill(LABELS.collected, { n: owned.size, total }),
       '.since': !isEmpty && !isFull && fill(LABELS.since, { date: write(dayAndYear, since) }),
       '.full': isFull && fill(LABELS.full, { total }),
+      '.goal': window.Rewards.goal(),
       '.finished': finished > (isFull ? 1 : 0) && fill(LABELS.finished, { n: finished }),
     };
     for (const [selector, text] of Object.entries(texts)) {

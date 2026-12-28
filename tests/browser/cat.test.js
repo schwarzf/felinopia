@@ -59,7 +59,7 @@ test('Langhaarige junge Katze mit neuem Muster kommt auf die Karte und in den Li
 
 test('Jede Auswahl zeigt ihr eigenes Bild und folgt der Katze', async (t) => {
   const { page } = await open(t, 'meine-katze/');
-  const pictures = () => page.locator('.options img').evaluateAll(async (images) => {
+  const pictures = () => page.locator('.options:not(.extras .options) img').evaluateAll(async (images) => {
     await Promise.all(images.map((image) => image.decode()));
     return images.map((image) => image.src);
   });
@@ -87,7 +87,7 @@ for (const [device, width, height, path = 'meine-katze/'] of [['iPad quer', 1180
       const text = tile.querySelector('span');
       return { left, right, w, h, cut: text.scrollWidth > text.clientWidth + 1 || tile.scrollHeight > tile.clientHeight + 1, label: text.textContent };
     })));
-    assert.equal(groups.length, 5);
+    assert.equal(groups.length, 6);
     for (const group of groups) {
       for (const tile of group) {
         assert.ok(tile.w >= 72 && tile.h >= 72, `${tile.label}: zu klein (${tile.w} × ${tile.h})`);

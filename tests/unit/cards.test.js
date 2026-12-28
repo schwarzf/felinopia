@@ -62,6 +62,6 @@ test('Vorlagen für die eigene Katze nennen nur bekannte Farben und Muster', () 
     const colours = new Set([...svg.matchAll(/var\(--(\w+)\)/g)].map((match) => match[1]));
     assert.ok(colours.has('f'), `${id}: keine umfärbbare Katze`);
     for (const colour of colours) assert.match(colour, /^(f|l|e|y1|y2|s|a|b|m|line|wh|mouth|tail|paw|toe|far|t|head|eye|size)$/, id);
-    for (const [, layer] of svg.matchAll(/class="([^"]+)"/g)) assert.match(layer, /^l-[scmnfdwthok]$/, id);
+    for (const [, layer] of svg.matchAll(/class="([^"]+)"/g)) assert.match(layer, /^(l-[scmnfdwthok]|x-[sh])$/, id);
   }
 });

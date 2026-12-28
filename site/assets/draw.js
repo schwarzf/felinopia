@@ -35,6 +35,10 @@ window.Draw = (() => {
   };
   const quoted = (quote) => LABELS.open + quote + LABELS.close;
 
+  // Rückseiten nach Wahl
+  const turnBacks = () => { for (const image of document.querySelectorAll('.pick img, img.back')) image.src = window.Rewards.back(); };
+  turnBacks();
+
   let openCard = null; // offene Karte der Startseite, ihr Ton dient als Hörprobe
   const setOpen = (id) => { openCard = id; };
   let upcoming = []; // Karten, die gerade verdeckt ausliegen

@@ -28,16 +28,17 @@ window.OwnCat = (() => {
     blue: ['#5fa3d0', '#5fa3d0'],
     odd: ['#5fa3d0', '#e2b750'],
   };
-  const DEFAULT = { coat: 'ginger', pattern: 'tabby', eyes: 'green', hair: 'short', age: 'adult', name: '' };
+  // Halstuch und Hut verdient man sich im Album (rewards.js).
+  const DEFAULT = { coat: 'ginger', pattern: 'tabby', eyes: 'green', hair: 'short', age: 'adult', scarf: false, hat: false, name: '' };
   const MAX_NAME = 16;
 
   const cleanName = (name) => [...String(name ?? '').replace(/[\p{C}\p{Z}\s]+/gu, ' ').trim()].slice(0, MAX_NAME).join('').trim();
-  // Felllänge und Alter fehlen bei älteren Links und gespeicherten Katzen.
+  // Felllänge, Alter, Halstuch und Hut fehlen bei älteren Links und gespeicherten Katzen.
   const check = (cat) => {
     if (!cat) return null;
     const { coat, pattern, eyes, hair = 'short', age = 'adult' } = cat;
     const known = Object.hasOwn(COATS, coat) && PATTERNS.includes(pattern) && Object.hasOwn(EYES, eyes) && HAIR.includes(hair) && AGES.includes(age);
-    return known ? { coat, pattern, eyes, hair, age, name: cleanName(cat.name) } : null;
+    return known ? { coat, pattern, eyes, hair, age, scarf: cat.scarf === true, hat: cat.hat === true, name: cleanName(cat.name) } : null;
   };
 
   const load = () => { try { return check(JSON.parse(localStorage.getItem('cat'))); } catch { return null; } };
@@ -45,15 +46,17 @@ window.OwnCat = (() => {
   const remove = () => { try { localStorage.removeItem('cat'); } catch { /* Speicher gesperrt: nichts zu löschen */ } };
 
   // Link: #19-sonne&cat=ginger.tabby.green.long.kitten&name=Minka
-  const looks = ({ coat, pattern, eyes, hair, age }) => [coat, pattern, eyes, ...(hair === 'long' ? [hair] : []), ...(age === 'kitten' ? [age] : [])].join('.');
+  const looks = ({ coat, pattern, eyes, hair, age, scarf, hat }) => [coat, pattern, eyes, hair === 'long' && hair, age === 'kitten' && age, scarf && 'scarf', hat && 'hat'].filter(Boolean).join('.');
   const toHash = (id, cat) => `#${id}${cat ? `&cat=${looks(cat)}${cat.name ? `&name=${encodeURIComponent(cat.name)}` : ''}` : ''}`;
   const fromHash = (hash) => {
     const [id, ...rest] = hash.slice(1).split('&');
     const values = new URLSearchParams(rest.join('&'));
     const [coat, pattern, eyes, ...extras] = (values.get('cat') ?? '').split('.');
-    const hair = extras[0] === 'long' ? extras.shift() : undefined;
-    const age = extras.shift();
-    return { id, cat: extras.length ? null : check({ coat, pattern, eyes, hair, age, name: values.get('name') }) };
+    const has = (extra) => extras[0] === extra && Boolean(extras.shift());
+    const hair = has('long') ? 'long' : undefined;
+    const age = has('kitten') ? 'kitten' : undefined;
+    const [scarf, hat] = [has('scarf'), has('hat')];
+    return { id, cat: extras.length ? null : check({ coat, pattern, eyes, hair, age, scarf, hat, name: values.get('name') }) };
   };
 
   // Kätzchen: großer Kopf, große Augen, kleiner Körper
@@ -80,7 +83,7 @@ window.OwnCat = (() => {
     };
   };
 
-  const layers = ({ pattern, hair, age }) => ({
+  const layers = ({ pattern, hair, scarf, hat, age }) => ({
     'l-o': age === 'adult',
     'l-k': age === 'kitten',
     'l-f': ['tabby', 'tabbybib', 'spotted', 'marbled'].includes(pattern),
@@ -92,6 +95,8 @@ window.OwnCat = (() => {
     'l-c': pattern === 'patches' || pattern === 'calico',
     'l-m': pattern === 'mask',
     'l-n': pattern !== 'mask',
+    'x-s': scarf,
+    'x-h': hat,
   });
 
   const escapeXml = (text) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);

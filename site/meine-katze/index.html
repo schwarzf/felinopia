@@ -23,12 +23,15 @@
   <meta name="theme-color" content="#f1e8d4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b1222" media="(prefers-color-scheme: dark)">
   <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
-  <link rel="stylesheet" href="../assets/style.css?v=6c26a764ff">
-  <script src="../assets/cat.js?v=6c26a764ff" defer></script>
-  <script src="../assets/page.js?v=6c26a764ff" defer></script>
-  <script src="../assets/editor.js?v=6c26a764ff" defer></script>
+  <link rel="stylesheet" href="../assets/style.css?v=9895f10a32">
+  <script src="../assets/deck.js?v=9895f10a32" defer></script>
+  <script src="../assets/cat.js?v=9895f10a32" defer></script>
+  <script src="../assets/days.js?v=9895f10a32" defer></script>
+  <script src="../assets/page.js?v=9895f10a32" defer></script>
+  <script src="../assets/rewards.js?v=9895f10a32" defer></script>
+  <script src="../assets/editor.js?v=9895f10a32" defer></script>
 </head>
-<body data-base="../" data-version="6c26a764ff" data-draw="Karte ziehen" data-draw-named="Mit {name} ziehen" data-cleared="Deine Katze ist gelöscht." data-blocked="Dein Browser erlaubt das Speichern nicht. Deine Katze kann deshalb nicht auf die Karten." data-failed="Die Vorschau lädt gerade nicht. Prüf deine Internetverbindung und wähle noch einmal.">
+<body data-base="../" data-version="9895f10a32" data-draw="Karte ziehen" data-draw-named="Mit {name} ziehen" data-cleared="Deine Katze ist gelöscht." data-blocked="Dein Browser erlaubt das Speichern nicht. Deine Katze kann deshalb nicht auf die Karten." data-failed="Die Vorschau lädt gerade nicht. Prüf deine Internetverbindung und wähle noch einmal.">
   <header>
     <a class="nav" href="../">Karte ziehen</a>
     <a href="../en/my-cat/" lang="en" hreflang="en">English</a>
@@ -89,6 +92,15 @@
             <label><input type="radio" name="eyes" value="copper"><span>Kupfer</span></label>
             <label><input type="radio" name="eyes" value="blue"><span>Blau</span></label>
             <label><input type="radio" name="eyes" value="odd"><span>Zwei Farben</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="extras" id="extras">
+          <legend>Belohnungen</legend>
+          <p>Mit jeder neuen Karte des Tages kommst du der nächsten näher.</p>
+          <div class="options">
+            <label><input type="checkbox" name="scarf" value="on"><span>Halstuch <small>ab 7 Karten</small></span></label>
+            <label><input type="checkbox" name="hat" value="on"><span>Zauberhut <small>ab 30 Karten</small></span></label>
+            <label><input type="checkbox" name="gold" value="on"><span>Goldene Rückseite <small>ab 78 Karten</small></span></label>
           </div>
         </fieldset>
         <label class="name" for="name">Name</label>

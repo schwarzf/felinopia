@@ -61,11 +61,18 @@ def ink(K): return K.get('line',I)
 def tailc(K): return K.get('tail') or K.get('dark') or (K['patch'][0] if 'patch' in K else K['f'])
 def pawc(K): return K.get('paw') or K.get('dark') or K['f']
 
+# Belohnungen fürs Sammeln: Halstuch und Hut der eigenen Katze, gezeichnet in den Maßen des Kopfes
+SCARF=p("M-60,40 Q0,84 60,40 L68,62 Q44,92 0,142 Q-44,92 -68,62Z",R,I,4)+p("M-65,57 Q-42,84 0,131 Q42,84 65,57",s=G,w=3)+paw(0,96,.62,G)
+SCARF_BACK=g(p("M-46,8 Q0,34 46,8 L50,28 Q0,56 -50,28Z",R,I,4)+p("M-4,42 C-22,56 -30,72 -34,90 L-14,84 L-4,96 L0,46Z M4,42 C22,54 32,66 40,80 L20,80 L14,94 L0,46Z",R,I,4)+el(0,42,11,9,R,I,4),"translate(0 20)")
+HAT=p("M-42,-72 C-34,-104 -20,-136 -6,-158 C4,-172 22,-176 38,-166 C26,-162 22,-154 24,-144 C28,-118 36,-94 42,-72Z",'#33467c',I,4)+star(-6,-104,11,'#f6dfa6')+star(12,-132,7,'#f6dfa6')+star(18,-94,5,'#f6dfa6')+p("M-41,-78 Q0,-62 41,-78 L38,-92 Q0,-77 -37,-92Z",G,I,3)+p("M-64,-68 Q0,-94 64,-68 Q0,-46 -64,-68Z M-41,-78 Q0,-66 41,-78",'#33467c',I,4)
+HAT_BACK=g(HAT,"translate(0 3) scale(.78)")
+def worn(K,name,o): return f'<g class="{name}">{o}</g>' if 'own' in K and name not in K.get('without',()) else ''
+
 def face(k,eyes='open',x=0,y=0,s=1,r=0):
     K=COATS[k]; ln=ink(K); wh=K.get('wh',I); own='own' in K; o=''
     if own:
         ruff="M-64,-30 C-80,-14 -88,8 -94,28 C-86,31 -80,31 -74,29 C-75,44 -74,56 -70,68 C-60,67 -52,63 -45,57 C-36,76 -20,90 0,98 C20,90 36,76 45,57 C52,63 60,67 70,68 C74,56 75,44 74,29 C80,31 86,31 94,28 C88,8 80,-14 64,-30Z"
-        o+=f'<g class="l-h">{body(K,ruff)}'+p("M-38,52 C-31,70 -18,83 0,91 C18,83 31,70 38,52Z",K['l'],'none',0)+'</g>'
+        o+=f'<g class="l-h">{body(K,ruff)}'+p("M-38,52 C-31,70 -18,83 0,91 C18,83 31,70 38,52Z",K['l'],'none',0)+'</g>'+worn(K,'x-s',SCARF)
     o+=p(HEAD,K['f'],'none',0)+tex(K,HEAD)
     if 'patch' in K:
         a,b=K['patch']; o+=lay(K,'l-c',p("M-72,-14 C-78,-50 -76,-84 -66,-108 C-48,-98 -34,-82 -24,-66 C-6,-50 -14,-20 -40,4 C-56,10 -70,4 -72,-14Z",a,'none',0)+p("M72,-14 C78,-50 76,-84 66,-108 C48,-98 34,-82 24,-66 C20,-44 44,-34 72,-14Z",b,'none',0))
@@ -89,6 +96,7 @@ def face(k,eyes='open',x=0,y=0,s=1,r=0):
     if eyes=='blind': o+=p("M-77,-22 Q0,-8 77,-22 L77,8 Q0,24 -77,8Z",C,ln)+p("M-60,-8 Q0,6 60,-8",s='#b9ac8c',w=2.5)
     o+=p("M-8,20 Q0,16 8,20 Q5,29 0,30 Q-5,29 -8,20Z",R,ln,2)+p("M0,30V36 M0,36 Q-8,47 -19,41 M0,36 Q8,47 19,41",s=K.get('mouth') or (C if 'dark' in K else ln),w=3)
     for m in (1,-1): o+=p(f"M{m*34},28 Q{m*70},18 {m*108},20 M{m*34},35 Q{m*72},34 {m*108},42",s=wh,w=2)
+    o+=worn(K,'x-h',HAT)
     if own: o=g(o,"translate(0 -66) scale(var(--head)) translate(0 66)")
     return g(o,f"translate({x} {y}) rotate({r}) scale({s})")
 
@@ -128,6 +136,7 @@ def behind(k,eyes=None,tail=1):
     if 'patch' in K: o+=lay(K,'l-c',p("M-50,-20 C-56,-50 -54,-66 -48,-80 C-34,-72 -25,-62 -18,-50 C-14,-30 -28,-16 -50,-20Z",K['patch'][0],'none',0)+p("M30,60 C60,90 86,120 90,170 C60,160 30,120 30,60Z",K['patch'][1],'none',0))
     if 'dark' in K: o+=lay(K,'l-m',p("M-52,-20 C-56,-50 -54,-66 -48,-80 C-34,-72 -25,-62 -20,-52Z M52,-20 C56,-50 54,-66 48,-80 C34,-72 25,-62 20,-52Z",K['dark'],'none',0))
     if K.get('s'): o+=lay(K,'l-s',p("M0,-18v-20 M-12,-16l-3,-18 M12,-16l3,-18 M-30,78 q30,-14 60,0 M-42,108 q42,-14 84,0 M-52,138 q52,-14 104,0",s=K['s'],w=6))
+    if 'own' in K: o+=g(worn(K,'x-s',SCARF_BACK)+worn(K,'x-h',HAT_BACK),"translate(0 -20) scale(var(--head)) translate(0 20)")
     return g(o,"translate(0 -226)")
 def asleep(k,eyes='closed'):
     K=COATS[k]; ln=ink(K)

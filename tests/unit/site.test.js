@@ -50,7 +50,7 @@ test('Alle Seiten laden Programm und Gestaltung mit dem Stempel des aktuellen In
 
 // Die Skripte bauen aufeinander auf. Fehlt eines oder kommt es zu spät, bleibt die Seite stehen.
 test('Jede Seite lädt ihre Skripte vollständig und in der richtigen Reihenfolge', () => {
-  const offers = { DECK: 'deck.js', OwnCat: 'cat.js', Days: 'days.js', Notes: 'notes.js', Meow: 'sound.js', Page: 'page.js', Draw: 'draw.js' };
+  const offers = { DECK: 'deck.js', OwnCat: 'cat.js', Days: 'days.js', Notes: 'notes.js', Meow: 'sound.js', Rewards: 'rewards.js', Page: 'page.js', Draw: 'draw.js' };
   const used = new Set();
   for (const page of pages) {
     const scripts = [...html[page].matchAll(/<script src="[^"]*assets\/([\w-]+\.js)/g)].map((match) => match[1]);
@@ -74,7 +74,9 @@ test('Alle Texte im Programm gibt es in beiden Sprachen, mit denselben Platzhalt
     if (!labels) continue;
     const { de, en } = vm.runInNewContext(`(${labels})`);
     assert.deepEqual(Object.keys(de), Object.keys(en), file);
-    const marks = (label) => [label].flat().map((one) => (one.match(/\{\w+\}/g) ?? []).sort().join());
+    // Auch Listen und Gruppen von Texten
+    const texts = (label) => (typeof label === 'string' ? [label] : Object.values(label).flatMap(texts));
+    const marks = (label) => texts(label).map((one) => (one.match(/\{\w+\}/g) ?? []).sort().join());
     for (const key of Object.keys(de)) {
       assert.deepEqual(marks(de[key]), marks(en[key]), `${file}: ${key}`);
       assert.match(text, new RegExp(`LABELS\\.${key}\\b`), `${file}: ${key} wird nicht gebraucht`);
@@ -99,7 +101,7 @@ test('Startseite und Drei-Karten-Seite verweisen aufeinander', () => {
 });
 
 test('Die Datenschutzerklärung nennt jeden Eintrag im Browserspeicher', () => {
-  for (const page of ['datenschutz/', 'en/privacy/']) for (const key of ['cat', 'theme', 'sound', 'katzentarot-album', 'katzentarot-notizen']) assert.match(html[page], new RegExp(`[„“]${key}[“”]`), `${page}: ${key}`);
+  for (const page of ['datenschutz/', 'en/privacy/']) for (const key of ['cat', 'theme', 'sound', 'katzentarot-album', 'katzentarot-notizen', 'katzentarot-rueckseite']) assert.match(html[page], new RegExp(`[„“]${key}[“”]`), `${page}: ${key}`);
 });
 
 test('Die Datenschutzerklärung nennt die Plattformen zum Teilen', () => {
@@ -107,8 +109,8 @@ test('Die Datenschutzerklärung nennt die Plattformen zum Teilen', () => {
 });
 
 test('Die Datenschutzerklärung nennt alles, was von der eigenen Katze gespeichert wird', () => {
-  for (const word of ['Fell', 'Muster', 'Felllänge', 'Alter', 'Augenfarbe', 'Namen']) assert.ok(html['datenschutz/'].includes(word), word);
-  for (const word of ['coat', 'pattern', 'coat length', 'age', 'eye colour', 'name']) assert.ok(html['en/privacy/'].includes(word), word);
+  for (const word of ['Fell', 'Muster', 'Felllänge', 'Alter', 'Augenfarbe', 'Halstuch', 'Hut', 'Namen']) assert.ok(html['datenschutz/'].includes(word), word);
+  for (const word of ['coat', 'pattern', 'coat length', 'age', 'eye colour', 'scarf', 'hat', 'name']) assert.ok(html['en/privacy/'].includes(word), word);
 });
 
 test('Jede Seite hat Sprache, Titel, Beschreibung und die richtige Übersetzung', () => {

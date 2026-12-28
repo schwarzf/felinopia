@@ -28,6 +28,7 @@ Jede Seite lädt nur, was sie braucht. Welche Skripte das sind, steht in `tools/
 | `cat.js` | eigene Katze: Farben, Muster, Speicher, Link | `OwnCat` |
 | `days.js` | Karte des Tages, Album und Sicherungslink im Speicher | `Days` |
 | `notes.js` | Notizen je Tag und Tagebuch-Datei | `Notes` |
+| `rewards.js` | Belohnungen fürs Sammeln und die gewählte Kartenrückseite | `Rewards` |
 | `sound.js` | Miauen abspielen | `Meow` |
 | `share.js` | Teilen: malt das Bild aus den Karten, Link und Plattformen | `Sharing` |
 | `draw.js` | Gemeinsames beim Ziehen: Karte zeigen, Tonschalter, frühes Tippen | `Draw` |

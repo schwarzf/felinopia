@@ -13,13 +13,17 @@ def cards():
         num,draw,top=art[r['id']]; picture=draw()
         for lang in LANGS: save(f'cards/{lang}/{r["id"]}.svg',card(num,r[f'{lang}_name'],picture,top))
     save('cards/back.svg',rueckseite())
+    save('cards/back-gold.svg',rueckseite('#c8963c','#e9c97c','#d9ae5a','#4a2f12',('#fff6dc','#eeb49c','#7fae72','#fffdf8')))
     save('assets/favicon.svg',face_icon())
 
 # Karten, auf denen eine junge Katze im Ganzen kleiner sein darf, weil sie nichts hält oder trägt
 FREE={'06-liebende','19-sonne','kelche-04','kelche-07','kelche-08','kelche-09','kelche-10','schwerter-03','schwerter-04','schwerter-06','staebe-02','staebe-03','staebe-08','muenzen-07','muenzen-10'}
 assert FREE<=art.keys(), FREE-art.keys()
-def with_own(coat,draw,free=False):
-    saved,COATS[coat]=COATS[coat],OWN|{'free':free}
+# Hier trägt die Hauptkatze schon Krone, Helm, Hörner, Kranz oder Münze. Der Hut bleibt dann weg.
+HEADWEAR={'02-hohepriesterin','03-herrscherin','04-herrscher','05-hierophant','07-wagen','10-rad','11-gerechtigkeit','15-teufel','staebe-06','muenzen-04'}|{f'{suit}-{n}' for suit in ('staebe','kelche','schwerter','muenzen') for n in (11,12,13,14)}
+assert HEADWEAR<=art.keys(), HEADWEAR-art.keys()
+def with_own(coat,draw,free=False,without=()):
+    saved,COATS[coat]=COATS[coat],OWN|{'free':free,'without':without}
     try: picture=draw()
     finally: COATS[coat]=saved
     assert 'var(--f)' in picture, f'Hauptkatze fehlt: {coat}'
@@ -32,7 +36,7 @@ def templates():
     (SITE/'cards/own').mkdir(parents=True,exist_ok=True)
     for r in rows:
         num,draw,top=art[r['id']]
-        save(f'cards/own/{r["id"]}.svg',card(num,'',with_own(MAIN[r['id']],draw,r['id'] in FREE),top,title=False))
+        save(f'cards/own/{r["id"]}.svg',card(num,'',with_own(MAIN[r['id']],draw,r['id'] in FREE,('x-h',) if r['id'] in HEADWEAR else ()),top,title=False))
     save('cards/own/preview.svg',card('','',with_own('calico',majors.preview,True),'<g/>',title=False))
     save('cards/own/cat.svg',alone(with_own('calico',lambda:cat('sit','calico',0,0),True)))
     save('assets/own-cat.svg',alone(cat('sit','ginger',0,0)))

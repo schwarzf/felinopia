@@ -84,6 +84,9 @@
     const { owned, total, isFull, isRegular } = album();
     reading.querySelector('.invite').hidden = !isToday || !isRegular;
     reading.querySelector('.collected span').textContent = fill(isFull ? LABELS.allCards : isNew ? LABELS.newCard : LABELS.oldCard, { n: owned.size, total });
+    const news = isToday && window.Rewards.news();
+    reading.querySelector('.reward').hidden = !news;
+    reading.querySelector('.reward span').textContent = news || '';
     const hasToday = today() !== null;
     for (const button of toToday) button.hidden = isToday || !hasToday;
     if (isToday) again.textContent = LABELS.free;

@@ -118,6 +118,7 @@ def home_page(lang):
         <p class="actions"><button id="share" type="button" data-label="{x['share']}">{x['share']}</button> <button id="again" type="button">{x['again']}</button> <button class="today" type="button" hidden>{x['today']}</button></p>{sharing(lang)}
         <p class="asleep" hidden>{x['asleep']}</p>
         <p class="collected" hidden><span></span> <a href="{album_dir}">{x['album']}</a></p>
+        <p class="reward" hidden><span></span> <a href="{EDITOR[lang]['dir'].removeprefix(path)}/#extras">{x['reward']}</a></p>
         {invite(base,lang)}
         <h3>{x['detail']}</h3>
         <p class="detail"></p>
@@ -131,7 +132,7 @@ def home_page(lang):
       </div>
     </section>
     {SOUND}
-{own_panel(base,lang)}''',('deck.js','cat.js','days.js','notes.js','sound.js','page.js','share.js','draw.js','home.js'),nav=(album_dir,ALBUM[lang]['nav']))
+{own_panel(base,lang)}''',('deck.js','cat.js','days.js','notes.js','sound.js','page.js','share.js','rewards.js','draw.js','home.js'),nav=(album_dir,ALBUM[lang]['nav']))
 
 def card_page(i,lang):
     r,t,c=rows[i],T[lang],CARD[lang]; path=folder(r,lang); base=up(path)
@@ -192,7 +193,7 @@ def spread_page(lang):
       <p class="actions" hidden><button id="share" type="button" data-label="{x['share']}">{x['share']}</button> <button id="again" type="button">{x['again']}</button></p>{sharing(lang)}
     </div>
     {SOUND}
-{own_panel(base,lang)}''',('deck.js','cat.js','sound.js','page.js','share.js','draw.js','spread.js'),nav=(f"{base}{T[lang]['dir']}/",T[lang]['h']))
+{own_panel(base,lang)}''',('deck.js','cat.js','days.js','sound.js','page.js','share.js','rewards.js','draw.js','spread.js'),nav=(f"{base}{T[lang]['dir']}/",T[lang]['h']))
 
 def groups(lang,base,hidden=''):
     """Alle Karten nach Gruppen. Im Album sind sie versteckt, bis man sie hat."""
@@ -226,6 +227,7 @@ def album_page(lang):
       <p class="full" hidden></p>
       <p class="since" hidden></p>
       <p class="finished" hidden></p>
+      <p class="goal" hidden></p>
       <p class="actions"><a class="start" href="../">{a['start']}</a> <button id="praise" type="button" data-label="{a['praise']}" hidden>{a['praise']}</button></p>
       <p class="to-diary" hidden><a href="#diary">{a['to_diary']}</a></p>
       {invite(base,lang)}
@@ -256,7 +258,7 @@ def album_page(lang):
     <section id="diary" hidden>
       <h2>{a['diary']}</h2>
       <div class="months"></div>
-    </section>''',('deck.js','days.js','notes.js','page.js','album.js','diary.js'))
+    </section>''',('deck.js','days.js','notes.js','page.js','rewards.js','album.js','diary.js'))
 
 def overview_page(lang):
     t=T[lang]; path=t['dir']+'/'; base=up(path)
@@ -278,20 +280,28 @@ def editor_page(lang):
             <label><input type="radio" name="{key}" value="{v}"><span>{label}</span></label>''' for v,label in options.items())+'''
           </div>
         </fieldset>'''
+    extras=f'''
+        <fieldset class="extras" id="extras">
+          <legend>{e['extras']}</legend>
+          <p>{e['extras_about']}</p>
+          <div class="options">'''+''.join(f'''
+            <label><input type="checkbox" name="{key}" value="on"><span>{name} <small>{e['from'].format(n)}</small></span></label>''' for key,(name,n) in e['extra'].items())+'''
+          </div>
+        </fieldset>'''
     data=''.join(f' data-{k}="{html.escape(e[k])}"' for k in ('draw','draw-named','cleared','blocked','failed'))
     write(lang,path,EDITOR[OTHER[lang]]['dir']+'/',e['title'],e['lead'],f'''    <h1>{e['h']}</h1>
     <p class="lead">{e['lead']}</p>
     <noscript><p>{e['noscript']}</p></noscript>
     <div class="studio" hidden>
       <div class="stage"><img id="preview" src="{base}cards/back.svg" alt="{e['preview']}" width="700" height="1200"></div>
-      <form id="editor" action="../" method="get">{choice('coat',e['coats'])}{choice('pattern',e['patterns'])}{choice('hair',e['hairs'])}{choice('age',e['ages'])}{choice('eyes',e['eye'])}
+      <form id="editor" action="../" method="get">{choice('coat',e['coats'])}{choice('pattern',e['patterns'])}{choice('hair',e['hairs'])}{choice('age',e['ages'])}{choice('eyes',e['eye'])}{extras}
         <label class="name" for="name">{e['name']}</label>
         <input type="text" id="name" name="name" maxlength="16" autocomplete="off" spellcheck="false">
         <p class="actions"><button type="submit">{e['draw']}</button> <button type="button" id="clear" hidden>{e['clear']}</button></p>
         <p class="hint" id="status" role="status"></p>
         <p class="hint">{e['hint']}</p>
       </form>
-    </div>''',('cat.js','page.js','editor.js'),data)
+    </div>''',('deck.js','cat.js','days.js','page.js','rewards.js','editor.js'),data)
 
 def app_page(lang):
     a=APP[lang]; path=a['dir']+'/'

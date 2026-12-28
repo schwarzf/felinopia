@@ -103,9 +103,13 @@ window.Sharing = (() => {
       const x = left + i * (cardWidth + gap);
       if (labelled) write(cards[i].place, x + cardWidth / 2, start + 36, 38, CREAM);
       pen.save();
-      Object.assign(pen, { shadowColor: 'rgba(0, 0, 0, .55)', shadowBlur: 36, shadowOffsetY: 14 });
-      pen.drawImage(picture, x, start + above, cardWidth, cardHeight);
+      // Den Schatten wirft eine leere Karte: Aus dem Bild selbst berechnet Safari ihn sekundenlang und reagiert so lange nicht.
+      Object.assign(pen, { shadowColor: 'rgba(0, 0, 0, .55)', shadowBlur: 36, shadowOffsetY: 14, fillStyle: NIGHT });
+      pen.beginPath();
+      pen.roundRect(x + 1, start + above + 1, cardWidth - 2, cardHeight - 2, cardWidth * (34 / 700));
+      pen.fill();
       pen.restore();
+      pen.drawImage(picture, x, start + above, cardWidth, cardHeight);
     });
     lines.forEach((words, i) => write(words, WIDTH / 2, start + above + cardHeight + 50 + size * (0.75 + i * 1.3), size, CREAM));
     return new Promise((done, fail) => { canvas.toBlob((blob) => (blob ? done(blob) : fail(new Error('kein Bild'))), 'image/jpeg', 0.92); });

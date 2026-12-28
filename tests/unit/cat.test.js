@@ -29,7 +29,7 @@ function start({ blocked = false } = {}) {
   return { OwnCat: context.window.OwnCat, store, requested };
 }
 const plain = (value) => JSON.parse(JSON.stringify(value));
-const minka = { coat: 'black', pattern: 'bib', eyes: 'green', hair: 'short', age: 'adult', name: 'Minka' };
+const minka = { coat: 'black', pattern: 'bib', eyes: 'green', hair: 'short', age: 'adult', scarf: false, hat: false, name: 'Minka' };
 const decode = (src) => decodeURIComponent(src.replace('data:image/svg+xml,', ''));
 
 test('Der Link enthält Karte und Katze und lässt sich zurücklesen', () => {
@@ -41,9 +41,9 @@ test('Der Link enthält Karte und Katze und lässt sich zurücklesen', () => {
   }
 });
 
-test('Langes Fell und junge Katzen stehen im Link, alte Links gelten weiter', () => {
+test('Langes Fell, junge Katzen, Halstuch und Hut stehen im Link, alte Links gelten weiter', () => {
   const { toHash, fromHash } = start().OwnCat;
-  const variants = { '': {}, '.long': { hair: 'long' }, '.kitten': { age: 'kitten' }, '.long.kitten': { hair: 'long', age: 'kitten' } };
+  const variants = { '': {}, '.long': { hair: 'long' }, '.kitten': { age: 'kitten' }, '.long.kitten': { hair: 'long', age: 'kitten' }, '.scarf': { scarf: true }, '.kitten.hat': { age: 'kitten', hat: true }, '.long.kitten.scarf.hat': { hair: 'long', age: 'kitten', scarf: true, hat: true } };
   for (const [suffix, values] of Object.entries(variants)) {
     const cat = { ...minka, ...values };
     const hash = `#19-sonne&cat=black.bib.green${suffix}&name=Minka`;
@@ -153,7 +153,14 @@ test('Jedes Muster, langes Fell und junge Katzen verändern jede Karte sichtbar'
     }
     assert.ok(!visible(await look({})).has('l-h'), `${id}: kurzes Fell`);
     assert.ok(visible(await look({ hair: 'long' })).has('l-h'), `${id}: langes Fell`);
+    // Den Hut trägt sie überall, wo nicht schon Krone, Helm, Hörner oder Kranz sitzen.
+    const dressed = visible(await look({ scarf: true, hat: true }));
+    const isAce = /-01$/.test(id);
+    const hasHeadwear = /^(02|03|04|05|07|10|11|15)-|-1[1-4]$|^staebe-06$|^muenzen-04$/.test(id);
+    assert.equal(dressed.has('x-s'), !isAce, `${id}: Halstuch`);
+    assert.equal(dressed.has('x-h'), !isAce && !hasHeadwear, `${id}: Hut`);
+    for (const layer of ['x-s', 'x-h']) assert.ok(!visible(await look({})).has(layer), `${id}: ohne ${layer}`);
     // Auf den Assen ist nur eine Pfote zu sehen.
-    if (!/-01$/.test(id)) assert.notEqual(await look({ age: 'kitten' }), await look({}), `${id}: jung`);
+    if (!isAce) assert.notEqual(await look({ age: 'kitten' }), await look({}), `${id}: jung`);
   }
 });
