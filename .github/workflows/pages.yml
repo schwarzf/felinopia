@@ -55,7 +55,8 @@ jobs:
       # Der Server hat keine Tonausgabe. Ein stummes Ausgabegerät lässt Töne trotzdem wirklich ablaufen.
       # Der stille Dauerton hält es wach, sonst holt es neue Töne nur etwa alle zwei Sekunden ab.
       - run: |
-          sudo apt-get install -y pulseaudio pulseaudio-utils
+          # Hängt der Download, setzt er nach einer Minute neu an.
+          for attempt in 1 2 3; do sudo timeout -k 5 60 apt-get install -y pulseaudio pulseaudio-utils && break; done
           pulseaudio --start --exit-idle-time=-1
           nohup pacat --latency-msec=20 /dev/zero > /dev/null 2>&1 &
           sleep 1
