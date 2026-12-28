@@ -51,11 +51,16 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       # Der Server hat keine Tonausgabe. Ein stummes Ausgabegerät lässt Töne trotzdem wirklich ablaufen.
-      - run: sudo apt-get install -y pulseaudio && pulseaudio --start --exit-idle-time=-1
+      # Der stille Dauerton hält es wach, sonst holt es neue Töne nur etwa alle zwei Sekunden ab.
+      - run: |
+          sudo apt-get install -y pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1
+          nohup pacat --latency-msec=20 /dev/zero > /dev/null 2>&1 &
+          sleep 1
+          pactl list sinks | grep -E 'Name|Latency'
       - run: npm run test:browser
         env:
           BROWSER: ${{ matrix.browser }}
-          PULSE_LATENCY_MSEC: 60 # sonst puffert das stumme Ausgabegerät bis zu zwei Sekunden
 
   # Läuft nur, wenn alle Tests bestanden sind.
   deploy:

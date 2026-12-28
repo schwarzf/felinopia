@@ -458,7 +458,8 @@ for (const [name, device] of [...TOUCH, ['Fenster in Handygröße', { viewport: 
     await meowed(page, 3);
     const delays = await page.evaluate(() => window.meows.map(({ started, delay }) => [Math.round(started), Math.round(delay)]));
     t.diagnostic(`Tippen bis Start und bis zum ersten Ton in ms: ${delays.join(' | ')}`);
-    for (const [started, delay] of delays) assert.ok(started < 1000 && delay < 1500, `Verzögerung ${delays.join(' | ')} ms`);
+    // Wann der erste Ton wirklich herauskommt, hängt auch vom Ausgabegerät ab. Die Website bestimmt nur den Start.
+    for (const [started] of delays) assert.ok(started < 500, `Verzögerung ${delays.join(' | ')} ms`);
     assert.deepEqual(problems, []);
   });
 }
