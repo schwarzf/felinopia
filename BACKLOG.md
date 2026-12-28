@@ -1,6 +1,6 @@
 # Backlog
 
-Ideen, damit Besucher regelmäßig wiederkommen. Noch nichts davon ist umgesetzt. Die Reihenfolge ist die vorgeschlagene Reihenfolge der Umsetzung.
+Ideen, damit Besucher regelmäßig wiederkommen. Umgesetzt ist bisher Punkt 1. Die Reihenfolge ist die vorgeschlagene Reihenfolge der Umsetzung.
 
 ## Ausgangslage
 
@@ -22,6 +22,8 @@ Dabei gilt:
 - Alles gibt es auf Deutsch und Englisch.
 
 ## 1. Karte des Tages
+
+**Umgesetzt am 28. Dezember 2026.** Der Browser speichert Datum und Karte jedes Tages im Eintrag `katzentarot-album` (`site/assets/days.js`). Das Sammelalbum kann darauf aufbauen.
 
 **Ziel:** Ein Grund, morgen wiederzukommen.
 

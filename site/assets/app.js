@@ -5,8 +5,8 @@ const lang = root.lang === 'en' ? 'en' : 'de';
 const base = document.body.dataset.base;
 
 const LABELS = {
-  de: { toDark: 'Dunkler Modus', toLight: 'Heller Modus', open: '„', close: '“', as: '{name} als „{card}“', copied: 'Link kopiert', link: 'Link zur Karte', starring: '{name} spielt die Hauptrolle', unnamed: 'Deine Katze', note: 'Du siehst sie auf jeder Karte, die du ziehst.', change: 'Katze ändern', mute: 'Miauen ausschalten', unmute: 'Miauen einschalten' },
-  en: { toDark: 'Dark mode', toLight: 'Light mode', open: '“', close: '”', as: '{name} as {card}', copied: 'Link copied', link: 'Link to the card', starring: '{name} is playing the leading role', unnamed: 'Your cat', note: 'You will see it on every card you draw.', change: 'Change cat', mute: 'Turn meowing off', unmute: 'Turn meowing on' },
+  de: { toDark: 'Dunkler Modus', toLight: 'Heller Modus', open: '„', close: '“', as: '{name} als „{card}“', copied: 'Link kopiert', link: 'Link zur Karte', starring: '{name} spielt die Hauptrolle', unnamed: 'Deine Katze', note: 'Du siehst sie auf jeder Karte, die du ziehst.', change: 'Katze ändern', mute: 'Miauen ausschalten', unmute: 'Miauen einschalten', day: 'Karte des Tages, {date}', free: 'Frei ziehen', shuffle: 'Neu mischen', mine: 'Eigene Karte des Tages ziehen', pickDay: 'Such dir deine Karte des Tages aus.', pickFree: 'Zieh, so oft du magst.' },
+  en: { toDark: 'Dark mode', toLight: 'Light mode', open: '“', close: '”', as: '{name} as {card}', copied: 'Link copied', link: 'Link to the card', starring: '{name} is playing the leading role', unnamed: 'Your cat', note: 'You will see it on every card you draw.', change: 'Change cat', mute: 'Turn meowing off', unmute: 'Turn meowing on', day: 'Card of the day, {date}', free: 'Draw freely', shuffle: 'Shuffle again', mine: 'Draw your own card of the day', pickDay: 'Choose your card of the day.', pickFree: 'Draw as often as you like.' },
 }[lang];
 
 // Hell und dunkel: Ohne eigene Wahl gilt die Einstellung des Geräts.
@@ -85,6 +85,7 @@ if (cardPage) {
 }
 
 // Miauen beim Umdrehen
+let openCard = null; // offene Karte der Startseite
 let upcoming = []; // Karten, die gerade verdeckt ausliegen
 const expect = (cards) => {
   upcoming = cards.map(({ id }) => id);
@@ -92,14 +93,14 @@ const expect = (cards) => {
 };
 const soundButton = document.getElementById('sound');
 if (soundButton && window.Meow.available) {
-  const { isOn, turn, play, prepare } = window.Meow;
+  const { isOn, turn, prepare } = window.Meow;
   const label = () => { soundButton.textContent = isOn() ? LABELS.mute : LABELS.unmute; };
   soundButton.addEventListener('click', () => {
     turn(!isOn());
     label();
     // Hörprobe: der Ton der offenen Karte, sonst der ruhige der Hohepriesterin
-    const [id] = window.OwnCat.fromHash(location.hash).id.split(',');
-    play(findCard(id) ? id : '02-hohepriesterin', window.OwnCat.load()?.age === 'kitten');
+    const id = openCard ?? window.OwnCat.fromHash(location.hash).id.split(',')[0];
+    window.Meow.play(findCard(id) ? id : '02-hohepriesterin', window.OwnCat.load()?.age === 'kitten');
     prepare(upcoming);
   });
   label();
@@ -121,21 +122,36 @@ const depict = async (card, cat) => {
 };
 const quoted = (quote) => LABELS.open + quote + LABELS.close;
 
-// Karten ziehen: nur auf der Startseite. Karte und eigene Katze stehen im Link, damit man sie teilen kann.
+// Startseite: Die erste Karte eines Tages ist die Karte des Tages, danach zieht man frei.
+// Freie und geteilte Karten stehen mit der eigenen Katze im Link. Die Tageskarte nicht, sonst zeigte ein Lesezeichen morgen noch die alte.
 const deck = document.getElementById('deck');
 if (deck) {
   const { load, toHash, fromHash } = window.OwnCat;
+  const { today, keep, deal, dateOf, isUsable } = window.Days;
   const reading = document.getElementById('reading');
   const share = document.getElementById('share');
+  const again = document.getElementById('again');
+  const prompt = document.getElementById('prompt');
+  const toToday = [...document.querySelectorAll('.today')];
   const picks = [...deck.querySelectorAll('.pick')];
   const languageLink = document.querySelector('header [hreflang]');
   const languageUrl = languageLink.getAttribute('href');
+  const longDate = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
   let drawn = [];
   let latest = 0;
+  let forToday = false; // Die ausliegenden Karten sind für heute, noch ist keine gewählt.
+  let shownDay = null; // Datum der offenen Tageskarte
+  let link = '';
 
-  const show = async (card, cat) => {
+  const setHash = (hash) => {
+    history.replaceState(null, '', hash || location.pathname);
+    languageLink.href = languageUrl + hash;
+  };
+
+  const show = async (card, cat, isToday) => {
     latest += 1;
     const run = latest;
+    const now = new Date();
     const { src, title } = await depict(card, cat);
     if (run !== latest) return;
     const [, quote, meaning, detail, question] = card[lang];
@@ -146,42 +162,82 @@ if (deck) {
     reading.querySelector('blockquote').textContent = quoted(quote);
     for (const [part, text] of Object.entries({ meaning, detail, question })) reading.querySelector(`.${part}`).textContent = text;
     hideLink(share);
+    openCard = card.id;
+    shownDay = isToday ? dateOf(now) : null;
+    for (const part of ['.day', '.asleep']) reading.querySelector(part).hidden = !isToday;
+    reading.querySelector('.day').textContent = LABELS.day.replace('{date}', longDate.format(now));
+    const hasToday = today() !== null;
+    for (const button of toToday) button.hidden = isToday || !hasToday;
+    if (isToday) again.textContent = LABELS.free;
+    else again.textContent = hasToday || !isUsable() ? LABELS.shuffle : LABELS.mine;
+    prompt.hidden = true;
     deck.hidden = true;
     reading.hidden = false;
-    const hash = toHash(card.id, cat);
-    history.replaceState(null, '', hash);
-    languageLink.href = languageUrl + hash;
+    link = toHash(card.id, cat);
+    setHash(isToday ? '' : link);
   };
 
   const showDeck = () => {
     latest += 1;
-    drawn = drawCards(picks.length);
+    const hasToday = today() !== null;
+    forToday = isUsable() && !hasToday;
+    drawn = forToday ? deal(picks.length) : drawCards(picks.length);
     expect(drawn);
+    openCard = null;
+    shownDay = null;
+    prompt.querySelector('span').textContent = forToday ? LABELS.pickDay : LABELS.pickFree;
+    prompt.hidden = !isUsable();
+    for (const button of toToday) button.hidden = !hasToday;
     reading.hidden = true;
     deck.hidden = false;
-    history.replaceState(null, '', location.pathname);
-    languageLink.href = languageUrl;
+    setHash('');
   };
 
+  // Ohne Link: die Tageskarte, wenn es sie schon gibt, sonst verdeckte Karten.
+  const showToday = async () => {
+    const card = findCard(today());
+    if (!card) { showDeck(); return; }
+    deck.hidden = true;
+    await show(card, load(), true);
+  };
   // Eine Katze aus einem geteilten Link wird nur gezeigt, nicht gespeichert.
   const readLink = () => {
     const { id, cat } = fromHash(location.hash);
     const card = findCard(id);
-    if (card) show(card, cat ?? load()); else showDeck();
+    if (!card) { showToday(); return; }
+    deck.hidden = true;
+    show(card, cat ?? load(), false);
+  };
+  const focusCard = () => {
+    reading.querySelector('h2').focus({ preventScroll: true });
+    if (reading.getBoundingClientRect().top < 0) reading.scrollIntoView();
   };
 
   picks.forEach((button, index) => button.addEventListener('click', async () => {
     const cat = load();
-    window.Meow.play(drawn[index].id, cat?.age === 'kitten');
-    await show(drawn[index], cat);
-    reading.querySelector('h2').focus({ preventScroll: true });
-    if (reading.getBoundingClientRect().top < 0) reading.scrollIntoView();
+    let card = drawn[index];
+    let isToday = false;
+    if (forToday) {
+      // In einem anderen Tab kann die Tageskarte inzwischen gezogen sein.
+      const earlier = findCard(today());
+      if (earlier) card = earlier;
+      isToday = Boolean(earlier) || keep(card.id);
+    }
+    window.Meow.play(card.id, cat?.age === 'kitten');
+    await show(card, cat, isToday);
+    focusCard();
   }));
-  document.getElementById('again').addEventListener('click', () => {
+  again.addEventListener('click', () => {
     showDeck();
     picks[0].focus({ preventScroll: true });
   });
-  enableShare(share, () => ({ title: reading.querySelector('h2').textContent, url: location.href }));
+  for (const button of toToday) button.addEventListener('click', async () => { await showToday(); focusCard(); });
+  enableShare(share, () => ({ title: reading.querySelector('h2').textContent, url: new URL(link, location.href).href }));
+  // Bleibt die Seite über Nacht offen, liegt am Morgen eine neue Karte bereit.
+  const checkDay = () => { if (!document.hidden && shownDay && shownDay !== dateOf(new Date())) showToday(); };
+  document.addEventListener('visibilitychange', checkDay);
+  addEventListener('focus', checkDay);
+  addEventListener('pageshow', checkDay);
   addEventListener('hashchange', readLink);
   readLink();
 }

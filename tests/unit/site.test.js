@@ -61,7 +61,7 @@ test('Startseite und Drei-Karten-Seite verweisen aufeinander', () => {
 });
 
 test('Die Datenschutzerklärung nennt jeden Eintrag im Browserspeicher', () => {
-  for (const page of ['datenschutz/', 'en/privacy/']) for (const key of ['cat', 'theme', 'sound']) assert.match(html[page], new RegExp(`[„“]${key}[“”]`), `${page}: ${key}`);
+  for (const page of ['datenschutz/', 'en/privacy/']) for (const key of ['cat', 'theme', 'sound', 'katzentarot-album']) assert.match(html[page], new RegExp(`[„“]${key}[“”]`), `${page}: ${key}`);
 });
 
 test('Die Datenschutzerklärung nennt alles, was von der eigenen Katze gespeichert wird', () => {

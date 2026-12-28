@@ -50,7 +50,7 @@ body {
 }
 header, main, footer { width: min(100% - 2.5rem, 62rem); margin-inline: auto; }
 header { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .5rem; padding-block: .75rem; }
-header a, button#theme, button#sound, .actions button, .own a, #editor button {
+header a, button#theme, button#sound, .actions button, #prompt button, .own a, #editor button {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
@@ -125,12 +125,16 @@ h2:focus { outline: none; }
 .reading h1 { font-size: clamp(2rem, 5vw, 2.75rem); text-align: left; }
 .place { margin: .5rem 0 0; color: var(--soft); font-size: 1rem; }
 blockquote { margin: 1rem 0; color: var(--accent); font-size: 1.4rem; font-style: italic; line-height: 1.4; }
+#prompt { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1rem; margin: 0 0 1.25rem; text-align: center; }
+#prompt[hidden] { display: none; }
+.day { margin: 0 0 .3rem; color: var(--soft); font-size: 1rem; }
+.asleep { margin: 1rem 0 0; color: var(--soft); }
 .meaning { margin: 0 0 1.75rem; }
 .text h3, article .text h2 { margin: 2rem 0 .4rem; font-size: 1.4rem; }
 .text h3 + p, article .text h2 + p { margin: 0; }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0; }
-.actions button, .own a, #editor button { border: 1.5px solid var(--line); text-decoration: none; }
-.actions button:hover, .own a:hover, #editor button:hover { background: var(--ink); color: var(--ground); }
+.actions button, #prompt button, .own a, #editor button { border: 1.5px solid var(--line); text-decoration: none; }
+.actions button:hover, #prompt button:hover, .own a:hover, #editor button:hover { background: var(--ink); color: var(--ground); }
 .own { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: center; gap: 1.5rem; max-width: 34rem; margin: 3rem auto 0; padding: 1.25rem 1.5rem; border: 1.5px solid var(--line); border-radius: .8rem; }
 .own h2 { font-size: 1.6rem; }
 .own p { margin: .4rem 0 1rem; line-height: 1.45; }

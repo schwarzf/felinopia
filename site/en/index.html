@@ -9,13 +9,14 @@
   <link rel="alternate" hreflang="en" href="https://schwarzf.github.io/katzentarot/en/">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
-  <link rel="stylesheet" href="../assets/style.css?v=1d8c87f3ca">
-  <script src="../assets/deck.js?v=1d8c87f3ca" defer></script>
-  <script src="../assets/cat.js?v=1d8c87f3ca" defer></script>
-  <script src="../assets/sound.js?v=1d8c87f3ca" defer></script>
-  <script src="../assets/app.js?v=1d8c87f3ca" defer></script>
+  <link rel="stylesheet" href="../assets/style.css?v=1f0d8c1560">
+  <script src="../assets/deck.js?v=1f0d8c1560" defer></script>
+  <script src="../assets/cat.js?v=1f0d8c1560" defer></script>
+  <script src="../assets/days.js?v=1f0d8c1560" defer></script>
+  <script src="../assets/sound.js?v=1f0d8c1560" defer></script>
+  <script src="../assets/app.js?v=1f0d8c1560" defer></script>
 </head>
-<body data-base="../" data-version="1d8c87f3ca">
+<body data-base="../" data-version="1f0d8c1560">
   <header>
     <a class="nav" href="cards/">All cards</a>
     <a href="../" lang="de" hreflang="de">Deutsch</a>
@@ -23,9 +24,10 @@
   </header>
   <main>
     <h1>Cat Tarot</h1>
-    <p class="lead">Draw a card. The cat has an opinion about it.</p>
+    <p class="lead">A new card is waiting every day. The cat has an opinion about it.</p>
     <nav class="modes" aria-label="Spread"><a href="./" aria-current="page">One card</a><a href="three-cards/">Three cards</a></nav>
     <noscript><p>This page needs JavaScript to draw a card.</p></noscript>
+    <p id="prompt" hidden><span></span> <button class="today" type="button" hidden>Back to the card of the day</button></p>
     <div id="deck" role="group" aria-label="Four face-down cards">
         <button class="pick" type="button" aria-label="Turn over card 1"><img src="../cards/back.svg" alt="" width="700" height="1200"></button>
         <button class="pick" type="button" aria-label="Turn over card 2"><img src="../cards/back.svg" alt="" width="700" height="1200"></button>
@@ -35,10 +37,12 @@
     <section id="reading" class="reading" hidden>
       <div class="card"><img class="front" alt="" width="700" height="1200"><img class="back" src="../cards/back.svg" alt="" width="700" height="1200"></div>
       <div class="text">
+        <p class="day" hidden></p>
         <h2 tabindex="-1"></h2>
         <blockquote></blockquote>
         <p class="meaning"></p>
-        <p class="actions"><button id="share" type="button" data-label="Share card">Share card</button> <button id="again" type="button">Shuffle again</button></p>
+        <p class="actions"><button id="share" type="button" data-label="Share card">Share card</button> <button id="again" type="button">Shuffle again</button> <button class="today" type="button" hidden>Back to the card of the day</button></p>
+        <p class="asleep" hidden>The cat is asleep now. Tomorrow it will have a new opinion.</p>
         <h3>Meaning</h3>
         <p class="detail"></p>
         <h3>A question for you</h3>
