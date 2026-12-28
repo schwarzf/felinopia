@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Draw three cards: tarot spread with cats | Cat Tarot</title>
+  <meta name="description" content="Draw three tarot cards for past, present and future. Free, no sign-up, and with cats.">
+  <link rel="alternate" hreflang="de" href="https://schwarzf.github.io/katzentarot/drei-karten/">
+  <link rel="alternate" hreflang="en" href="https://schwarzf.github.io/katzentarot/en/three-cards/">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="../../assets/style.css?v=c6ccf44875">
+  <script src="../../assets/deck.js?v=c6ccf44875" defer></script>
+  <script src="../../assets/cat.js?v=c6ccf44875" defer></script>
+  <script src="../../assets/sound.js?v=c6ccf44875" defer></script>
+  <script src="../../assets/app.js?v=c6ccf44875" defer></script>
+</head>
+<body data-base="../../" data-version="c6ccf44875">
+  <header>
+    <a class="nav" href="../../en/cards/">All cards</a>
+    <a href="../../drei-karten/" lang="de" hreflang="de">Deutsch</a>
+    <button id="theme" type="button" hidden></button>
+  </header>
+  <main>
+    <h1>Draw three cards</h1>
+    <p class="lead">Turn the cards over. The order is up to you.</p>
+    <nav class="modes" aria-label="Spread"><a href="../">One card</a><a href="./" aria-current="page">Three cards</a></nav>
+    <noscript><p>This page needs JavaScript to draw cards.</p></noscript>
+    <div id="spread">
+      <div class="trio">
+        <div class="spot">
+          <p class="spot-name">Past</p>
+          <button class="pick" type="button" aria-label="Past: turn over the card"><img src="../../cards/back.svg" alt="" width="700" height="1200"></button>
+        </div>
+        <div class="spot">
+          <p class="spot-name">Present</p>
+          <button class="pick" type="button" aria-label="Present: turn over the card"><img src="../../cards/back.svg" alt="" width="700" height="1200"></button>
+        </div>
+        <div class="spot">
+          <p class="spot-name">Future</p>
+          <button class="pick" type="button" aria-label="Future: turn over the card"><img src="../../cards/back.svg" alt="" width="700" height="1200"></button>
+        </div>
+      </div>
+      <div class="readings" aria-live="polite">
+        <section hidden>
+          <p class="place">Past: What brought you here</p>
+          <h2 tabindex="-1"></h2>
+          <blockquote></blockquote>
+          <p class="detail"></p>
+          <p><a class="more" href="../">More about this card</a></p>
+        </section>
+        <section hidden>
+          <p class="place">Present: What matters right now</p>
+          <h2 tabindex="-1"></h2>
+          <blockquote></blockquote>
+          <p class="detail"></p>
+          <p><a class="more" href="../">More about this card</a></p>
+        </section>
+        <section hidden>
+          <p class="place">Future: Where it may lead</p>
+          <h2 tabindex="-1"></h2>
+          <blockquote></blockquote>
+          <p class="detail"></p>
+          <p><a class="more" href="../">More about this card</a></p>
+        </section>
+      </div>
+      <section class="sum" data-major="The Major Arcana dominate. This is about a bigger theme in your life, not just about today." data-staebe="The Wands dominate. There is plenty of energy and no shortage of ideas. Pick one and start." data-kelche="The Cups dominate. Feelings and the people close to you are at the centre." data-schwerter="The Swords dominate. A lot is going on in your head. An open conversation will do more than further brooding." data-muenzen="The Pentacles dominate. This is about daily life, work and possessions. Small, practical steps help most." data-mixed="Three different areas, and none of them dominates. Start with the card that speaks to you most." hidden>
+        <h2>All three together</h2>
+        <p></p>
+      </section>
+      <p class="actions" hidden><button id="share" type="button" data-label="Share cards">Share cards</button> <button id="again" type="button">Shuffle again</button></p>
+    </div>
+    <p class="sound"><button id="sound" type="button" hidden></button></p>
+    <aside class="own">
+      <img src="../../assets/own-cat.svg" alt="" width="364" height="452">
+      <div>
+        <h2>Your cat on the cards</h2>
+        <p>Choose its coat, pattern, age, eyes and name. It will then play the leading role.</p>
+        <a href="../../en/my-cat/">Create your cat</a>
+      </div>
+    </aside>
+  </main>
+  <footer><p>For entertainment only. The cat accepts no responsibility.</p><p><a href="../../en/legal-notice/">Legal notice</a> <a href="../../en/privacy/">Privacy</a></p></footer>
+</body>
+</html>

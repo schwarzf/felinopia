@@ -67,7 +67,7 @@ EDITOR={
   'eyes':'Eyes','eye':dict(green='Green',yellow='Yellow',copper='Copper',blue='Blue',odd='Two colours'),
   'name':'Name','draw':'Draw a card','draw-named':'Draw with {name}','clear':'Delete cat','cleared':'Your cat has been deleted.','blocked':'Your browser does not allow saving, so your cat cannot appear on the cards.','failed':'The preview is not loading. Check your internet connection and choose again.','hint':'Your cat is stored in this browser only. If you share a card, its looks and name are part of the link.'},
 }
-def write(lang,path,other,title,description,main,scripts=(),data=''):
+def write(lang,path,other,title,description,main,scripts=(),data='',nav=None):
     """Schreibt eine Unterseite mit gemeinsamem Kopf und Fuß."""
     t=T[lang]; base='../'*(path.count('/')+1); home=base+('en/' if lang=='en' else '')
     de,en=(path,other) if lang=='de' else (other,path)
@@ -89,7 +89,7 @@ def write(lang,path,other,title,description,main,scripts=(),data=''):
 </head>
 <body data-base="{base}"{data}>
   <header>
-    <a class="nav" href="{home}">{t['draw']}</a>
+    <a class="nav" href="{nav[0] if nav else home}">{nav[1] if nav else t['draw']}</a>
     <a href="{base}{other}/" lang="{t['other_lang']}" hreflang="{t['other_lang']}">{t['other_name']}</a>
     <button id="theme" type="button" hidden></button>
   </header>
@@ -109,6 +109,16 @@ CARD={
  'de':dict(title='{} im Tarot: Bedeutung der Karte',about='{} im Tarot: {} Mit Bild, Deutung und Katzenspruch.',detail='Bedeutung',question='Frage an dich',major='Große Arkana, Karte {}',minor='Kleine Arkana, Farbe {}',share='Karte teilen',own=('Deine Katze auf den Karten','Wähle Fell, Muster, Alter, Augen und Namen. Danach spielt sie die Hauptrolle.','Katze gestalten'),all='Alle Karten',nav='Weitere Karten',alt='Tarotkarte {}'),
  'en':dict(title='{} tarot card meaning',about='{} in the tarot: {} With picture, meaning and a word from the cat.',detail='Meaning',question='A question for you',major='Major Arcana, card {}',minor='Minor Arcana, suit of {}',share='Share card',own=('Your cat on the cards','Choose its coat, pattern, age, eyes and name. It will then play the leading role.','Create your cat'),all='All cards',nav='More cards',alt='Tarot card {}'),
 }
+def own_panel(base,lang):
+    h,about,link=CARD[lang]['own']
+    return f"""    <aside class="own">
+      <img src="{base}assets/own-cat.svg" alt="" width="364" height="452">
+      <div>
+        <h2>{h}</h2>
+        <p>{about}</p>
+        <a href="{base}{EDITOR[lang]['dir']}/">{link}</a>
+      </div>
+    </aside>"""
 def card_page(i,lang):
     r,t,c=rows[i],T[lang],CARD[lang]; other='en' if lang=='de' else 'de'
     text={k:html.escape(r[f'{lang}_{k}']) for k in ('name','quote','meaning','detail','question')}
@@ -122,26 +132,63 @@ def card_page(i,lang):
         <p class="place">{place}</p>
         <blockquote>{opening}{text['quote']}{closing}</blockquote>
         <p class="meaning">{text['meaning']}</p>
-        <p class="actions"><button id="share" type="button" hidden>{c['share']}</button></p>
+        <p class="actions"><button id="share" type="button" data-label="{c['share']}" hidden>{c['share']}</button></p>
         <h2>{c['detail']}</h2>
         <p>{text['detail']}</p>
         <h2>{c['question']}</h2>
         <p>{text['question']}</p>
       </div>
     </article>
-    <aside class="own">
-      <img src="{base}assets/own-cat.svg" alt="" width="364" height="452">
-      <div>
-        <h2>{c['own'][0]}</h2>
-        <p>{c['own'][1]}</p>
-        <a href="{base}{EDITOR[lang]['dir']}/">{c['own'][2]}</a>
-      </div>
-    </aside>
+{own_panel(base,lang)}
     <nav class="pages" aria-label="{c['nav']}">
       <a href="../{slug(before[lang+'_name'])}/" rel="prev">{html.escape(before[lang+'_name'])}</a>
       <a href="../">{c['all']}</a>
       <a href="../{slug(after[lang+'_name'])}/" rel="next">{html.escape(after[lang+'_name'])}</a>
     </nav>''',('cat.js',))
+
+# Drei Karten ziehen. Die Zusammenfassung richtet sich danach, welche Gruppe überwiegt.
+SPREAD={
+ 'de':dict(dir='drei-karten',title='Drei Karten ziehen: Tarot-Legung mit Katzen',about='Zieh drei Tarotkarten für Vergangenheit, Gegenwart und Zukunft. Kostenlos, ohne Anmeldung und mit Katzen.',h='Drei Karten ziehen',lead='Dreh die Karten um. In welcher Reihenfolge, entscheidest du.',modes=('Legung','Eine Karte','Drei Karten'),noscript='Zum Kartenziehen braucht diese Seite JavaScript.',
+  spots=(('Vergangenheit','Was hinter dir liegt'),('Gegenwart','Was gerade wichtig ist'),('Zukunft','Wohin es gehen kann')),turn='{}: Karte umdrehen',more='Mehr zu dieser Karte',sum='Alle drei zusammen',share='Karten teilen',again='Neu mischen',
+  together=dict(major='Die großen Arkana überwiegen. Es geht um ein größeres Thema in deinem Leben, nicht nur um den heutigen Tag.',staebe='Die Stäbe überwiegen. Energie und Ideen sind genug da. Such dir eine aus und fang damit an.',kelche='Die Kelche überwiegen. Im Mittelpunkt stehen Gefühle und die Menschen, die dir nah sind.',schwerter='Die Schwerter überwiegen. Vieles spielt sich gerade im Kopf ab. Ein offenes Gespräch bringt mehr als weiteres Grübeln.',muenzen='Die Münzen überwiegen. Es geht um Alltag, Arbeit und Besitz. Kleine, praktische Schritte helfen am meisten.',mixed='Drei verschiedene Bereiche, und keiner überwiegt. Fang mit der Karte an, die dich am meisten anspricht.')),
+ 'en':dict(dir='en/three-cards',title='Draw three cards: tarot spread with cats',about='Draw three tarot cards for past, present and future. Free, no sign-up, and with cats.',h='Draw three cards',lead='Turn the cards over. The order is up to you.',modes=('Spread','One card','Three cards'),noscript='This page needs JavaScript to draw cards.',
+  spots=(('Past','What brought you here'),('Present','What matters right now'),('Future','Where it may lead')),turn='{}: turn over the card',more='More about this card',sum='All three together',share='Share cards',again='Shuffle again',
+  together=dict(major='The Major Arcana dominate. This is about a bigger theme in your life, not just about today.',staebe='The Wands dominate. There is plenty of energy and no shortage of ideas. Pick one and start.',kelche='The Cups dominate. Feelings and the people close to you are at the centre.',schwerter='The Swords dominate. A lot is going on in your head. An open conversation will do more than further brooding.',muenzen='The Pentacles dominate. This is about daily life, work and possessions. Small, practical steps help most.',mixed='Three different areas, and none of them dominates. Start with the card that speaks to you most.')),
+}
+def spread_page(lang):
+    x=SPREAD[lang]; base='../'*(x['dir'].count('/')+1); label,one,three=x['modes']
+    spots=''.join(f'''
+        <div class="spot">
+          <p class="spot-name">{name}</p>
+          <button class="pick" type="button" aria-label="{x['turn'].format(name)}"><img src="{base}cards/back.svg" alt="" width="700" height="1200"></button>
+        </div>''' for name,_ in x['spots'])
+    texts=''.join(f'''
+        <section hidden>
+          <p class="place">{name}: {about}</p>
+          <h2 tabindex="-1"></h2>
+          <blockquote></blockquote>
+          <p class="detail"></p>
+          <p><a class="more" href="../">{x['more']}</a></p>
+        </section>''' for name,about in x['spots'])
+    data=''.join(f' data-{k}="{html.escape(v)}"' for k,v in x['together'].items())
+    write(lang,x['dir'],SPREAD['en' if lang=='de' else 'de']['dir'],f"{x['title']} | {T[lang]['site']}",x['about'],f'''    <h1>{x['h']}</h1>
+    <p class="lead">{x['lead']}</p>
+    <nav class="modes" aria-label="{label}"><a href="../">{one}</a><a href="./" aria-current="page">{three}</a></nav>
+    <noscript><p>{x['noscript']}</p></noscript>
+    <div id="spread">
+      <div class="trio">{spots}
+      </div>
+      <div class="readings" aria-live="polite">{texts}
+      </div>
+      <section class="sum"{data} hidden>
+        <h2>{x['sum']}</h2>
+        <p></p>
+      </section>
+      <p class="actions" hidden><button id="share" type="button" data-label="{x['share']}">{x['share']}</button> <button id="again" type="button">{x['again']}</button></p>
+    </div>
+    <p class="sound"><button id="sound" type="button" hidden></button></p>
+{own_panel(base,lang)}''',('deck.js','cat.js','sound.js'),nav=(f"{base}{T[lang]['dir']}/",T[lang]['h']))
+for lang in T: spread_page(lang)
 
 KEYS=(None,'staebe','kelche','schwerter','muenzen')
 for lang,t in T.items():
@@ -184,7 +231,7 @@ for lang,t in T.items():
         <p class="hint">{e['hint']}</p>
       </form>
     </div>''',('cat.js','editor.js'),data)
-urls=['','en/']+[f'{d}/' for l in T for d in (EDITOR[l]['dir'],T[l]['dir'],*(p[0] for p in PAGES[l]),*(folder(r,l) for r in rows))]
+urls=['','en/']+[f'{d}/' for l in T for d in (SPREAD[l]['dir'],EDITOR[l]['dir'],T[l]['dir'],*(p[0] for p in PAGES[l]),*(folder(r,l) for r in rows))]
 (SITE/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>https://schwarzf.github.io/katzentarot/{u}</loc></url>\n' for u in urls)+'</urlset>\n',encoding='utf-8')
 # Stempel: Ändert sich Programm oder Gestaltung, laden Browser alles neu statt der gespeicherten Fassung.
 files=sorted([f'assets/{f.name}' for f in (SITE/'assets').iterdir() if f.suffix in ('.css','.js','.json')]+[f'cards/own/{f.name}' for f in (SITE/'cards/own').iterdir()])

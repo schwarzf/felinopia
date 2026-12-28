@@ -11,7 +11,7 @@ const html = Object.fromEntries(pages.map((page) => [page, readFileSync(new URL(
 const language = (page) => (page.startsWith('en/') ? 'en' : 'de');
 
 test('Alle Seiten sind da und stehen in der Sitemap', () => {
-  assert.equal(pages.length, 10 + 2 * 78);
+  assert.equal(pages.length, 12 + 2 * 78);
   const listed = [...readFileSync(new URL('sitemap.xml', site), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].replace(HOME, ''));
   assert.deepEqual(listed.sort(), [...pages].sort());
 });
@@ -47,6 +47,20 @@ test('Alle Seiten laden Programm und Gestaltung mit dem Stempel des aktuellen In
 
 test('Keine Seite beschreibt das Bild in Worten', () => {
   for (const page of pages) assert.doesNotMatch(html[page], /Im Bild|In the picture/, page);
+});
+
+test('Startseite und Drei-Karten-Seite verweisen aufeinander', () => {
+  const pairs = [['', 'drei-karten/', 'href="drei-karten/"'], ['en/', 'en/three-cards/', 'href="three-cards/"']];
+  for (const [one, three, link] of pairs) {
+    assert.ok(html[one].includes(link), one);
+    assert.ok(html[three], `${three} fehlt`);
+    assert.match(html[three], /<a href="\.\.\/">/, three);
+    for (const page of [one, three]) assert.equal(html[page].match(/aria-current="page"/g)?.length, 1, page);
+  }
+});
+
+test('Die Datenschutzerklärung nennt jeden Eintrag im Browserspeicher', () => {
+  for (const page of ['datenschutz/', 'en/privacy/']) for (const key of ['cat', 'theme', 'sound']) assert.match(html[page], new RegExp(`[„“]${key}[“”]`), `${page}: ${key}`);
 });
 
 test('Die Datenschutzerklärung nennt alles, was von der eigenen Katze gespeichert wird', () => {

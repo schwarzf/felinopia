@@ -45,12 +45,12 @@ PRIVACY_DE=f'''<h1>Datenschutzerklärung</h1>
 <h2>Übertragung in die USA</h2>
 <p>GitHub verarbeitet Daten auch in den USA. Nach eigenen Angaben ist GitHub nach dem Datenschutzrahmen zwischen der EU und den USA (EU-U.S. Data Privacy Framework) zertifiziert und nutzt außerdem die Standardvertragsklauseln der EU-Kommission.</p>
 <h2>Gezogene Karten</h2>
-<p>Dein Browser mischt und zieht die Karten auf deinem Gerät. Die gezogene Karte steht in der Adresszeile hinter dem Zeichen #. Diesen Teil der Adresse überträgt der Browser nicht an den Server. Er lädt aber das Bild der Karte von GitHub, und dieser Abruf kann dort zusammen mit deiner IP-Adresse protokolliert werden. Die Karte kann außerdem im Verlauf deines Browsers stehen. Wenn du den Link verschickst, sehen die Empfänger die Karte.</p>
+<p>Dein Browser mischt und zieht die Karten auf deinem Gerät. Die gezogenen Karten stehen in der Adresszeile hinter dem Zeichen #. Diesen Teil der Adresse überträgt der Browser nicht an den Server. Er lädt aber die Bilder der Karten von GitHub, und diese Abrufe können dort zusammen mit deiner IP-Adresse protokolliert werden. Die Karten können außerdem im Verlauf deines Browsers stehen. Wenn du den Link verschickst, sehen die Empfänger die Karten.</p>
 <h2>Eigene Katze</h2>
 <p>Wenn du deine Katze zusammenstellst, speichert dein Browser Fell, Muster, Felllänge, Alter, Augenfarbe und Namen auf deinem Gerät (Local Storage, Eintrag „cat“). Der Eintrag wird nicht übertragen. Er bleibt, bis du auf „Katze löschen“ tippst oder die Websitedaten in deinem Browser löschst. Die Speicherung ist nötig, damit deine Katze auf den Karten erscheint (§ 25 Absatz 2 Nummer 2 TDDDG).</p>
 <p>Aussehen und Name stehen außerdem in der Adresszeile hinter dem Zeichen #. Auch dieser Teil geht nicht an den Server. Wenn du den Link verschickst, sehen die Empfänger deine Katze und ihren Namen.</p>
-<h2>Heller und dunkler Modus</h2>
-<p>Wenn du oben zwischen hell und dunkel umschaltest, speichert dein Browser diese Wahl auf deinem Gerät (Local Storage, Eintrag „theme“ mit dem Wert „light“ oder „dark“). Der Eintrag wird nicht übertragen und bleibt, bis du die Websitedaten in deinem Browser löschst. Schaltest du nicht um, wird nichts gespeichert. Die Speicherung ist nötig, um die von dir gewünschte Einstellung zu behalten (§ 25 Absatz 2 Nummer 2 TDDDG).</p>
+<h2>Heller und dunkler Modus, Miauen</h2>
+<p>Wenn du oben zwischen hell und dunkel umschaltest, speichert dein Browser diese Wahl auf deinem Gerät (Local Storage, Eintrag „theme“ mit dem Wert „light“ oder „dark“). Schaltest du das Miauen aus, merkt er sich das ebenso (Eintrag „sound“ mit dem Wert „off“). Die Einträge werden nicht übertragen. „theme“ bleibt, bis du die Websitedaten in deinem Browser löschst, „sound“ auch nur so lange, bis du das Miauen wieder einschaltest. Schaltest du nichts um, wird nichts gespeichert. Den Ton erzeugt dein Browser selbst. Die Speicherung ist nötig, um die von dir gewünschte Einstellung zu behalten (§ 25 Absatz 2 Nummer 2 TDDDG).</p>
 <h2>Cookies und Besucherzählung</h2>
 <p>Ich setze keine Cookies und zähle keine Besuche. Schriften und Bilder liegen auf dieser Website, es werden keine Inhalte anderer Anbieter geladen.</p>
 <h2>Wenn du mir eine E-Mail schreibst</h2>
@@ -83,12 +83,12 @@ PRIVACY_EN=f'''<h1>Privacy policy</h1>
 <h2>Transfer to the USA</h2>
 <p>GitHub also processes data in the USA. According to its own information, GitHub is certified under the EU-U.S. Data Privacy Framework and also uses the standard contractual clauses of the European Commission.</p>
 <h2>Cards you draw</h2>
-<p>Your browser shuffles and draws the cards on your device. The card you draw appears in the address bar after the # sign. The browser does not send this part of the address to the server. It does load the picture of the card from GitHub, and that request may be logged there together with your IP address. The card may also appear in your browser history. If you share the link, the recipients will see the card.</p>
+<p>Your browser shuffles and draws the cards on your device. The cards you draw appear in the address bar after the # sign. The browser does not send this part of the address to the server. It does load the pictures of the cards from GitHub, and those requests may be logged there together with your IP address. The cards may also appear in your browser history. If you share the link, the recipients will see the cards.</p>
 <h2>Your own cat</h2>
 <p>If you put your cat together, your browser stores its coat, pattern, coat length, age, eye colour and name on your device (local storage, entry “cat”). The entry is not transmitted. It remains until you tap “Delete cat” or delete the site data in your browser. Storing it is necessary for your cat to appear on the cards (§ 25(2) no. 2 of the German TDDDG).</p>
 <p>Its looks and name also appear in the address bar after the # sign. This part is not sent to the server either. If you share the link, the recipients will see your cat and its name.</p>
-<h2>Light and dark mode</h2>
-<p>If you switch between light and dark at the top of the page, your browser stores this choice on your device (local storage, entry “theme” with the value “light” or “dark”). The entry is not transmitted and remains until you delete the site data in your browser. If you do not switch, nothing is stored. Storing it is necessary to keep the setting you asked for (§ 25(2) no. 2 of the German TDDDG).</p>
+<h2>Light and dark mode, meowing</h2>
+<p>If you switch between light and dark at the top of the page, your browser stores this choice on your device (local storage, entry “theme” with the value “light” or “dark”). If you turn the meowing off, it remembers that too (entry “sound” with the value “off”). The entries are not transmitted. “theme” remains until you delete the site data in your browser, “sound” only until you turn the meowing back on. If you change neither, nothing is stored. Your browser creates the sound itself. Storing it is necessary to keep the setting you asked for (§ 25(2) no. 2 of the German TDDDG).</p>
 <h2>Cookies and visitor statistics</h2>
 <p>I do not set cookies and do not count visits. Fonts and pictures are hosted on this website; no content from other providers is loaded.</p>
 <h2>If you send me an email</h2>

@@ -283,6 +283,163 @@ for (const [width, height] of [[320, 568], [390, 844], [844, 390], [820, 1180]])
   });
 }
 
+// Zählt Miau-Laute, statt sie abzuspielen: Jeder Laut startet eine Stimme mit Sägezahn-Klang.
+const countMeows = (page) => page.addInitScript(() => {
+  window.meows = [];
+  const start = OscillatorNode.prototype.start;
+  OscillatorNode.prototype.start = function count(...args) {
+    if (this.type === 'sawtooth') window.meows.push(this.context.state);
+    return start.apply(this, args);
+  };
+});
+const meows = (page) => page.evaluate(() => window.meows.length);
+const TRIO = '#19-sonne,kelche-01,staebe-02';
+const turned = (page, count) => page.waitForFunction((n) => document.querySelectorAll('#spread .readings section:not([hidden])').length === n, count);
+
+test('Umdrehen miaut leise und lässt sich dauerhaft ausschalten', async (t) => {
+  const { page, problems } = await open(t, '');
+  await countMeows(page);
+  await page.reload();
+  assert.equal(await page.locator('#sound').innerText(), 'Miauen ausschalten');
+  assert.equal(await meows(page), 0, 'beim Laden bleibt es still');
+  await page.locator('.pick').first().click();
+  await opened(page);
+  assert.equal(await meows(page), 1);
+  await page.click('#sound');
+  assert.equal(await page.locator('#sound').innerText(), 'Miauen einschalten');
+  await page.goto(`${home}drei-karten/`);
+  assert.equal(await page.locator('#sound').innerText(), 'Miauen einschalten', 'gilt auch auf anderen Seiten');
+  await page.locator('.pick').first().click();
+  await turned(page, 1);
+  assert.equal(await meows(page), 0);
+  await page.click('#sound');
+  assert.equal(await meows(page), 1, 'Einschalten gibt eine Hörprobe');
+  await page.locator('.pick').first().click();
+  await turned(page, 2);
+  assert.equal(await meows(page), 2);
+  assert.deepEqual(problems, []);
+});
+
+test('Das Miauen ist kurz, leise und klingt bei Kätzchen höher', async (t) => {
+  const { page } = await open(t, '');
+  const measure = (pitch) => page.evaluate(async (value) => {
+    const context = new OfflineAudioContext(1, 44100, 44100);
+    const length = window.Meow.sing(context, value, 0);
+    const wave = (await context.startRendering()).getChannelData(0);
+    const peak = (from, to) => wave.slice(from * 44100, to * 44100).reduce((most, v) => Math.max(most, Math.abs(v)), 0);
+    return { length, peak: peak(0, 1), rest: peak(length + 0.05, 1) };
+  }, pitch);
+  for (const sound of [await measure(1), await measure(1.35)]) {
+    assert.ok(sound.length > 0.3 && sound.length < 0.8, `Dauer ${sound.length}`);
+    assert.ok(sound.peak > 0.05 && sound.peak < 0.2, `Lautstärke ${sound.peak}`);
+    assert.ok(sound.rest < 0.001, `Nachhall ${sound.rest}`);
+  }
+  await countMeows(page);
+  await page.evaluate(() => {
+    window.pitches = [];
+    const ramp = AudioParam.prototype.setValueAtTime;
+    AudioParam.prototype.setValueAtTime = function record(value, time) { window.pitches.push(value); return ramp.call(this, value, time); };
+    window.Meow.play(false);
+    window.Meow.play(true);
+  });
+  const tones = await page.evaluate(() => window.pitches);
+  assert.ok(tones[tones.length / 2] > tones[0] * 1.15, 'Kätzchen klingt höher');
+});
+
+test('Ohne Tonausgabe funktioniert das Ziehen weiter', async (t) => {
+  const { page, problems } = await open(t, '');
+  await page.addInitScript(() => { delete window.AudioContext; });
+  await page.reload();
+  assert.equal(await page.locator('#sound').isVisible(), false);
+  await page.locator('.pick').first().click();
+  await opened(page);
+  assert.deepEqual(problems, []);
+});
+
+test('Drei Karten: umdrehen, lesen, teilen, neu mischen', async (t) => {
+  const { page, problems } = await open(t, '');
+  await page.click('.modes a:not([aria-current])');
+  await page.waitForURL('**/drei-karten/');
+  const picks = page.locator('.pick');
+  assert.equal(await picks.count(), 3);
+  assert.deepEqual(await page.locator('.spot-name').allInnerTexts(), ['Vergangenheit', 'Gegenwart', 'Zukunft']);
+  assert.equal(await page.locator('#share').isVisible(), false, 'teilen erst, wenn alle drei offen sind');
+
+  await page.locator('.spot').nth(1).locator('.pick').click();
+  await turned(page, 1);
+  assert.equal(await page.locator('.readings section').nth(1).isVisible(), true, 'der Text steht am richtigen Platz');
+  assert.equal(await page.locator('.readings section').nth(0).isVisible(), false);
+  await picks.first().click();
+  await turned(page, 2);
+  await picks.first().click();
+  await turned(page, 3);
+  await page.locator('#share').waitFor();
+  const names = await page.locator('.readings h2').allInnerTexts();
+  assert.equal(new Set(names).size, 3, 'drei verschiedene Karten');
+  for (const part of ['blockquote', '.detail', '.place']) for (const text of await page.locator(`.readings ${part}`).allInnerTexts()) assert.ok(text.length > 5, part);
+  assert.ok((await page.locator('.sum p').innerText()).length > 40);
+  assert.match(page.url(), /\/drei-karten\/#[\w-]+,[\w-]+,[\w-]+$/);
+
+  await fakeShare(page, { share: 'ok' });
+  await page.click('#share');
+  assert.deepEqual(await calls(page), [['share', page.url()]]);
+  await page.click('header a[hreflang=en]');
+  await page.waitForURL('**/en/three-cards/#*');
+  await turned(page, 3);
+  assert.deepEqual(await page.locator('.spot-name').allInnerTexts(), ['Past', 'Present', 'Future']);
+
+  await page.click('#again');
+  assert.equal(await picks.count(), 3);
+  assert.equal(await page.locator('.readings section:visible').count(), 0);
+  assert.equal(await page.locator('.sum').isVisible(), false);
+  assert.equal(new URL(page.url()).hash, '');
+  assert.deepEqual(problems, []);
+});
+
+test('Drei Karten: Ein geteilter Link zeigt Karten und Katze', async (t) => {
+  const { page, problems } = await open(t, `drei-karten/${TRIO}${MINKA}`);
+  await turned(page, 3);
+  assert.deepEqual(await page.locator('.readings h2').allInnerTexts(), ['Minka als „Die Sonne“', 'Minka als „Ass der Kelche“', 'Minka als „Zwei der Stäbe“']);
+  for (let i = 0; i < 3; i += 1) assert.match(await page.locator('.front').nth(i).getAttribute('src'), /^data:image\/svg/);
+  assert.equal(await page.evaluate(() => localStorage.length), 0, 'fremde Katze wird nicht gespeichert');
+  await page.locator('.readings .more').first().click();
+  await page.waitForURL(`${home}#19-sonne${MINKA}`);
+  assert.equal(await heading(page), 'Minka als „Die Sonne“');
+  for (const broken of ['#19-sonne', '#19-sonne,19-sonne,kelche-01', '#19-sonne,kelche-01,gibtesnicht']) {
+    await page.goto(`${home}drei-karten/${broken}`);
+    await page.reload();
+    assert.equal(await page.locator('.pick').count(), 3, broken);
+  }
+  assert.deepEqual(problems, []);
+});
+
+test('Drei Karten: Die Zusammenfassung passt zu den Karten', async (t) => {
+  const { page } = await open(t, 'drei-karten/');
+  const cases = { '00-narr,19-sonne,kelche-01': /großen Arkana/, 'kelche-01,kelche-02,00-narr': /^Die Kelche/, 'schwerter-01,schwerter-02,schwerter-03': /^Die Schwerter/, 'staebe-01,muenzen-01,staebe-14': /^Die Stäbe/, 'muenzen-01,muenzen-02,19-sonne': /^Die Münzen/, 'kelche-01,staebe-01,19-sonne': /^Drei verschiedene/ };
+  for (const [ids, text] of Object.entries(cases)) {
+    await page.goto(`${home}drei-karten/#${ids}`);
+    await page.reload();
+    await turned(page, 3);
+    assert.match(await page.locator('.sum p').innerText(), text, ids);
+  }
+});
+
+for (const [width, height] of [[320, 568], [390, 844], [820, 1180]]) {
+  test(`Drei Karten liegen nebeneinander und ihre Texte sind lesbar: ${width} × ${height}`, async (t) => {
+    for (const path of ['drei-karten/', 'en/three-cards/']) {
+      const { page } = await open(t, path + TRIO, { viewport: { width, height } });
+      await turned(page, 3);
+      const cards = await page.locator('.spot .card').evaluateAll((all3) => all3.map((card) => { const { y, right, width: w } = card.getBoundingClientRect(); return [Math.round(y), right <= innerWidth && w >= 75]; }));
+      assert.equal(new Set(cards.map(([y]) => y)).size, 1, 'eine Reihe');
+      assert.ok(cards.every(([, fits]) => fits), 'passt auf den Schirm');
+      const labels = await page.locator('.spot-name').evaluateAll((names) => names.every((name) => name.scrollWidth <= name.clientWidth && name.clientHeight < 40));
+      assert.ok(labels, 'Platznamen sind einzeilig und ganz zu sehen');
+      const columns = await page.locator('.readings section').evaluateAll((parts) => new Set(parts.map((part) => Math.round(part.getBoundingClientRect().x))).size);
+      assert.equal(columns, width < 700 ? 1 : 3);
+    }
+  });
+}
+
 test('Beim Umdrehen bleibt kein Schatten stehen', async (t) => {
   const { page } = await open(t, '');
   await page.locator('.pick').first().click();

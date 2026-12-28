@@ -50,7 +50,7 @@ body {
 }
 header, main, footer { width: min(100% - 2.5rem, 62rem); margin-inline: auto; }
 header { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .5rem; padding-block: .75rem; }
-header a, button#theme, .actions button, .own a, #editor button {
+header a, button#theme, button#sound, .actions button, .own a, #editor button {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
@@ -66,13 +66,23 @@ header a, button#theme, .actions button, .own a, #editor button {
   cursor: pointer;
 }
 header .nav { margin-right: auto; }
-header a:hover, button#theme:hover { color: var(--accent); }
+header a:hover, button#theme:hover, button#sound:hover, .more:hover { color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 
 main { flex: 1; padding-block: 1rem 3rem; }
 h1, h2, h3 { font-family: Federo, Georgia, serif; font-weight: 400; line-height: 1.1; text-wrap: balance; overflow-wrap: anywhere; }
 h1 { margin: 0; font-size: clamp(2.75rem, 9vw, 4.75rem); text-align: center; }
 .lead { margin: .6rem auto 2.25rem; max-width: 36rem; color: var(--soft); text-align: center; text-wrap: balance; }
+
+.modes { display: flex; width: fit-content; margin: 0 auto 2.25rem; padding: .25rem; border: 1.5px solid var(--line); border-radius: 2rem; }
+.modes a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .3rem 1.25rem; border-radius: 2rem; color: var(--ink); font-size: 1rem; line-height: 1.2; text-decoration: none; }
+.modes a:hover { color: var(--accent); }
+.modes [aria-current] { background: var(--ink); color: var(--ground); }
+.modes [aria-current]:hover { color: var(--ground); }
+.lead:has(+ .modes) { margin-bottom: 1.25rem; }
+.sound { margin: 2.25rem 0 0; text-align: center; }
+.sound + .own { margin-top: 1.25rem; }
+.sound button { color: var(--soft); }
 
 #deck { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
 .pick {
@@ -94,6 +104,23 @@ img { display: block; width: 100%; height: auto; }
 .card img { grid-area: 1 / 1; backface-visibility: hidden; }
 .card .back { transform: rotateY(180deg); }
 h2 { margin: 0; font-size: clamp(2rem, 5vw, 2.75rem); }
+.trio, .readings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem 2.25rem; max-width: 54rem; margin-inline: auto; }
+.trio .pick { display: block; width: 100%; }
+.trio .card { position: static; width: auto; }
+.spot-name { margin: 0 0 .6rem; font: 400 clamp(.85rem, 3.8vw, 1.4rem)/1.2 Federo, Georgia, serif; text-align: center; }
+.readings { margin-top: 1.75rem; }
+.readings section:nth-child(1) { grid-column: 1; }
+.readings section:nth-child(2) { grid-column: 2; }
+.readings section:nth-child(3) { grid-column: 3; }
+.readings h2, .sum h2 { margin-top: .3rem; font-size: 1.6rem; }
+.readings blockquote { font-size: 1.2rem; }
+.readings p { margin: 0 0 .6rem; }
+.readings .place { margin: 0; line-height: 1.35; }
+.more { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); text-decoration-color: var(--line); text-underline-offset: .3em; }
+.sum { max-width: 54rem; margin: 1.5rem auto 0; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.sum p { max-width: 38rem; margin: .5rem 0 0; }
+#spread .actions { max-width: 54rem; margin: 1.5rem auto 0; }
+#spread .link { display: block; max-width: 54rem; margin-inline: auto; }
 h2:focus { outline: none; }
 .reading h1 { font-size: clamp(2rem, 5vw, 2.75rem); text-align: left; }
 .place { margin: .5rem 0 0; color: var(--soft); font-size: 1rem; }
@@ -156,7 +183,10 @@ footer a:hover, .prose a:hover { color: var(--accent); }
 .prose p, .prose ul, .prose address { margin-block: .75rem; }
 
 @media (max-width: 44rem) {
-  #deck { gap: .6rem; }
+  #deck, .trio { gap: .6rem; }
+  .readings { grid-template-columns: minmax(0, 34rem); gap: 2rem; justify-content: center; }
+  .readings section:nth-child(n) { grid-column: 1; }
+  .modes { margin-bottom: 1.5rem; }
   .lead { margin-bottom: 1.5rem; }
   .reading { grid-template-columns: minmax(0, 26rem); gap: 1.5rem; }
   .studio { grid-template-columns: minmax(0, 34rem); gap: 1rem; }

@@ -15,7 +15,7 @@ Adresse: https://schwarzf.github.io/katzentarot/ (Englisch: `/en/`)
 - `site/assets/editor.js`: die Seite „Meine Katze“. Ihre Texte stehen unter `EDITOR` in `tools/build.py`.
 - `tests/`: Prüfungen ohne Browser (`unit`) und im Browser (`browser`).
 
-Erzeugt und nicht von Hand zu ändern: `site/cards/`, `site/assets/deck.js`, `site/assets/letters.json`, `site/meine-katze/`, `site/en/my-cat/`, `site/sitemap.xml`, `site/karten/` und `site/en/cards/` (Übersicht und eine Seite je Karte) sowie Impressum und Datenschutzerklärung in beiden Sprachen. Nach einer Änderung an `data/`, `tools/` oder `site/assets/` neu bauen (der Bau setzt auch den Stempel `?v=…`, damit Browser keine alten Dateien verwenden) und mit einchecken:
+Erzeugt und nicht von Hand zu ändern: `site/cards/`, `site/assets/deck.js`, `site/assets/letters.json`, `site/meine-katze/`, `site/en/my-cat/`, `site/drei-karten/`, `site/en/three-cards/`, `site/sitemap.xml`, `site/karten/` und `site/en/cards/` (Übersicht und eine Seite je Karte) sowie Impressum und Datenschutzerklärung in beiden Sprachen. Nach einer Änderung an `data/`, `tools/` oder `site/assets/` neu bauen (der Bau setzt auch den Stempel `?v=…`, damit Browser keine alten Dateien verwenden) und mit einchecken:
 
 ```bash
 pip install -r tools/requirements.txt
@@ -51,4 +51,6 @@ Alle 78 Karten sind da. Impressum und Datenschutzerklärung sind online. Seit de
 
 Besucher können ihre eigene Katze zusammenstellen, sie ersetzt dann auf jeder Karte die Hauptkatze.
 
-Gespeichert werden nur die Wahl zwischen hell und dunkel und die eigene Katze, und zwar im Browser. Beim Teilen stehen Karte und Katze im Link hinter dem `#`. Die Schrift Federo steht unter der SIL Open Font License und wird mitgeliefert.
+Auf `/drei-karten/` und `/en/three-cards/` liegen drei Karten für Vergangenheit, Gegenwart und Zukunft (Texte unter `SPREAD` in `tools/build.py`). Beim Umdrehen miaut es leise, der Ton entsteht in `site/assets/sound.js`.
+
+Gespeichert werden nur die Wahl zwischen hell und dunkel, ein ausgeschaltetes Miauen und die eigene Katze, und zwar im Browser. Beim Teilen stehen Karte und Katze im Link hinter dem `#`. Die Schrift Federo steht unter der SIL Open Font License und wird mitgeliefert.
