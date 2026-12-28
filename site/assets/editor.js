@@ -3,7 +3,7 @@
 // Seite „Meine Katze“: Jede Auswahl zeigt die Katze, wie sie damit aussähe. Gespeichert wird bei jeder Änderung.
 (() => {
   const { DEFAULT, load, save, remove, cleanName, render, portrait } = window.OwnCat;
-  const VIEW = { coat: 'face', pattern: 'body', eyes: 'eyes' };
+  const VIEW = { coat: 'face', pattern: 'body', hair: 'body', age: 'body', eyes: 'eyes' };
   const page = document.body.dataset;
   const form = document.getElementById('editor');
   const preview = document.getElementById('preview');
@@ -13,7 +13,7 @@
 
   const read = () => {
     const values = new FormData(form);
-    return { coat: values.get('coat'), pattern: values.get('pattern'), eyes: values.get('eyes'), name: cleanName(values.get('name')) };
+    return { ...Object.fromEntries(Object.keys(VIEW).map((key) => [key, values.get(key)])), name: cleanName(values.get('name')) };
   };
   const fill = (cat) => {
     for (const key of Object.keys(VIEW)) form.elements[key].value = cat[key];

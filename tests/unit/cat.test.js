@@ -1,7 +1,7 @@
 // Prüft die Logik der eigenen Katze ohne Browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
 
 const read = (path) => readFileSync(new URL(`../../site/${path}`, import.meta.url), 'utf8');
@@ -29,7 +29,7 @@ function start({ blocked = false } = {}) {
   return { OwnCat: context.window.OwnCat, store, requested };
 }
 const plain = (value) => JSON.parse(JSON.stringify(value));
-const minka = { coat: 'black', pattern: 'bib', eyes: 'green', name: 'Minka' };
+const minka = { coat: 'black', pattern: 'bib', eyes: 'green', hair: 'short', age: 'adult', name: 'Minka' };
 const decode = (src) => decodeURIComponent(src.replace('data:image/svg+xml,', ''));
 
 test('Der Link enthält Karte und Katze und lässt sich zurücklesen', () => {
@@ -41,9 +41,26 @@ test('Der Link enthält Karte und Katze und lässt sich zurücklesen', () => {
   }
 });
 
+test('Langes Fell und junge Katzen stehen im Link, alte Links gelten weiter', () => {
+  const { toHash, fromHash } = start().OwnCat;
+  const variants = { '': {}, '.long': { hair: 'long' }, '.kitten': { age: 'kitten' }, '.long.kitten': { hair: 'long', age: 'kitten' } };
+  for (const [suffix, values] of Object.entries(variants)) {
+    const cat = { ...minka, ...values };
+    const hash = `#19-sonne&cat=black.bib.green${suffix}&name=Minka`;
+    assert.equal(toHash('19-sonne', cat), hash);
+    assert.deepEqual(plain(fromHash(hash).cat), cat);
+  }
+});
+
+test('Eine früher gespeicherte Katze ohne Felllänge und Alter bleibt erhalten', () => {
+  const { OwnCat, store } = start();
+  store.set('cat', JSON.stringify({ coat: 'black', pattern: 'bib', eyes: 'green', name: 'Minka' }));
+  assert.deepEqual(plain(OwnCat.load()), minka);
+});
+
 test('Unbekannte Werte im Link werden verworfen', () => {
   const { fromHash } = start().OwnCat;
-  for (const cat of ['', 'black', 'black.bib', 'pink.bib.green', 'black.dots.green', 'black.bib.red', 'constructor.bib.green', '__proto__.bib.green']) {
+  for (const cat of ['', 'black', 'black.bib', 'pink.bib.green', 'black.dots.green', 'black.bib.red', 'black.bib.green.bald', 'black.bib.green.long.long', 'constructor.bib.green', '__proto__.bib.green']) {
     assert.equal(fromHash(`#19-sonne&cat=${cat}&name=Minka`).cat, null, cat);
   }
 });
@@ -81,8 +98,10 @@ test('Jede Kombination färbt die Katze vollständig ein', async () => {
   for (const coat of Object.keys(COATS)) {
     for (const pattern of PATTERNS) {
       for (const eyes of Object.keys(EYES)) {
-        const svg = decode(await render('', 'preview', { coat, pattern, eyes, name: '' }, ''));
-        assert.doesNotMatch(svg, /var\(|undefined|NaN/, `${coat}.${pattern}.${eyes}`);
+        for (const [hair, age] of [['short', 'adult'], ['long', 'kitten']]) {
+          const svg = decode(await render('', 'preview', { coat, pattern, eyes, hair, age, name: '' }, ''));
+          assert.doesNotMatch(svg, /var\(|undefined|NaN/, `${coat}.${pattern}.${eyes}.${hair}.${age}`);
+        }
       }
     }
   }
@@ -112,5 +131,29 @@ test('Das Porträt zeigt Gesicht, Körper oder Augen in den gewählten Farben', 
   for (const svg of views) {
     assert.doesNotMatch(svg, /var\(|undefined/);
     assert.ok(svg.includes('#1b2438'), 'schwarzes Fell');
+  }
+});
+
+test('Jedes Muster, langes Fell und junge Katzen verändern jede Karte sichtbar', async () => {
+  const { PATTERNS, render } = start().OwnCat;
+  assert.deepEqual(plain(PATTERNS), ['plain', 'bib', 'tabby', 'tabbybib', 'spotted', 'marbled', 'patches', 'calico', 'tortie', 'mask']);
+  const ids = readdirSync(new URL('../../site/cards/own/', import.meta.url)).map((file) => file.replace('.svg', '')).filter((id) => id !== 'cat');
+  assert.equal(ids.length, 79);
+  // Sichtbarer Teil: ohne die ausgeblendeten Ebenen
+  const visible = (svg) => {
+    const hidden = svg.match(/<style>([^{]*)\{display:none\}/)[1].split(',').map((name) => name.slice(1));
+    const shown = [...svg.matchAll(/<g class="([\w-]+)"/g)].map((match) => match[1]).filter((name) => !hidden.includes(name));
+    return new Set(shown);
+  };
+  for (const id of ids) {
+    const look = async (values) => decode(await render('', id, { ...minka, ...values }, ''));
+    for (const [pattern, layer] of [['spotted', 'l-d'], ['marbled', 'l-w'], ['tortie', 'l-t']]) {
+      assert.ok(visible(await look({ pattern })).has(layer), `${id}: ${pattern}`);
+      assert.ok(!visible(await look({})).has(layer), `${id}: ohne ${pattern}`);
+    }
+    assert.ok(!visible(await look({})).has('l-h'), `${id}: kurzes Fell`);
+    assert.ok(visible(await look({ hair: 'long' })).has('l-h'), `${id}: langes Fell`);
+    // Auf den Assen ist nur eine Pfote zu sehen.
+    if (!/-01$/.test(id)) assert.notEqual(await look({ age: 'kitten' }), await look({}), `${id}: jung`);
   }
 });

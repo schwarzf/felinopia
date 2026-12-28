@@ -270,6 +270,39 @@ test('Die Katze gilt auch, wenn man den Editor über das Menü verlässt', async
   await ownPicture(page, '.front');
 });
 
+test('Beim Umdrehen bleibt kein Schatten stehen', async (t) => {
+  const { page } = await open(t, '');
+  await page.locator('.pick').first().click();
+  await opened(page);
+  // Safari lässt Schatten bewegter Bilder als Rest auf der Seite stehen. Der Schatten gehört deshalb auf eine feste Fläche.
+  const styles = await page.evaluate(() => {
+    const read = (element, pseudo) => { const { filter, boxShadow, transform } = getComputedStyle(element, pseudo); return { filter, boxShadow, transform }; };
+    return { images: [...document.querySelectorAll('.card img')].map((image) => read(image)), base: read(document.querySelector('.card'), '::before') };
+  });
+  assert.equal(styles.images.length, 2);
+  for (const image of styles.images) {
+    assert.equal(image.filter, 'none');
+    assert.equal(image.boxShadow, 'none');
+  }
+  assert.notEqual(styles.base.boxShadow, 'none', 'die Karte hat weiterhin einen Schatten');
+  assert.equal(styles.base.transform, 'none');
+  assert.equal(styles.base.filter, 'none');
+});
+
+test('Langhaarige junge Katze mit neuem Muster kommt auf die Karte und in den Link', async (t) => {
+  const { page, problems } = await open(t, 'meine-katze/');
+  for (const value of ['grey', 'tortie', 'long', 'kitten']) await page.check(`[value=${value}]`);
+  await page.click('[type=submit]');
+  await page.waitForURL(home);
+  await page.locator('.pick').first().click();
+  await opened(page);
+  assert.match(page.url(), /&cat=grey\.tortie\.green\.long\.kitten$/);
+  await ownPicture(page, '.front');
+  await page.goto(`${home}en/my-cat/`);
+  for (const value of ['grey', 'tortie', 'long', 'kitten']) assert.equal(await page.isChecked(`[value=${value}]`), true, value);
+  assert.deepEqual(problems, []);
+});
+
 test('Jede Auswahl zeigt ihr eigenes Bild und folgt der Katze', async (t) => {
   const { page } = await open(t, 'meine-katze/');
   const pictures = () => page.locator('.options img').evaluateAll(async (images) => {
@@ -278,10 +311,12 @@ test('Jede Auswahl zeigt ihr eigenes Bild und folgt der Katze', async (t) => {
   });
   await ownPicture(page, '.options label:last-child img');
   const ginger = await pictures();
-  assert.equal(ginger.length, 18);
-  assert.equal(new Set(ginger).size, 18);
+  assert.equal(ginger.length, 25);
+  // Die gewählte Kachel zeigt in Muster, Felllänge und Alter dieselbe Katze.
+  assert.equal(new Set(ginger).size, 23);
+  const mask = await page.locator('[value=mask] ~ img').getAttribute('src');
   await page.check('[value=black]');
-  await page.waitForFunction((src) => document.querySelector('[value=mask] ~ img').src !== src, ginger[12]);
+  await page.waitForFunction((src) => document.querySelector('[value=mask] ~ img').src !== src, mask);
 });
 
 for (const [device, width, height] of [['iPad quer', 1180, 820], ['iPad hoch', 820, 1180], ['iPhone', 390, 844], ['kleines Handy', 320, 568]]) {
@@ -296,7 +331,7 @@ for (const [device, width, height] of [['iPad quer', 1180, 820], ['iPad hoch', 8
       const text = tile.querySelector('span');
       return { left, right, w, h, cut: text.scrollWidth > text.clientWidth + 1 || tile.scrollHeight > tile.clientHeight + 1, label: text.textContent };
     })));
-    assert.equal(groups.length, 3);
+    assert.equal(groups.length, 5);
     for (const group of groups) {
       for (const tile of group) {
         assert.ok(tile.w >= 72 && tile.h >= 72, `${tile.label}: zu klein (${tile.w} × ${tile.h})`);

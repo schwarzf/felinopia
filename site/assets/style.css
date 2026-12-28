@@ -84,10 +84,13 @@ h1 { margin: 0; font-size: clamp(2.75rem, 9vw, 4.75rem); text-align: center; }
   transition: transform .2s ease-out;
 }
 .pick:hover { transform: translateY(-.6rem); }
-img { display: block; width: 100%; height: auto; filter: drop-shadow(0 .5rem .9rem var(--shadow)); }
+img { display: block; width: 100%; height: auto; }
+/* Safari lässt Schatten bewegter Bilder stehen, deshalb wirft beim Umdrehen eine feste Fläche den Schatten. */
+.pick img, .cards img, .stage img, .card::before { border-radius: 4.9% / 2.8%; box-shadow: 0 .5rem 1.4rem var(--shadow); }
 
 .reading { display: grid; grid-template-columns: minmax(0, 21rem) minmax(0, 28rem); justify-content: center; align-items: start; gap: clamp(2rem, 6vw, 4.5rem); }
 .card { display: grid; perspective: 75rem; position: sticky; top: 1.5rem; }
+.card::before { content: ""; grid-area: 1 / 1; }
 .card img { grid-area: 1 / 1; backface-visibility: hidden; }
 .card .back { transform: rotateY(180deg); }
 h2 { margin: 0; font-size: clamp(2rem, 5vw, 2.75rem); }
@@ -102,7 +105,6 @@ blockquote { margin: 1rem 0; color: var(--accent); font-size: 1.4rem; font-style
 .actions button, .own a, #editor button { border: 1.5px solid var(--line); text-decoration: none; }
 .actions button:hover, .own a:hover, #editor button:hover { background: var(--ink); color: var(--ground); }
 .own { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: center; gap: 1.5rem; max-width: 34rem; margin: 3rem auto 0; padding: 1.25rem 1.5rem; border: 1.5px solid var(--line); border-radius: .8rem; }
-.own img { filter: none; }
 .own h2 { font-size: 1.6rem; }
 .own p { margin: .4rem 0 1rem; line-height: 1.45; }
 
@@ -113,8 +115,8 @@ blockquote { margin: 1rem 0; color: var(--accent); font-size: 1.4rem; font-style
 .options { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: .75rem; }
 .options label { position: relative; display: flex; flex-direction: column; align-items: center; gap: .5rem; min-width: 0; padding: .6rem .4rem .7rem; border: 1.5px solid var(--line); border-radius: .7rem; font-size: 1rem; line-height: 1.25; text-align: center; cursor: pointer; }
 .options input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.options img { width: 100%; height: 5rem; object-fit: contain; filter: none; }
-.pattern img { height: 7.5rem; }
+.options img { width: 100%; height: 5rem; object-fit: contain; }
+.pattern img, .hair img, .age img { height: 7.5rem; }
 .eyes img { height: 3rem; }
 .options span { width: 100%; hyphens: auto; }
 .options label:hover { border-color: var(--accent); }
@@ -159,19 +161,21 @@ footer a:hover, .prose a:hover { color: var(--accent); }
   .reading { grid-template-columns: minmax(0, 26rem); gap: 1.5rem; }
   .studio { grid-template-columns: minmax(0, 34rem); gap: 1rem; }
   .stage { top: 0; z-index: 1; padding-block: .75rem; background: var(--ground); border-bottom: 1px solid var(--line); }
-  .stage img { width: auto; height: 28svh; margin-inline: auto; filter: none; }
+  .stage img { width: auto; height: 28svh; margin-inline: auto; box-shadow: none; }
   .options label, #name { scroll-margin-top: 34svh; }
   .options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
-  .pattern img { height: 6rem; }
+  .pattern img, .hair img, .age img { height: 6rem; }
   .own { grid-template-columns: 5rem minmax(0, 1fr); gap: 1rem; padding: 1rem; }
   .cards { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 1.5rem 1rem; }
   .card { position: static; width: min(100%, 15rem); margin-inline: auto; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .card:has(.back)::before { animation: shadow .25s .55s ease-out both; }
   .card .front { animation: front .7s ease-out both; }
   .card .back { animation: back .7s ease-out both; }
 }
+@keyframes shadow { from { opacity: 0; } to { opacity: 1; } }
 @keyframes front { from { transform: rotateY(-180deg); } to { transform: rotateY(0); } }
 @keyframes back { from { transform: rotateY(0); } to { transform: rotateY(180deg); } }
 @media (prefers-reduced-motion: reduce) { .pick, .cards img { transition: none; } }

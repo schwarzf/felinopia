@@ -3,7 +3,7 @@ import csv,hashlib,html,json,re,shutil
 from basis import ROOT,card,rueckseite,face_icon
 import majors,minors
 from basis import _font,_glyphs,_cmap,_upm,SVGPathPen
-from kit import COATS,OWN,cat
+from kit import COATS,OWN,TEXTURES,cat
 from majors import MAJORS
 from minors import MINORS
 from legal import PAGES
@@ -19,21 +19,24 @@ for r in rows:
     for lang in ('de','en'): (SITE/f'cards/{lang}/{r["id"]}.svg').write_text(card(num,r[f'{lang}_name'],picture,top),encoding='utf-8')
 
 # Vorlagen für die eigene Katze: ohne Titel, mit umfärbbarer Hauptkatze
-def with_own(coat,draw):
-    saved,COATS[coat]=COATS[coat],OWN
+# Karten, auf denen eine junge Katze im Ganzen kleiner sein darf, weil sie nichts hält oder trägt
+FREE={'06-liebende','19-sonne','kelche-04','kelche-07','kelche-08','kelche-09','kelche-10','schwerter-03','schwerter-04','schwerter-06','staebe-02','staebe-03','staebe-08','muenzen-07','muenzen-10'}
+def with_own(coat,draw,free=False):
+    saved,COATS[coat]=COATS[coat],OWN|{'free':free}
     try: picture=draw()
     finally: COATS[coat]=saved
     assert 'var(--f)' in picture, f'Hauptkatze fehlt: {coat}'
-    return picture
+    return TEXTURES+picture
 MAIN=majors.MAIN|minors.MAIN
 (SITE/'cards/own').mkdir(parents=True,exist_ok=True)
+assert FREE<=art.keys(), FREE-art.keys()
 for r in rows:
     num,draw,top=art[r['id']]
-    (SITE/f'cards/own/{r["id"]}.svg').write_text(card(num,'',with_own(MAIN[r['id']],draw),top,title=False),encoding='utf-8')
-(SITE/'cards/own/preview.svg').write_text(card('','',with_own('calico',majors.preview),'<g/>',title=False),encoding='utf-8')
+    (SITE/f'cards/own/{r["id"]}.svg').write_text(card(num,'',with_own(MAIN[r['id']],draw,r['id'] in FREE),top,title=False),encoding='utf-8')
+(SITE/'cards/own/preview.svg').write_text(card('','',with_own('calico',majors.preview,True),'<g/>',title=False),encoding='utf-8')
 # Nur die Katze: umfärbbar für den Editor und als fertiges Beispiel
 def alone(picture): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-136 -440 364 452">{picture}</svg>'
-(SITE/'cards/own/cat.svg').write_text(alone(with_own('calico',lambda:cat('sit','calico',0,0))),encoding='utf-8')
+(SITE/'cards/own/cat.svg').write_text(alone(with_own('calico',lambda:cat('sit','calico',0,0),True)),encoding='utf-8')
 (SITE/'assets/own-cat.svg').write_text(alone(cat('sit','ginger',0,0)),encoding='utf-8')
 # Kartenschrift als Umrisse, damit der Name der eigenen Katze auf die Karte kann
 def outline(c):
@@ -53,12 +56,14 @@ T={
 EDITOR={
  'de':{'dir':'meine-katze','title':'Deine Katze als Tarotkarte: Katzentarot','h':'Deine Katze im Tarot','lead':'Stell deine Katze zusammen. Danach spielt sie auf den Karten die Hauptrolle.','noscript':'Für die eigene Katze braucht diese Seite JavaScript.','preview':'Vorschau deiner Katze',
   'coat':'Fell','coats':dict(ginger='Rot',cream='Creme',brown='Braun',grey='Grau',black='Schwarz',white='Weiß'),
-  'pattern':'Muster','patterns':dict(plain='Einfarbig',bib='Weiße Brust',tabby='Getigert',tabbybib='Getigert mit Weiß',patches='Gescheckt',calico='Dreifarbig',mask='Dunkles Gesicht'),
+  'pattern':'Muster','patterns':dict(plain='Einfarbig',bib='Weiße Brust',tabby='Getigert',tabbybib='Getigert mit Weiß',spotted='Getupft',marbled='Gestromt',patches='Gescheckt',calico='Dreifarbig',tortie='Schildpatt',mask='Dunkles Gesicht'),
+  'hair':'Felllänge','hairs':dict(short='Kurzhaar',long='Langhaar'),'age':'Alter','ages':dict(adult='Erwachsen',kitten='Kätzchen'),
   'eyes':'Augen','eye':dict(green='Grün',yellow='Gelb',copper='Kupfer',blue='Blau',odd='Zwei Farben'),
   'name':'Name','draw':'Karte ziehen','draw-named':'Mit {name} ziehen','clear':'Katze löschen','cleared':'Deine Katze ist gelöscht.','blocked':'Dein Browser erlaubt das Speichern nicht. Deine Katze kann deshalb nicht auf die Karten.','failed':'Die Vorschau lädt gerade nicht. Prüf deine Internetverbindung und wähle noch einmal.','hint':'Deine Katze wird nur in diesem Browser gespeichert. Wenn du eine Karte teilst, stehen Aussehen und Name im Link.'},
  'en':{'dir':'en/my-cat','title':'Your cat as a tarot card: Cat Tarot','h':'Your cat in the tarot','lead':'Put your cat together. It will then play the leading role on the cards.','noscript':'This page needs JavaScript to create your cat.','preview':'Preview of your cat',
   'coat':'Coat','coats':dict(ginger='Ginger',cream='Cream',brown='Brown',grey='Grey',black='Black',white='White'),
-  'pattern':'Pattern','patterns':dict(plain='Plain',bib='White chest',tabby='Tabby',tabbybib='Tabby and white',patches='Patches',calico='Calico',mask='Dark face'),
+  'pattern':'Pattern','patterns':dict(plain='Plain',bib='White chest',tabby='Tabby',tabbybib='Tabby and white',spotted='Spotted',marbled='Marbled',patches='Patches',calico='Calico',tortie='Tortoiseshell',mask='Dark face'),
+  'hair':'Coat length','hairs':dict(short='Short',long='Long'),'age':'Age','ages':dict(adult='Adult',kitten='Kitten'),
   'eyes':'Eyes','eye':dict(green='Green',yellow='Yellow',copper='Copper',blue='Blue',odd='Two colours'),
   'name':'Name','draw':'Draw a card','draw-named':'Draw with {name}','clear':'Delete cat','cleared':'Your cat has been deleted.','blocked':'Your browser does not allow saving, so your cat cannot appear on the cards.','failed':'The preview is not loading. Check your internet connection and choose again.','hint':'Your cat is stored in this browser only. If you share a card, its looks and name are part of the link.'},
 }
@@ -173,7 +178,7 @@ for lang,t in T.items():
     <noscript><p>{e['noscript']}</p></noscript>
     <div class="studio" hidden>
       <div class="stage"><img id="preview" src="{t['base']}cards/back.svg" alt="{e['preview']}" width="700" height="1200"></div>
-      <form id="editor" action="../" method="get">{choice('coat',e['coats'])}{choice('pattern',e['patterns'])}{choice('eyes',e['eye'])}
+      <form id="editor" action="../" method="get">{choice('coat',e['coats'])}{choice('pattern',e['patterns'])}{choice('hair',e['hairs'])}{choice('age',e['ages'])}{choice('eyes',e['eye'])}
         <label class="name" for="name">{e['name']}</label>
         <input type="text" id="name" name="name" maxlength="16" autocomplete="off" spellcheck="false">
         <p class="actions"><button type="submit">{e['draw']}</button> <button type="button" id="clear" hidden>{e['clear']}</button></p>

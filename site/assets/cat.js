@@ -16,7 +16,11 @@ window.OwnCat = (() => {
     black: { f: '#1b2438', p: '#2a3550', l: '#2a3550', e: '#8c5a60', s: '#3d4a69', m: '#0c1322', d: '#121a2b' },
     white: { f: '#f7f0e2', p: '#fffdf8', l: '#fffdf8', e: '#eeb49c', s: '#d3c5aa', m: '#6b4c3d', d: '#d9cfba' },
   };
-  const PATTERNS = ['plain', 'bib', 'tabby', 'tabbybib', 'patches', 'calico', 'mask'];
+  const PATTERNS = ['plain', 'bib', 'tabby', 'tabbybib', 'spotted', 'marbled', 'patches', 'calico', 'tortie', 'mask'];
+  const HAIR = ['short', 'long'];
+  const AGES = ['adult', 'kitten'];
+  // Zweite Farbe im Schildpattfell
+  const SECOND = { ginger: '#2b3146', cream: '#8f96a5', brown: '#d8803a', grey: '#ecc48c', black: '#d8803a', white: '#d8803a' };
   const EYES = {
     green: ['#7fae72', '#7fae72'],
     yellow: ['#e8c04f', '#e8c04f'],
@@ -24,33 +28,47 @@ window.OwnCat = (() => {
     blue: ['#5fa3d0', '#5fa3d0'],
     odd: ['#5fa3d0', '#e2b750'],
   };
-  const DEFAULT = { coat: 'ginger', pattern: 'tabby', eyes: 'green', name: '' };
+  const DEFAULT = { coat: 'ginger', pattern: 'tabby', eyes: 'green', hair: 'short', age: 'adult', name: '' };
   const MAX_NAME = 16;
 
   const cleanName = (name) => [...String(name ?? '').replace(/[\p{C}\p{Z}\s]+/gu, ' ').trim()].slice(0, MAX_NAME).join('').trim();
-  const check = (cat) => (cat && Object.hasOwn(COATS, cat.coat) && PATTERNS.includes(cat.pattern) && Object.hasOwn(EYES, cat.eyes)
-    ? { coat: cat.coat, pattern: cat.pattern, eyes: cat.eyes, name: cleanName(cat.name) } : null);
+  // Felllänge und Alter fehlen bei älteren Links und gespeicherten Katzen.
+  const check = (cat) => {
+    if (!cat) return null;
+    const { coat, pattern, eyes, hair = 'short', age = 'adult' } = cat;
+    const known = Object.hasOwn(COATS, coat) && PATTERNS.includes(pattern) && Object.hasOwn(EYES, eyes) && HAIR.includes(hair) && AGES.includes(age);
+    return known ? { coat, pattern, eyes, hair, age, name: cleanName(cat.name) } : null;
+  };
 
   const load = () => { try { return check(JSON.parse(localStorage.getItem('cat'))); } catch { return null; } };
   const save = (cat) => { try { localStorage.setItem('cat', JSON.stringify(check(cat))); return true; } catch { return false; } };
   const remove = () => { try { localStorage.removeItem('cat'); } catch { /* Speicher gesperrt: nichts zu löschen */ } };
 
-  // Link: #19-sonne&cat=ginger.tabby.green&name=Minka
-  const toHash = (id, cat) => `#${id}${cat ? `&cat=${cat.coat}.${cat.pattern}.${cat.eyes}${cat.name ? `&name=${encodeURIComponent(cat.name)}` : ''}` : ''}`;
+  // Link: #19-sonne&cat=ginger.tabby.green.long.kitten&name=Minka
+  const looks = ({ coat, pattern, eyes, hair, age }) => [coat, pattern, eyes, ...(hair === 'long' ? [hair] : []), ...(age === 'kitten' ? [age] : [])].join('.');
+  const toHash = (id, cat) => `#${id}${cat ? `&cat=${looks(cat)}${cat.name ? `&name=${encodeURIComponent(cat.name)}` : ''}` : ''}`;
   const fromHash = (hash) => {
     const [id, ...rest] = hash.slice(1).split('&');
     const values = new URLSearchParams(rest.join('&'));
-    const [coat, pattern, eyes] = (values.get('cat') ?? '').split('.');
-    return { id, cat: check({ coat, pattern, eyes, name: values.get('name') }) };
+    const [coat, pattern, eyes, ...extras] = (values.get('cat') ?? '').split('.');
+    const hair = extras[0] === 'long' ? extras.shift() : undefined;
+    const age = extras.shift();
+    return { id, cat: extras.length ? null : check({ coat, pattern, eyes, hair, age, name: values.get('name') }) };
   };
 
-  const colours = ({ coat, pattern, eyes }) => {
+  // Kätzchen: großer Kopf, große Augen, kleiner Körper
+  const HEAD = 1.24;
+  const EYE = 1.24;
+  const SIZE = 0.8;
+
+  const colours = ({ coat, pattern, eyes, age }) => {
     const c = COATS[coat];
+    const young = age === 'kitten';
     const spotted = pattern === 'patches' || pattern === 'calico';
     const masked = pattern === 'mask';
     const body = spotted ? COATS.white : c;
     const dark = body === COATS.black;
-    const light = { plain: c.p, tabby: c.l, mask: c.p }[pattern] ?? WHITE;
+    const light = { plain: c.p, tabby: c.l, spotted: c.l, marbled: c.l, tortie: c.p, mask: c.p }[pattern] ?? WHITE;
     const patch = coat === 'white' || (coat === 'black' && pattern === 'calico') ? COATS.ginger.f : c.f;
     const end = masked ? c.m : spotted ? patch : body.f;
     return {
@@ -58,10 +76,18 @@ window.OwnCat = (() => {
       a: patch, b: pattern === 'calico' ? '#2b3146' : patch, m: c.m,
       line: dark ? GOLD : INK, wh: dark || masked ? CREAM : INK, mouth: masked || (dark && light !== WHITE) ? CREAM : INK,
       tail: end, paw: masked ? c.m : body.f, toe: masked ? c.m : light, far: masked ? c.m : body.d,
+      t: SECOND[coat], head: young ? HEAD : 1, eye: young ? EYE : 1, size: young ? SIZE : 1,
     };
   };
 
-  const layers = ({ pattern }) => ({
+  const layers = ({ pattern, hair, age }) => ({
+    'l-o': age === 'adult',
+    'l-k': age === 'kitten',
+    'l-f': ['tabby', 'tabbybib', 'spotted', 'marbled'].includes(pattern),
+    'l-d': pattern === 'spotted',
+    'l-w': pattern === 'marbled',
+    'l-t': pattern === 'tortie',
+    'l-h': hair === 'long',
     'l-s': pattern.startsWith('tabby'),
     'l-c': pattern === 'patches' || pattern === 'calico',
     'l-m': pattern === 'mask',
@@ -111,10 +137,18 @@ window.OwnCat = (() => {
   };
 
   // Nur die Katze, ohne Karte: ganz, das Gesicht oder die Augen.
-  const VIEWS = { body: '-136 -440 364 452', face: '-118 -440 236 200', eyes: '-62 -348 124 64' };
-  const portrait = async (base, cat, view) => {
+  const view = (kind, { age, hair }) => {
+    if (kind === 'body') return '-136 -440 364 452';
+    const young = age === 'kitten';
+    const head = young ? HEAD : 1;
+    const size = young ? SIZE : 1;
+    const around = (top, width, height) => [-width / 2, top, width, height].map((n) => (n * size).toFixed(1)).join(' ');
+    const face = hair === 'long' ? 232 : 200;
+    return kind === 'face' ? around(-380 - 60 * head, 236 * head, face * head) : around(-380 + 61 * head - 29 * head, 124 * head, 64 * head);
+  };
+  const portrait = async (base, cat, kind) => {
     const template = await get(`${base}cards/own/cat.svg`, 'text');
-    return dress(template.replace(/viewBox="[^"]+"/, `viewBox="${VIEWS[view]}"`), cat);
+    return dress(template.replace(/viewBox="[^"]+"/, `viewBox="${view(kind, cat)}"`), cat);
   };
 
   // Liefert die Karte als Bildadresse. cardName steht klein unter dem Namen der Katze.
@@ -126,5 +160,5 @@ window.OwnCat = (() => {
     return dress(template, cat, title);
   };
 
-  return { COATS, PATTERNS, EYES, DEFAULT, cleanName, load, save, remove, toHash, fromHash, render, portrait };
+  return { COATS, PATTERNS, EYES, HAIR, AGES, DEFAULT, cleanName, load, save, remove, toHash, fromHash, render, portrait };
 })();
