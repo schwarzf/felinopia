@@ -218,6 +218,7 @@ footer a:hover, .prose a:hover { color: var(--accent); }
 .prose h2 { margin-top: 2.25rem; font-size: 1.5rem; }
 .prose address { font-style: normal; }
 .prose h3 { margin: 1.5rem 0 0; font-size: 1.25rem; }
+.prose h4 { margin: 1.25rem 0 0; font-size: 1.0625rem; }
 .prose li { margin-block: .6rem; padding-left: .3rem; }
 .guide .actions a { text-decoration: none; }
 .guide .actions a:hover { color: var(--ground); }

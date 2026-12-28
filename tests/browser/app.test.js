@@ -85,6 +85,15 @@ test('App und Erinnerung werden erst ab drei Karten angeboten', async (t) => {
   }
 });
 
+test('Die Anleitung hilft, wenn „Zum Home-Bildschirm“ fehlt', async (t) => {
+  for (const [path, words] of [['app/', ['Aktionen bearbeiten', 'Mehr anzeigen', 'in Safari öffnen']], ['en/app/', ['Edit Actions', 'View More', 'open it in Safari']]]) {
+    const { page } = await open(t, path);
+    const help = page.locator('#missing');
+    assert.equal(await help.isVisible(), true);
+    for (const word of words) assert.ok((await help.innerText()).includes(word), word);
+  }
+});
+
 test('In der App entfällt die Anleitung, die Erinnerung bleibt', async (t) => {
   const { page, problems } = await open(t, '');
   await asApp(page);

@@ -266,6 +266,11 @@ def app_page(lang):
           <li>{a['add']}</li>
           <li class="filled" hidden>{a['paste']}</li>
         </ol>
+        <div id="missing">
+          <h4>{a['missing']}</h4>
+          <p>{a['elsewhere']}</p>
+          <p>{a['hidden']}</p>
+        </div>
         <p>{a['cat']}</p>
         <h3>{a['android']}</h3>
         <ol>
