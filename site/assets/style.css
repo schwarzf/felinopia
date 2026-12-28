@@ -46,7 +46,7 @@ body {
   font: 1.125rem/1.55 Georgia, "Times New Roman", serif;
 }
 header, main, footer { width: min(100% - 2.5rem, 62rem); margin-inline: auto; }
-header { display: flex; justify-content: flex-end; align-items: center; gap: .5rem; padding-block: .75rem; }
+header { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .5rem; padding-block: .75rem; }
 header a, button#theme, button#again {
   display: inline-flex;
   align-items: center;
@@ -62,13 +62,14 @@ header a, button#theme, button#again {
   text-underline-offset: .3em;
   cursor: pointer;
 }
+header .nav { margin-right: auto; }
 header a:hover, button#theme:hover { color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 
 main { flex: 1; padding-block: 1rem 3rem; }
 h1, h2 { font-family: Federo, Georgia, serif; font-weight: 400; line-height: 1.1; text-wrap: balance; }
 h1 { margin: 0; font-size: clamp(2.75rem, 9vw, 4.75rem); text-align: center; }
-.lead { margin: .6rem 0 2.25rem; color: var(--soft); text-align: center; text-wrap: balance; }
+.lead { margin: .6rem auto 2.25rem; max-width: 36rem; color: var(--soft); text-align: center; text-wrap: balance; }
 
 #deck { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
 .pick {
@@ -93,6 +94,14 @@ blockquote { margin: 1rem 0; color: var(--accent); font-size: 1.4rem; font-style
 button#again { border: 1.5px solid var(--line); text-decoration: none; }
 button#again:hover { background: var(--ink); color: var(--ground); }
 
+.suit { margin-top: 3.5rem; }
+.suit p { margin: .4rem 0 1.25rem; color: var(--soft); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 1.75rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+.cards a { display: block; color: var(--ink); font-size: 1rem; line-height: 1.3; text-align: center; text-decoration: none; }
+.cards img { margin-bottom: .6rem; transition: transform .2s ease-out; }
+.cards a:hover img { transform: translateY(-.35rem); }
+.cards a:hover span { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .25em; }
+
 footer { padding-block: 1rem 1.5rem; color: var(--soft); font-size: .95rem; text-align: center; }
 footer p { margin: .15rem 0; }
 
@@ -100,6 +109,7 @@ footer p { margin: .15rem 0; }
   #deck { grid-template-columns: repeat(2, minmax(0, 10rem)); justify-content: center; gap: 1.1rem; }
   .lead { margin-bottom: 1.5rem; }
   #reading { grid-template-columns: minmax(0, 26rem); gap: 1.5rem; }
+  .cards { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 1.5rem 1rem; }
   .card { width: min(100%, 15rem); margin-inline: auto; }
 }
 
@@ -109,4 +119,4 @@ footer p { margin: .15rem 0; }
 }
 @keyframes front { from { transform: rotateY(-180deg); } to { transform: rotateY(0); } }
 @keyframes back { from { transform: rotateY(0); } to { transform: rotateY(180deg); } }
-@media (prefers-reduced-motion: reduce) { .pick { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pick, .cards img { transition: none; } }

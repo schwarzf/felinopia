@@ -1,8 +1,23 @@
-"""Zeichnet alle Karten als SVG nach site/cards/. Aufruf: python3 tools/build_cards.py"""
-import math,base64,random
+"""Grundformen, Kartenrahmen, Rückseite und die vier ersten Karten."""
+import math,random
+from io import BytesIO
+from fontTools.ttLib import TTFont
+from fontTools.pens.svgPathPen import SVGPathPen
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
-F=base64.b64encode((ROOT/'tools/font/federo-latin-400-normal.woff2').read_bytes()).decode()
+_font=TTFont(BytesIO((ROOT/'tools/font/federo-latin-400-normal.woff2').read_bytes()))
+_glyphs,_cmap,_upm=_font.getGlyphSet(),_font.getBestCmap(),_font['head'].unitsPerEm
+def lettering(text,y,size,maxw=500,gap=3):
+    """Text als Umriss, mittig auf der Karte. Zu lange Namen werden verkleinert."""
+    adv=[_glyphs[_cmap[ord(c)]].width for c in text]
+    k=size/_upm; w=sum(adv)*k+gap*(len(text)-1)
+    if w>maxw: gap*=maxw/w; k*=maxw/w; w=maxw
+    x=350-w/2; o=''
+    for c,a in zip(text,adv):
+        pen=SVGPathPen(_glyphs,lambda v:f'{v:.0f}'); _glyphs[_cmap[ord(c)]].draw(pen)
+        if pen.getCommands(): o+=f'<path transform="translate({x:.1f} {y}) scale({k:.4f} {-k:.4f})" d="{pen.getCommands()}"/>'
+        x+=a*k+gap
+    return f'<g fill="{C}">{o}</g>'
 N,G,C,R,S,I='#15233f','#d9ae5a','#f3e6c8','#c9786b','#7f9a82','#0d1626'
 def p(d,f='none',s=I,w=4,x=''): return f'<path d="{d}" fill="{f}" stroke="{s}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round" {x}/>'
 def ci(x,y,r,f,s='none',w=0,e=''): return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{f}" stroke="{s}" stroke-width="{w}" {e}/>'
@@ -152,14 +167,14 @@ def magier():
     o+=g(p("M-9,0 V-118 L0,-138 L9,-118 V0Z",'#dfe5e6',I,3.5)+p("M0,-118V-8",s='#8c999d',w=2)+p("M-32,0 H32 V11 H-32Z M-6,11H6V38H-6Z",G,I,3.5)+ci(0,46,9,R,I,3),"translate(545 762) rotate(90) scale(.9) translate(0 58)")
     return o
 def corner(m,n,x,y): return g(p("M0,44 C2,18 18,2 44,0 M8,52 C14,30 30,14 52,8",s=G,w=3)+ci(17,17,5,G)+p("M44,0 q14,2 14,12 q-8,4 -12,-2 M0,44 q2,14 12,14 q4,-8 -2,-12",s=G,w=3),f"translate({x} {y}) scale({m} {n})")
-def card(num,name,art):
-    W="M54,1036 V260 C54,164 180,112 350,112 C520,112 646,164 646,260 V1036Z"
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 1200" width="700" height="1200" role="img" aria-label="{num} {name}"><title>{num} – {name}</title>
-<defs><style>@font-face{{font-family:Federo;src:url(data:font/woff2;base64,{F}) format("woff2")}}</style><clipPath id="w"><path d="{W}"/></clipPath><linearGradient id="nacht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14213f"/><stop offset=".65" stop-color="#3a5580"/><stop offset="1" stop-color="#5a7596"/></linearGradient></defs>
+W="M54,1036 V260 C54,164 180,112 350,112 C520,112 646,164 646,260 V1036Z"
+def card(num,name,art,top=None):
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 1200" width="700" height="1200" role="img" aria-label="{name}"><title>{name}</title>
+<defs><clipPath id="w"><path d="{W}"/></clipPath><linearGradient id="nacht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14213f"/><stop offset=".65" stop-color="#3a5580"/><stop offset="1" stop-color="#5a7596"/></linearGradient></defs>
 <rect width="700" height="1200" rx="34" fill="{N}"/><rect x="18" y="18" width="664" height="1164" rx="22" fill="none" stroke="{G}" stroke-width="4"/><rect x="29" y="29" width="642" height="1142" rx="14" fill="none" stroke="{G}" stroke-width="1.5"/>
 <g clip-path="url(#w)">{art}</g><path d="{W}" fill="none" stroke="{I}" stroke-width="12"/><path d="{W}" fill="none" stroke="{G}" stroke-width="6"/>
 {corner(1,1,44,44)}{corner(-1,1,656,44)}{corner(1,-1,44,1156)}{corner(-1,-1,656,1156)}
-<g font-family="Federo,Georgia,serif" fill="{C}" text-anchor="middle"><text x="350" y="92" font-size="46" letter-spacing="4">{num}</text><text x="350" y="1118" font-size="60" letter-spacing="3">{name}</text></g></svg>'''
+{top or lettering(num,92,46)}{lettering(name,1116,60)}</svg>'''
 def rueckseite():
     o=f'<rect width="700" height="1200" rx="34" fill="{N}"/><rect x="18" y="18" width="664" height="1164" rx="22" fill="none" stroke="{G}" stroke-width="4"/><rect x="42" y="42" width="616" height="1116" rx="12" fill="#1c2e52" stroke="{G}" stroke-width="2"/>'
     for r in range(14):
@@ -170,10 +185,4 @@ def rueckseite():
     o+=ci(350,600,190,N,G,5)+ci(350,600,174,'none',G,1.5)
     o+=g(head('#10192b','#8c5a60','#e8c04f',False,G,'#22304d'),"translate(350 622) scale(1.35)")
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 1200" width="700" height="1200">{o}</svg>'
-CARDS=(('01-magier','I',{'de':'Der Magier','en':'The Magician'},magier),('09-eremit','IX',{'de':'Der Eremit','en':'The Hermit'},eremit),
-('18-mond','XVIII',{'de':'Der Mond','en':'The Moon'},mond),('19-sonne','XIX',{'de':'Die Sonne','en':'The Sun'},sonne))
-if __name__=='__main__':
-    for f,n,names,art in CARDS:
-        for lang,name in names.items(): (ROOT/f'site/cards/{lang}/{f}.svg').write_text(card(n,name,art()),encoding='utf-8')
-    (ROOT/'site/cards/back.svg').write_text(rueckseite(),encoding='utf-8')
-    (ROOT/'site/assets/favicon.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-92 -122 184 200"><rect x="-92" y="-122" width="184" height="200" rx="36" fill="{N}"/>'+head('#d8803a','#eeb49c','#f3e6c8',False,I,C,'#a4521f')+'</svg>',encoding='utf-8')
+def face_icon(): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-92 -122 184 200"><rect x="-92" y="-122" width="184" height="200" rx="36" fill="{N}"/>'+head('#d8803a','#eeb49c','#f3e6c8',False,I,C,'#a4521f')+'</svg>'
