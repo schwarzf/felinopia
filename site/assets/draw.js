@@ -1,6 +1,6 @@
 'use strict';
 
-// Gemeinsames beider Seiten, auf denen man Karten zieht: Karten finden und zeigen, Miauen, frühes Tippen.
+// Gemeinsames der Seiten, auf denen man Karten zieht: Karten finden und zeigen, Miauen, frühes Tippen.
 window.Draw = (() => {
   const { lang, base, titleWithCat } = window.Page;
   const LABELS = {
@@ -35,8 +35,12 @@ window.Draw = (() => {
   };
   const quoted = (quote) => LABELS.open + quote + LABELS.close;
 
-  // Rückseiten nach Wahl
-  const turnBacks = () => { for (const image of document.querySelectorAll('.pick img, img.back')) image.src = window.Rewards.back(); };
+  // Rückseite: an besonderen Tagen die des Anlasses, sonst auf Wunsch die goldene
+  const backUrl = () => {
+    const occasion = window.Occasions.of(new Date())?.key;
+    return `${base}cards/back${occasion ? `-${occasion}` : window.Rewards.isGold() ? '-gold' : ''}.svg`;
+  };
+  const turnBacks = () => { for (const image of document.querySelectorAll('.pick img, img.back')) image.src = backUrl(); };
   turnBacks();
 
   let openCard = null; // offene Karte der Startseite, ihr Ton dient als Hörprobe
@@ -73,5 +77,5 @@ window.Draw = (() => {
     for (const pick of window.early) if (!pick.closest('[hidden]')) pick.click();
   };
 
-  return { find, pickRandom, depict, quoted, expect, setOpen, replayEarly };
+  return { find, pickRandom, depict, quoted, expect, setOpen, backUrl, turnBacks, replayEarly };
 })();

@@ -55,7 +55,26 @@
   const write = (format, date) => format.format(new Date(`${date}T12:00:00`));
   const count = ([one, many], n) => (n === 1 ? one : fill(many, { n }));
 
+  // Jahreskarten stehen für sich und zählen nicht zu den 78.
+  const yearList = document.getElementById('years');
+  const yearly = find('.yearly');
+  const renderYears = () => {
+    const cards = Object.entries(window.Years.all()).reverse();
+    yearList.hidden = cards.length === 0;
+    yearList.querySelector('ul').replaceChildren(...cards.map(([year, id]) => {
+      const item = document.querySelector(`.suit li[data-id="${id}"]`).cloneNode(true);
+      item.hidden = false;
+      item.querySelector('.state')?.remove();
+      item.querySelector('a').append(' ', Object.assign(document.createElement('span'), { className: 'state', textContent: year }));
+      return item;
+    }));
+    const year = window.Years.yearOf(new Date());
+    yearly.hidden = window.Years.get(year) !== null;
+    yearly.querySelector('a').textContent = fill(yearly.dataset.text, { year });
+  };
+
   const render = () => {
+    renderYears();
     const { owned, total, isFull, finished, isRegular, since } = album();
     const isEmpty = owned.size === 0;
     albumBox.hidden = !isUsable();
@@ -82,7 +101,7 @@
     praise.hidden = !isFull;
     for (const part of albumBox.querySelectorAll('.filled')) part.hidden = isEmpty;
     find('#sure').hidden = true;
-    for (const item of document.querySelectorAll('.cards li')) {
+    for (const item of document.querySelectorAll('.suit .cards li')) {
       const date = owned.get(item.dataset.id);
       item.hidden = !date;
       item.querySelector('.state')?.remove();
@@ -146,6 +165,7 @@
   find('#erase-yes').addEventListener('click', () => {
     erase();
     window.Notes.erase();
+    window.Years.erase();
     changed();
     status.textContent = LABELS.erased;
     heading.focus();

@@ -15,6 +15,7 @@
       done: 'Fertig',
       noteFor: 'Notiz vom {date}',
       heading: 'Mein Katzentarot-Tagebuch',
+      yearCard: 'Jahreskarte {year}: {name}',
       unreadable: 'Diese Datei lässt sich nicht lesen. Nimm die ganze Datei, so wie du sie gespeichert hast.',
       nothing: 'Alles aus dieser Datei ist hier schon vorhanden.',
       added: 'Karten und Notizen übernommen.',
@@ -29,6 +30,7 @@
       done: 'Done',
       noteFor: 'Note from {date}',
       heading: 'My Cat Tarot diary',
+      yearCard: 'Card for {year}: {name}',
       unreadable: 'This file cannot be read. Use the whole file, just as you saved it.',
       nothing: 'Everything in this file is already here.',
       added: 'Cards and notes added.',
@@ -101,7 +103,7 @@
 
   document.getElementById('save-diary').addEventListener('click', async () => {
     status.textContent = '';
-    const text = toFile(LABELS.heading, (date, id) => `${fullDate(date)}: ${nameOf(id)}`);
+    const text = toFile(LABELS.heading, (date, id) => `${fullDate(date)}: ${nameOf(id)}`, (year, id) => fill(LABELS.yearCard, { year, name: nameOf(id) }));
     const file = new File([text], `katzentarot-tagebuch-${dateOf(new Date())}.txt`, { type: 'text/plain' });
     // Als App auf dem iPhone klappt das Herunterladen oft nicht, das Teilen-Menü schon.
     if (navigator.canShare?.({ files: [file] }) && !matchMedia('(pointer: fine)').matches) {

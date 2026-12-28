@@ -132,10 +132,13 @@ blockquote { margin: 1rem 0; color: var(--accent); font-size: 1.4rem; font-style
 .day { margin: 0 0 .3rem; color: var(--soft); font-size: 1rem; }
 .asleep { margin: 1rem 0 0; color: var(--soft); }
 .reward { margin: .4rem 0 0; }
+main > .yearly { margin: 1.5rem 0 0; text-align: center; }
+#album .yearly { margin: 0; }
+#years { margin-top: 3rem; }
 .collected { margin: .4rem 0 0; }
 .invite { margin: 0; }
-.collected a, .reward a, .invite a { display: inline-block; padding-block: .6rem; color: var(--ink); text-decoration-color: var(--line); text-underline-offset: .3em; }
-.collected a:hover, .reward a:hover, .invite a:hover { color: var(--accent); }
+.collected a, .reward a, .yearly a, .invite a { display: inline-block; padding-block: .6rem; color: var(--ink); text-decoration-color: var(--line); text-underline-offset: .3em; }
+.collected a:hover, .reward a:hover, .yearly a:hover, .invite a:hover { color: var(--accent); }
 .meaning { margin: 0 0 1.75rem; }
 .text h3, article .text h2 { margin: 2rem 0 .4rem; font-size: 1.4rem; }
 .text h3 + p, article .text h2 + p { margin: 0; }

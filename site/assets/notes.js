@@ -27,21 +27,23 @@ window.Notes = (() => {
   };
 
   // Datei zum Umziehen: oben für Menschen lesbar, in der letzten Zeile für das Programm. Die Fassung 1 muss lesbar bleiben.
-  const toFile = (heading, describe) => {
+  const toFile = (heading, describe, describeYear) => {
     const notes = load();
+    const years = window.Years.all();
     const days = entries().map(({ date, id }) => `${describe(date, id)}\n${notes[date] ? `${notes[date]}\n` : ''}`);
+    const yearCards = Object.entries(years).map(([year, id]) => `${describeYear(year, id)}\n`);
     // Umlaute und Ähnliches als \u-Folgen, damit falsch gespeicherte Dateien lesbar bleiben
-    const data = JSON.stringify({ album: entries(), notes }).replace(/[^ -~]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
-    return `${heading}\n\n${days.join('\n')}\n#tagebuch-1-${check(data)}-${data}\n`;
+    const data = JSON.stringify({ album: entries(), notes, years }).replace(/[^ -~]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+    return `${heading}\n\n${[...yearCards, ...days].join('\n')}\n#tagebuch-1-${check(data)}-${data}\n`;
   };
-  // Ergebnis null bei einer fremden oder beschädigten Datei, sonst die Zahl der neuen Karten und Notizen.
+  // Ergebnis null bei einer fremden oder beschädigten Datei, sonst die Zahl der neuen Karten, Jahreskarten und Notizen.
   const addFile = (text) => {
     const [, sum, data] = /#tagebuch-1-([0-9a-z]+)-(\{.*\})/.exec(text) ?? [];
     if (!data || check(data) !== sum) return null;
     const file = JSON.parse(data);
     const cards = missing(valid(file.album));
     const notes = load();
-    let count = cards.length;
+    let count = cards.length + window.Years.add(file.years);
     for (const [date, note] of Object.entries(clean(file.notes))) {
       if (notes[date]?.includes(note)) continue;
       notes[date] = notes[date] ? `${notes[date]}\n\n${note}` : note;

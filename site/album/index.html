@@ -23,16 +23,17 @@
   <meta name="theme-color" content="#f1e8d4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b1222" media="(prefers-color-scheme: dark)">
   <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
-  <link rel="stylesheet" href="../assets/style.css?v=9895f10a32">
-  <script src="../assets/deck.js?v=9895f10a32" defer></script>
-  <script src="../assets/days.js?v=9895f10a32" defer></script>
-  <script src="../assets/notes.js?v=9895f10a32" defer></script>
-  <script src="../assets/page.js?v=9895f10a32" defer></script>
-  <script src="../assets/rewards.js?v=9895f10a32" defer></script>
-  <script src="../assets/album.js?v=9895f10a32" defer></script>
-  <script src="../assets/diary.js?v=9895f10a32" defer></script>
+  <link rel="stylesheet" href="../assets/style.css?v=3f24e28c4c">
+  <script src="../assets/deck.js?v=3f24e28c4c" defer></script>
+  <script src="../assets/days.js?v=3f24e28c4c" defer></script>
+  <script src="../assets/years.js?v=3f24e28c4c" defer></script>
+  <script src="../assets/notes.js?v=3f24e28c4c" defer></script>
+  <script src="../assets/page.js?v=3f24e28c4c" defer></script>
+  <script src="../assets/rewards.js?v=3f24e28c4c" defer></script>
+  <script src="../assets/album.js?v=3f24e28c4c" defer></script>
+  <script src="../assets/diary.js?v=3f24e28c4c" defer></script>
 </head>
-<body data-base="../" data-version="9895f10a32">
+<body data-base="../" data-version="3f24e28c4c">
   <header>
     <a class="nav" href="../">Karte ziehen</a>
     <a href="../en/album/" lang="en" hreflang="en">English</a>
@@ -57,6 +58,7 @@
       <p class="goal" hidden></p>
       <p class="actions"><a class="start" href="../">Karte des Tages ziehen</a> <button id="praise" type="button" data-label="Erfolg teilen" hidden>Erfolg teilen</button></p>
       <p class="to-diary" hidden><a href="#diary">Zum Tagebuch</a></p>
+      <p class="yearly" data-text="Jahreskarte {year} ziehen"><a href="../jahreskarte/"></a></p>
       <p class="invite" hidden><a href="../app/">Als App nutzen und täglich erinnern lassen</a></p>
       <details id="backup">
         <summary>Album sichern oder übertragen</summary>
@@ -70,17 +72,22 @@
           <p class="actions"><button type="submit">Album übernehmen</button></p>
         </form>
         <h2>Tagebuch</h2>
-        <p>Deine Notizen stehen nie im Sicherungslink, sie könnten zu persönlich sein. Für sie gibt es eine Textdatei, die Karten und Notizen enthält.</p>
+        <p>Deine Notizen stehen nie im Sicherungslink, sie könnten zu persönlich sein. Für sie gibt es eine Textdatei. Sie enthält auch deine Karten und Jahreskarten.</p>
         <p class="actions"><button id="save-diary" class="filled" type="button">Tagebuch speichern</button> <label class="file"><input type="file" id="open-diary" accept=".txt,text/plain"><span>Tagebuch laden</span></label></p>
         <p class="hint" role="status"></p>
         <div class="filled">
           <p class="actions"><button id="erase" type="button">Album löschen</button></p>
           <div id="sure" hidden>
-            <p>Album und Notizen wirklich löschen? Ohne Sicherungslink und Tagebuch-Datei lässt sich beides nicht zurückholen.</p>
+            <p>Album, Jahreskarten und Notizen wirklich löschen? Ohne Sicherungslink und Tagebuch-Datei lässt sich nichts davon zurückholen.</p>
             <p class="actions"><button id="erase-no" type="button">Behalten</button> <button id="erase-yes" type="button">Endgültig löschen</button></p>
           </div>
         </div>
       </details>
+    </section>
+    <section id="years" hidden>
+      <h2>Deine Jahreskarten</h2>
+      <p>Sie zählen nicht zu den 78 Karten in deinem Album.</p>
+      <ul class="cards"></ul>
     </section>
     <section class="suit" data-suit="" hidden>
       <h2>Große Arkana</h2>

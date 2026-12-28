@@ -29,10 +29,12 @@ Jede Seite lädt nur, was sie braucht. Welche Skripte das sind, steht in `tools/
 | `days.js` | Karte des Tages, Album und Sicherungslink im Speicher | `Days` |
 | `notes.js` | Notizen je Tag und Tagebuch-Datei | `Notes` |
 | `rewards.js` | Belohnungen fürs Sammeln und die gewählte Kartenrückseite | `Rewards` |
+| `occasions.js` | Besondere Tage mit eigenem Spruch und eigener Rückseite, auch Vollmond | `Occasions` |
+| `years.js` | Jahreskarten | `Years` |
 | `sound.js` | Miauen abspielen | `Meow` |
 | `share.js` | Teilen: malt das Bild aus den Karten, Link und Plattformen | `Sharing` |
 | `draw.js` | Gemeinsames beim Ziehen: Karte zeigen, Tonschalter, frühes Tippen | `Draw` |
-| `home.js`, `spread.js`, `overview.js`, `album.js` mit `diary.js`, `card.js`, `editor.js`, `app.js` | je eine Seite: Startseite, drei Karten, Übersicht, Album, einzelne Karte, „Meine Katze“, App und Erinnerung | |
+| `home.js`, `spread.js`, `overview.js`, `album.js` mit `diary.js`, `card.js`, `editor.js`, `year.js`, `app.js` | je eine Seite: Startseite, drei Karten, Übersicht, Album, einzelne Karte, „Meine Katze“, Jahreskarte, App und Erinnerung | |
 
 `cat.js`: Die eigene Katze (Farben, Muster, Speicher, Link). Sie färbt die Vorlagen aus `site/cards/own/` im Browser ein. Welche Katze einer Karte ersetzt wird, steht unter `MAIN` in `majors.py` und `minors.py`. Muster, Langhaar und runde Kätzchenaugen sind Ebenen (`class="l-…"`) aus `tools/kit.py`, die `cat.js` ein- und ausblendet. Auf den Karten in `FREE` (`tools/pictures.py`) ist ein Kätzchen im Ganzen kleiner.
 

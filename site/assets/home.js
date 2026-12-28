@@ -5,7 +5,7 @@
 (() => {
   const { lang, base, fill } = window.Page;
   const { attach, close } = window.Sharing;
-  const { find, pickRandom, depict, quoted, expect, setOpen, replayEarly } = window.Draw;
+  const { find, pickRandom, depict, quoted, expect, setOpen, turnBacks, replayEarly } = window.Draw;
   const LABELS = {
     de: {
       day: 'Karte des Tages, {date}',
@@ -53,6 +53,19 @@
   let forToday = false; // Die ausliegenden Karten sind für heute, noch ist keine gewählt.
   let shownDay = null; // Datum der offenen Tageskarte
   let shown = null; // offene Karte und Katze
+
+  // Spruch und Rückseiten passend zum Tag, dazu um den Jahreswechsel der Hinweis auf die Jahreskarte
+  const lead = document.querySelector('.lead');
+  const everyday = lead.textContent;
+  const yearly = document.querySelector('.yearly');
+  const greet = () => {
+    const now = new Date();
+    lead.textContent = window.Occasions.of(now)?.text ?? everyday;
+    turnBacks();
+    const year = window.Years.yearOf(now);
+    yearly.hidden = !window.Years.isSeason(now) || window.Years.get(year) !== null;
+    yearly.querySelector('span').textContent = fill(yearly.dataset.text, { year });
+  };
 
   const setHash = (hash) => {
     history.replaceState(null, '', hash || location.pathname);
@@ -161,11 +174,12 @@
   });
   note.addEventListener('input', () => { noted.textContent = window.Notes.set(shownDay, note.value) ? LABELS.noted : LABELS.unnoted; });
   // Bleibt die Seite über Nacht offen, liegt am Morgen eine neue Karte bereit.
-  const checkDay = () => { if (!document.hidden && shownDay && shownDay !== dateOf(new Date())) showToday(); };
+  const checkDay = () => { if (!document.hidden && shownDay && shownDay !== dateOf(new Date())) { greet(); showToday(); } };
   document.addEventListener('visibilitychange', checkDay);
   addEventListener('focus', checkDay);
   addEventListener('pageshow', checkDay);
   addEventListener('hashchange', readLink);
+  greet();
   readLink();
   replayEarly();
 })();

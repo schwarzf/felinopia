@@ -2,7 +2,7 @@
 
 // Belohnungen fürs Sammeln: Halstuch und Hut für die eigene Katze, zum Schluss eine goldene Kartenrückseite.
 window.Rewards = (() => {
-  const { lang, base, fill } = window.Page;
+  const { lang, fill } = window.Page;
   const KEY = 'katzentarot-rueckseite';
   const LABELS = {
     de: {
@@ -49,7 +49,6 @@ window.Rewards = (() => {
       return true;
     } catch { return false; }
   };
-  const back = () => `${base}cards/${isGold() ? 'back-gold' : 'back'}.svg`;
 
-  return { isUnlocked, news, goal, isGold, setGold, back };
+  return { isUnlocked, news, goal, isGold, setGold };
 })();

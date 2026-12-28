@@ -29,11 +29,21 @@ window.Sharing = (() => {
     image.onerror = fail;
     image.src = src;
   });
+  // Safari meldet ein Bild manchmal als geladen, bevor es sich zeichnen lässt. Ohne diese Prüfung fehlte die Karte dann auf dem Bild.
+  const paintable = async (image) => {
+    const pen = Object.assign(document.createElement('canvas'), { width: 8, height: 8 }).getContext('2d', { willReadFrequently: true });
+    for (let attempt = 0; attempt < 40; attempt += 1) {
+      pen.drawImage(image, 0, 0, 8, 8);
+      if (pen.getImageData(4, 4, 1, 1).data[3] > 0) return image;
+      await new Promise((done) => { setTimeout(done, 50); });
+    }
+    throw new Error('Karte lässt sich nicht zeichnen');
+  };
   const pictureOf = async ({ id, name }, cat) => {
     if (cat) {
-      try { return await loadImage(await window.OwnCat.render(base, id, cat, name)); } catch { /* Vorlage nicht geladen: normale Karte */ }
+      try { return await paintable(await loadImage(await window.OwnCat.render(base, id, cat, name))); } catch { /* Vorlage nicht geladen: normale Karte */ }
     }
-    return loadImage(`${base}cards/${lang}/${id}.svg`);
+    return paintable(await loadImage(`${base}cards/${lang}/${id}.svg`));
   };
 
   // Bricht Text um und verkleinert ihn, bis er in höchstens vier Zeilen passt.

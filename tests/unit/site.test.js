@@ -13,7 +13,7 @@ const code = Object.fromEntries(readdirSync(new URL('assets/', site)).filter((fi
 const language = (page) => (page.startsWith('en/') ? 'en' : 'de');
 
 test('Alle Seiten sind da und stehen in der Sitemap', () => {
-  assert.equal(pages.length, 16 + 2 * 78);
+  assert.equal(pages.length, 18 + 2 * 78);
   const listed = [...readFileSync(new URL('sitemap.xml', site), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].replace(HOME, ''));
   assert.deepEqual(listed.sort(), [...pages].sort());
 });
@@ -50,7 +50,7 @@ test('Alle Seiten laden Programm und Gestaltung mit dem Stempel des aktuellen In
 
 // Die Skripte bauen aufeinander auf. Fehlt eines oder kommt es zu spät, bleibt die Seite stehen.
 test('Jede Seite lädt ihre Skripte vollständig und in der richtigen Reihenfolge', () => {
-  const offers = { DECK: 'deck.js', OwnCat: 'cat.js', Days: 'days.js', Notes: 'notes.js', Meow: 'sound.js', Rewards: 'rewards.js', Page: 'page.js', Draw: 'draw.js' };
+  const offers = { DECK: 'deck.js', OwnCat: 'cat.js', Days: 'days.js', Notes: 'notes.js', Meow: 'sound.js', Rewards: 'rewards.js', Occasions: 'occasions.js', Years: 'years.js', Page: 'page.js', Draw: 'draw.js' };
   const used = new Set();
   for (const page of pages) {
     const scripts = [...html[page].matchAll(/<script src="[^"]*assets\/([\w-]+\.js)/g)].map((match) => match[1]);
@@ -101,7 +101,7 @@ test('Startseite und Drei-Karten-Seite verweisen aufeinander', () => {
 });
 
 test('Die Datenschutzerklärung nennt jeden Eintrag im Browserspeicher', () => {
-  for (const page of ['datenschutz/', 'en/privacy/']) for (const key of ['cat', 'theme', 'sound', 'katzentarot-album', 'katzentarot-notizen', 'katzentarot-rueckseite']) assert.match(html[page], new RegExp(`[„“]${key}[“”]`), `${page}: ${key}`);
+  for (const page of ['datenschutz/', 'en/privacy/']) for (const key of ['cat', 'theme', 'sound', 'katzentarot-album', 'katzentarot-notizen', 'katzentarot-rueckseite', 'katzentarot-jahreskarten']) assert.match(html[page], new RegExp(`[„“]${key}[“”]`), `${page}: ${key}`);
 });
 
 test('Die Datenschutzerklärung nennt die Plattformen zum Teilen', () => {

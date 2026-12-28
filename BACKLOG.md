@@ -1,6 +1,6 @@
 # Backlog
 
-Ideen, damit Besucher regelmäßig wiederkommen. Umgesetzt sind bisher die Punkte 1 bis 7. Die Reihenfolge ist die vorgeschlagene Reihenfolge der Umsetzung.
+Ideen, damit Besucher regelmäßig wiederkommen. Alle acht Punkte sind umgesetzt. Die Reihenfolge ist die vorgeschlagene Reihenfolge der Umsetzung.
 
 ## Ausgangslage
 
@@ -143,6 +143,8 @@ Heute teilt der Knopf nur einen Link ohne Bild. In sozialen Medien zählt aber d
 - Aufwendig, weil jedes Stück zu allen Posen, Mustern und zum Kätzchen passen muss.
 
 ## 8. Besondere Tage
+
+**Umgesetzt am 29. Dezember 2026** (`site/assets/occasions.js`, `site/assets/years.js`, `site/assets/year.js`). Die Jahreskarte ist eine der 22 großen Karten. Ab dem 25. Dezember zieht man die für das nächste Jahr.
 
 **Ziel:** Abwechslung über das Jahr und Anlässe zum Teilen.
 

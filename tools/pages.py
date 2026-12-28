@@ -3,7 +3,7 @@ import hashlib,html,re,shutil
 import app
 from deck import SITE,LANGS,rows,art,slug
 from legal import PAGES
-from texts import T,HOME,CARD,SPREAD,SHARE,ALBUM,EDITOR,APP
+from texts import T,HOME,CARD,SPREAD,SHARE,YEAR,ALBUM,EDITOR,APP
 
 HOME_URL='https://schwarzf.github.io/katzentarot/'
 OTHER={'de':'en','en':'de'}
@@ -131,8 +131,9 @@ def home_page(lang):
         </div>
       </div>
     </section>
+    <p class="yearly" data-text="{YEAR[lang]['hint']}" hidden><span></span> <a href="{YEAR[lang]['dir'].removeprefix(path)}/">{YEAR[lang]['link']}</a></p>
     {SOUND}
-{own_panel(base,lang)}''',('deck.js','cat.js','days.js','notes.js','sound.js','page.js','share.js','rewards.js','draw.js','home.js'),nav=(album_dir,ALBUM[lang]['nav']))
+{own_panel(base,lang)}''',('deck.js','cat.js','days.js','years.js','notes.js','sound.js','page.js','share.js','occasions.js','rewards.js','draw.js','home.js'),nav=(album_dir,ALBUM[lang]['nav']))
 
 def card_page(i,lang):
     r,t,c=rows[i],T[lang],CARD[lang]; path=folder(r,lang); base=up(path)
@@ -193,7 +194,34 @@ def spread_page(lang):
       <p class="actions" hidden><button id="share" type="button" data-label="{x['share']}">{x['share']}</button> <button id="again" type="button">{x['again']}</button></p>{sharing(lang)}
     </div>
     {SOUND}
-{own_panel(base,lang)}''',('deck.js','cat.js','days.js','sound.js','page.js','share.js','rewards.js','draw.js','spread.js'),nav=(f"{base}{T[lang]['dir']}/",T[lang]['h']))
+{own_panel(base,lang)}''',('deck.js','cat.js','days.js','sound.js','page.js','share.js','occasions.js','rewards.js','draw.js','spread.js'),nav=(f"{base}{T[lang]['dir']}/",T[lang]['h']))
+
+def year_page(lang):
+    y,x=YEAR[lang],HOME[lang]; path=y['dir']+'/'; base=up(path); album_url=f"{base}{ALBUM[lang]['dir']}/"
+    picks=''.join(f'''
+      <button class="pick" type="button" aria-label="{x['turn'].format(i)}">{back(base)}</button>''' for i in range(1,5))
+    write(lang,path,YEAR[OTHER[lang]]['dir']+'/',f"{y['title']} | {T[lang]['site']}",y['about'],f'''    <h1>{y['h']}</h1>
+    <p class="lead">{y['lead']}</p>
+    <noscript><p>{x['noscript']}</p></noscript>
+    {EARLY}
+    <p id="prompt" hidden>{y['prompt']}</p>
+    <div id="deck" role="group" aria-label="{x['deck']}">{picks}
+    </div>
+    <section id="reading" class="reading" hidden>
+      <div class="card"><img class="front" alt="" width="700" height="1200"><img class="back" src="{base}cards/back.svg" alt="" width="700" height="1200"></div>
+      <div class="text">
+        <h2 tabindex="-1"></h2>
+        <blockquote></blockquote>
+        <p class="actions"><button id="share" type="button" data-label="{x['share']}">{x['share']}</button> <a href="{album_url}">{y['to_album']}</a></p>{sharing(lang)}
+        <p class="unsaved" hidden>{y['unsaved']}</p>
+        <h3>{x['detail']}</h3>
+        <p class="detail"></p>
+        <h3>{y['question']}</h3>
+        <p class="question"></p>
+      </div>
+    </section>
+    {SOUND}
+{own_panel(base,lang)}''',('deck.js','cat.js','days.js','years.js','sound.js','page.js','share.js','occasions.js','rewards.js','draw.js','year.js'))
 
 def groups(lang,base,hidden=''):
     """Alle Karten nach Gruppen. Im Album sind sie versteckt, bis man sie hat."""
@@ -230,6 +258,7 @@ def album_page(lang):
       <p class="goal" hidden></p>
       <p class="actions"><a class="start" href="../">{a['start']}</a> <button id="praise" type="button" data-label="{a['praise']}" hidden>{a['praise']}</button></p>
       <p class="to-diary" hidden><a href="#diary">{a['to_diary']}</a></p>
+      <p class="yearly" data-text="{YEAR[lang]['album']}"><a href="../{YEAR[lang]['dir'].split('/')[-1]}/"></a></p>
       {invite(base,lang)}
       <details id="backup">
         <summary>{a['summary']}</summary>
@@ -254,11 +283,16 @@ def album_page(lang):
           </div>
         </div>
       </details>
+    </section>
+    <section id="years" hidden>
+      <h2>{YEAR[lang]['all']}</h2>
+      <p>{YEAR[lang]['all_about']}</p>
+      <ul class="cards"></ul>
     </section>{groups(lang,base,' hidden')}
     <section id="diary" hidden>
       <h2>{a['diary']}</h2>
       <div class="months"></div>
-    </section>''',('deck.js','days.js','notes.js','page.js','rewards.js','album.js','diary.js'))
+    </section>''',('deck.js','days.js','years.js','notes.js','page.js','rewards.js','album.js','diary.js'))
 
 def overview_page(lang):
     t=T[lang]; path=t['dir']+'/'; base=up(path)
@@ -342,7 +376,7 @@ def app_page(lang):
     </article>''',('deck.js','days.js','page.js','app.js'))
 
 def sitemap():
-    urls=['','en/']+[url for l in LANGS for url in (*(f'{d}/' for d in (SPREAD[l]['dir'],EDITOR[l]['dir'],APP[l]['dir'],ALBUM[l]['dir'],T[l]['dir'],*(p[0] for p in PAGES[l]))),*(folder(r,l) for r in rows))]
+    urls=['','en/']+[url for l in LANGS for url in (*(f'{d}/' for d in (SPREAD[l]['dir'],YEAR[l]['dir'],EDITOR[l]['dir'],APP[l]['dir'],ALBUM[l]['dir'],T[l]['dir'],*(p[0] for p in PAGES[l]))),*(folder(r,l) for r in rows))]
     (SITE/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{HOME_URL}{u}</loc></url>\n' for u in urls)+'</urlset>\n',encoding='utf-8')
 
 def stamp():
@@ -360,6 +394,7 @@ def build():
         shutil.rmtree(SITE/T[lang]['dir'],ignore_errors=True) # Seiten umbenannter Karten nicht liegen lassen
         home_page(lang)
         spread_page(lang)
+        year_page(lang)
         overview_page(lang)
         album_page(lang)
         for i in range(len(rows)): card_page(i,lang)

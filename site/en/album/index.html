@@ -23,16 +23,17 @@
   <meta name="theme-color" content="#f1e8d4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b1222" media="(prefers-color-scheme: dark)">
   <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
-  <link rel="stylesheet" href="../../assets/style.css?v=9895f10a32">
-  <script src="../../assets/deck.js?v=9895f10a32" defer></script>
-  <script src="../../assets/days.js?v=9895f10a32" defer></script>
-  <script src="../../assets/notes.js?v=9895f10a32" defer></script>
-  <script src="../../assets/page.js?v=9895f10a32" defer></script>
-  <script src="../../assets/rewards.js?v=9895f10a32" defer></script>
-  <script src="../../assets/album.js?v=9895f10a32" defer></script>
-  <script src="../../assets/diary.js?v=9895f10a32" defer></script>
+  <link rel="stylesheet" href="../../assets/style.css?v=3f24e28c4c">
+  <script src="../../assets/deck.js?v=3f24e28c4c" defer></script>
+  <script src="../../assets/days.js?v=3f24e28c4c" defer></script>
+  <script src="../../assets/years.js?v=3f24e28c4c" defer></script>
+  <script src="../../assets/notes.js?v=3f24e28c4c" defer></script>
+  <script src="../../assets/page.js?v=3f24e28c4c" defer></script>
+  <script src="../../assets/rewards.js?v=3f24e28c4c" defer></script>
+  <script src="../../assets/album.js?v=3f24e28c4c" defer></script>
+  <script src="../../assets/diary.js?v=3f24e28c4c" defer></script>
 </head>
-<body data-base="../../" data-version="9895f10a32">
+<body data-base="../../" data-version="3f24e28c4c">
   <header>
     <a class="nav" href="../../en/">Draw a card</a>
     <a href="../../album/" lang="de" hreflang="de">Deutsch</a>
@@ -57,6 +58,7 @@
       <p class="goal" hidden></p>
       <p class="actions"><a class="start" href="../">Draw the card of the day</a> <button id="praise" type="button" data-label="Share your success" hidden>Share your success</button></p>
       <p class="to-diary" hidden><a href="#diary">Go to diary</a></p>
+      <p class="yearly" data-text="Draw your card for {year}"><a href="../year-card/"></a></p>
       <p class="invite" hidden><a href="../../en/app/">Use it as an app with a daily reminder</a></p>
       <details id="backup">
         <summary>Back up or move your album</summary>
@@ -70,17 +72,22 @@
           <p class="actions"><button type="submit">Add album</button></p>
         </form>
         <h2>Diary</h2>
-        <p>Your notes are never part of the backup link, as they may be too personal. There is a text file for them that contains your cards and notes.</p>
+        <p>Your notes are never part of the backup link, as they may be too personal. There is a text file for them. It also contains your cards and cards of the year.</p>
         <p class="actions"><button id="save-diary" class="filled" type="button">Save diary</button> <label class="file"><input type="file" id="open-diary" accept=".txt,text/plain"><span>Load diary</span></label></p>
         <p class="hint" role="status"></p>
         <div class="filled">
           <p class="actions"><button id="erase" type="button">Delete album</button></p>
           <div id="sure" hidden>
-            <p>Really delete your album and notes? Without a backup link and a diary file, neither can be restored.</p>
+            <p>Really delete your album, cards of the year and notes? Without a backup link and a diary file, none of it can be restored.</p>
             <p class="actions"><button id="erase-no" type="button">Keep it</button> <button id="erase-yes" type="button">Delete for good</button></p>
           </div>
         </div>
       </details>
+    </section>
+    <section id="years" hidden>
+      <h2>Your cards of the year</h2>
+      <p>They do not count towards the 78 cards in your album.</p>
+      <ul class="cards"></ul>
     </section>
     <section class="suit" data-suit="" hidden>
       <h2>Major Arcana</h2>

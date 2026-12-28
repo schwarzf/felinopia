@@ -11,10 +11,11 @@ const openShare = async (page) => {
   await page.locator('#sharing').waitFor();
   await drawn(page);
 };
-const drawn = (page) => page.waitForFunction(() => !document.querySelector('#sharing').hasAttribute('aria-busy') && document.querySelector('#sharing img').naturalWidth > 0);
+const drawn = (page) => page.waitForFunction(() => !document.querySelector('#sharing').hasAttribute('aria-busy') && document.querySelector('#sharing img').complete && document.querySelector('#sharing img').naturalWidth > 0);
 const size = (page) => picture(page).evaluate((img) => [img.naturalWidth, img.naturalHeight]);
 // Grobe Helligkeit in einem Raster, um Bilder zu vergleichen und leere zu erkennen
-const look = (page) => picture(page).evaluate((img) => {
+const look = (page) => picture(page).evaluate(async (img) => {
+  await img.decode();
   const canvas = Object.assign(document.createElement('canvas'), { width: 54, height: 96 });
   const pen = canvas.getContext('2d');
   pen.drawImage(img, 0, 0, 54, 96);
@@ -32,7 +33,7 @@ test('Karte teilen macht ein Bild im Format für Storys und Beiträge', async (t
   assert.deepEqual(await size(page), [1080, 1920]);
   assert.equal(await picture(page).getAttribute('alt'), 'Die Sonne');
   const story = await look(page);
-  assert.ok(Math.max(...story) - Math.min(...story) > 400, 'nicht leer');
+  assert.ok(Math.max(...story) - Math.min(...story) > 400, `nicht leer: ${Math.min(...story)} bis ${Math.max(...story)}`);
   await page.locator('#sharing input[value=post]').check();
   await page.waitForFunction(() => document.querySelector('#sharing img').naturalHeight === 1350);
   const save = page.locator('#save-image');
@@ -46,6 +47,26 @@ test('Karte teilen macht ein Bild im Format für Storys und Beiträge', async (t
   await page.click('#again');
   assert.equal(await page.locator('#sharing').isVisible(), false, 'schließt mit der Karte');
   assert.deepEqual(problems, []);
+});
+
+// Safari meldet Bilder manchmal zu früh als geladen.
+test('Lässt sich die Karte erst verzögert zeichnen, fehlt sie trotzdem nicht auf dem Bild', async (t) => {
+  const { page } = await open(t, '#19-sonne');
+  await opened(page);
+  await openShare(page);
+  const expected = await look(page);
+  await page.click('#share');
+  await page.evaluate(() => {
+    const { drawImage } = CanvasRenderingContext2D.prototype;
+    let first = null;
+    CanvasRenderingContext2D.prototype.drawImage = function late(...values) {
+      first ??= performance.now();
+      if (performance.now() - first > 300) drawImage.apply(this, values);
+    };
+    document.querySelector('#sharing img').removeAttribute('src');
+  });
+  await openShare(page);
+  assert.ok(difference(await look(page), expected) < 20, 'Karte ist zu sehen');
 });
 
 test('Bild teilen übergibt nur die Bilddatei und nennt Fehler', async (t) => {

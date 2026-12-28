@@ -1,19 +1,26 @@
 """Kartenbilder, Vorlagen für die eigene Katze und die Kartendaten für den Browser."""
 import json
 import majors
-from basis import card,rueckseite,face_icon,_glyphs,_cmap,_upm,SVGPathPen
+from basis import star,el,card,rueckseite,face_icon,_glyphs,_cmap,_upm,SVGPathPen
 from deck import SITE,LANGS,MAIN,rows,art,slug
-from kit import COATS,OWN,TEXTURES,cat
+from kit import COATS,OWN,TEXTURES,cat,crescent,heart,rect
 
 def save(path,text): (SITE/path).write_text(text,encoding='utf-8')
 def compact(data): return json.dumps(data,ensure_ascii=False,separators=(',',':'))
+
+def pumpkin(x,y,f): return el(x-6,y,7,9,f)+el(x+6,y,7,9,f)+el(x,y,6,10,f)+rect(x-1.5,y-14,3,6,f,'none',0,1)
 
 def cards():
     for r in rows:
         num,draw,top=art[r['id']]; picture=draw()
         for lang in LANGS: save(f'cards/{lang}/{r["id"]}.svg',card(num,r[f'{lang}_name'],picture,top))
     save('cards/back.svg',rueckseite())
-    save('cards/back-gold.svg',rueckseite('#c8963c','#e9c97c','#d9ae5a','#4a2f12',('#fff6dc','#eeb49c','#7fae72','#fffdf8')))
+    save('cards/back-gold.svg',rueckseite('#c8963c',field='#e9c97c',pattern='#d9ae5a',line='#4a2f12',cat=('#fff6dc','#eeb49c','#7fae72','#fffdf8')))
+    # Besondere Tage (occasions.js)
+    save('cards/back-newyear.svg',rueckseite('#3a1f4f',lambda x,y,f:star(x,y,17,f,8,.3),field='#53306d',pattern='#8a5f9f',cat=('#f7f0e2','#eeb49c','#7fae72','#fffdf8')))
+    save('cards/back-catday.svg',rueckseite('#7c2f3a',lambda x,y,f:heart(x,y,.2,f),field='#a5474f',pattern='#c9777a',cat=('#d8803a','#eeb49c','#7fae72','#f3e6c8')))
+    save('cards/back-halloween.svg',rueckseite('#17121f',pumpkin,'#e38a35',field='#2b2038',pattern='#7a4a2c',line='#e38a35',cat=('#17121f','#8c5a60','#f2c94c','#2f2540')))
+    save('cards/back-fullmoon.svg',rueckseite('#101b30',lambda x,y,f:crescent(x,y,13,f).replace('stroke-width="4"','stroke-width="0"'),'#f3e6bd',field='#1b2b49',pattern='#3a5078',line='#dfe3ea',cat=('#10192b','#8c5a60','#e8c04f','#22304d')))
     save('assets/favicon.svg',face_icon())
 
 # Karten, auf denen eine junge Katze im Ganzen kleiner sein darf, weil sie nichts hält oder trägt

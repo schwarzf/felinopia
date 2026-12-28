@@ -4,7 +4,7 @@
 (() => {
   const { lang } = window.Page;
   const { attach, close } = window.Sharing;
-  const { find, pickRandom, depict, quoted, expect, replayEarly } = window.Draw;
+  const { find, pickRandom, depict, quoted, expect, backUrl, replayEarly } = window.Draw;
   const spread = document.getElementById('spread');
   const { load, toHash, fromHash } = window.OwnCat;
   const spots = [...spread.querySelectorAll('.spot')];
@@ -43,7 +43,7 @@
     const picture = document.createElement('div');
     picture.className = 'card';
     const front = Object.assign(new Image(700, 1200), { className: 'front', src, alt: title });
-    const back = Object.assign(new Image(700, 1200), { className: 'back', src: window.Rewards.back(), alt: '' });
+    const back = Object.assign(new Image(700, 1200), { className: 'back', src: backUrl(), alt: '' });
     picture.append(front, back);
     facedown[index].replaceWith(picture);
     const [, quote, , detail] = card[lang];
