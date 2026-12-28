@@ -12,7 +12,7 @@ const axe = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
 const BASE = '/katzentarot/';
 const site = new URL('../../site/', import.meta.url);
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.txt': 'text/plain' };
 const all = readdirSync(site, { recursive: true }).map((file) => file.replaceAll('\\', '/')).filter((file) => file.endsWith('index.html')).map((file) => file.slice(0, -'index.html'.length));
 // Die Kartenseiten haben denselben Aufbau, deshalb genügen im Browser einige mit kurzem und langem Namen.
 const samples = ['karten/der-narr/', 'karten/das-rad-des-schicksals/', 'karten/koenigin-der-schwerter/', 'en/cards/the-high-priestess/', 'en/cards/king-of-pentacles/'];
@@ -283,21 +283,24 @@ for (const [width, height] of [[320, 568], [390, 844], [844, 390], [820, 1180]])
   });
 }
 
-// Zählt Miau-Laute, statt sie abzuspielen: Jeder Laut startet eine Stimme mit Sägezahn-Klang.
+// Zählt Miau-Laute: Jeder Laut startet einmal die Aufnahme.
 const countMeows = (page) => page.addInitScript(() => {
   window.meows = [];
-  const start = OscillatorNode.prototype.start;
-  OscillatorNode.prototype.start = function count(...args) {
-    if (this.type === 'sawtooth') window.meows.push(this.context.state);
+  const start = AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start = function count(...args) {
+    window.meows.push(this.playbackRate.value);
     return start.apply(this, args);
   };
 });
 const meows = (page) => page.evaluate(() => window.meows.length);
+const meowed = (page, count) => page.waitForFunction((n) => window.meows.length === n, count);
 const TRIO = '#19-sonne,kelche-01,staebe-02';
 const turned = (page, count) => page.waitForFunction((n) => document.querySelectorAll('#spread .readings section:not([hidden])').length === n, count);
 
 test('Umdrehen bleibt still, bis man das Miauen einschaltet', async (t) => {
   const { page, problems } = await open(t, '');
+  const loads = [];
+  page.on('request', (request) => { if (request.url().includes('meow.mp3')) loads.push(request.url()); });
   await countMeows(page);
   await page.reload();
   const label = () => page.locator('#sound').innerText();
@@ -305,15 +308,17 @@ test('Umdrehen bleibt still, bis man das Miauen einschaltet', async (t) => {
   await page.locator('.pick').first().click();
   await opened(page);
   assert.equal(await meows(page), 0, 'anfangs ist der Ton aus');
+  assert.deepEqual(loads, [], 'ohne Ton wird die Aufnahme nicht geladen');
   await page.click('#sound');
   assert.equal(await label(), 'Miauen ausschalten');
-  assert.equal(await meows(page), 1, 'Einschalten gibt eine Hörprobe');
+  await meowed(page, 1); // Einschalten gibt eine Hörprobe
+  assert.match(loads[0], /meow\.mp3\?v=\w+$/, 'neue Fassungen kommen an alten Kopien vorbei');
   await page.goto(`${home}drei-karten/`);
   assert.equal(await label(), 'Miauen ausschalten', 'gilt auch auf anderen Seiten');
   assert.equal(await meows(page), 0, 'beim Laden bleibt es still');
   await page.locator('.pick').first().click();
   await turned(page, 1);
-  assert.equal(await meows(page), 1);
+  await meowed(page, 1);
   await page.click('#sound');
   await page.locator('.pick').first().click();
   await turned(page, 2);
@@ -322,31 +327,37 @@ test('Umdrehen bleibt still, bis man das Miauen einschaltet', async (t) => {
   assert.deepEqual(problems, []);
 });
 
-test('Das Miauen ist kurz, leise und klingt bei Kätzchen höher', async (t) => {
+test('Das Miauen ist leise, klingt aus und ist bei Kätzchen höher', async (t) => {
   const { page } = await open(t, '');
-  const measure = (pitch) => page.evaluate(async (value) => {
-    const context = new OfflineAudioContext(1, 44100, 44100);
-    const length = window.Meow.sing(context, value, 0);
+  const measure = (young) => page.evaluate(async (value) => {
+    const context = new OfflineAudioContext(2, 44100 * 3, 44100);
+    await window.Meow.sing(context, value);
     const wave = (await context.startRendering()).getChannelData(0);
     const peak = (from, to) => wave.slice(from * 44100, to * 44100).reduce((most, v) => Math.max(most, Math.abs(v)), 0);
-    return { length, peak: peak(0, 1), rest: peak(length + 0.05, 1) };
-  }, pitch);
-  for (const sound of [await measure(1), await measure(1.35)]) {
-    assert.ok(sound.length > 0.3 && sound.length < 0.8, `Dauer ${sound.length}`);
-    assert.ok(sound.peak > 0.05 && sound.peak < 0.2, `Lautstärke ${sound.peak}`);
+    return { peak: peak(0, 3), early: peak(0, 0.5), rest: peak(2.4, 3) };
+  }, young);
+  for (const sound of [await measure(false), await measure(true)]) {
+    assert.ok(sound.peak > 0.05 && sound.peak < 0.25, `Lautstärke ${sound.peak}`);
+    assert.ok(sound.early > 0.05, `das Miauen beginnt sofort: ${sound.early}`);
     assert.ok(sound.rest < 0.001, `Nachhall ${sound.rest}`);
   }
   await countMeows(page);
-  await page.evaluate(() => {
-    window.pitches = [];
-    const ramp = AudioParam.prototype.setValueAtTime;
-    AudioParam.prototype.setValueAtTime = function record(value, time) { window.pitches.push(value); return ramp.call(this, value, time); };
-    window.Meow.turn(true);
-    window.Meow.play(false);
-    window.Meow.play(true);
-  });
-  const tones = await page.evaluate(() => window.pitches);
-  assert.ok(tones[tones.length / 2] > tones[0] * 1.15, 'Kätzchen klingt höher');
+  await page.reload();
+  await page.evaluate(() => { window.Meow.turn(true); window.Meow.play(false); window.Meow.play(true); });
+  await meowed(page, 2);
+  const [adult, kitten] = await page.evaluate(() => window.meows.sort());
+  assert.ok(kitten > adult * 1.15, 'Kätzchen klingt höher');
+});
+
+test('Fehlt die Aufnahme, funktioniert das Ziehen weiter', async (t) => {
+  const { page } = await open(t, '');
+  const crashes = [];
+  page.on('pageerror', (error) => crashes.push(error.message));
+  await page.route('**/meow.mp3*', (route) => route.abort());
+  await page.click('#sound');
+  await page.locator('.pick').first().click();
+  await opened(page);
+  assert.deepEqual(crashes, []);
 });
 
 test('Ohne Tonausgabe funktioniert das Ziehen weiter', async (t) => {

@@ -234,7 +234,7 @@ for lang,t in T.items():
 urls=['','en/']+[f'{d}/' for l in T for d in (SPREAD[l]['dir'],EDITOR[l]['dir'],T[l]['dir'],*(p[0] for p in PAGES[l]),*(folder(r,l) for r in rows))]
 (SITE/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>https://schwarzf.github.io/katzentarot/{u}</loc></url>\n' for u in urls)+'</urlset>\n',encoding='utf-8')
 # Stempel: Ändert sich Programm oder Gestaltung, laden Browser alles neu statt der gespeicherten Fassung.
-files=sorted([f'assets/{f.name}' for f in (SITE/'assets').iterdir() if f.suffix in ('.css','.js','.json')]+[f'cards/own/{f.name}' for f in (SITE/'cards/own').iterdir()])
+files=sorted([f'assets/{f.name}' for f in (SITE/'assets').iterdir() if f.suffix in ('.css','.js','.json','.mp3')]+[f'cards/own/{f.name}' for f in (SITE/'cards/own').iterdir()])
 version=hashlib.sha256(b''.join((SITE/f).read_bytes() for f in files)).hexdigest()[:10]
 for page in SITE.rglob('index.html'):
     text=page.read_text(encoding='utf-8')
