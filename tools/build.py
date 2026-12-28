@@ -1,9 +1,9 @@
 """Baut Kartenbilder, Kartendaten und alle Unterseiten. Aufruf: python3 tools/build.py"""
-import csv,html,json,shutil
+import csv,hashlib,html,json,re,shutil
 from basis import ROOT,card,rueckseite,face_icon
 import majors,minors
 from basis import _font,_glyphs,_cmap,_upm,SVGPathPen
-from kit import COATS,OWN
+from kit import COATS,OWN,cat
 from majors import MAJORS
 from minors import MINORS
 from legal import PAGES
@@ -31,6 +31,10 @@ for r in rows:
     num,draw,top=art[r['id']]
     (SITE/f'cards/own/{r["id"]}.svg').write_text(card(num,'',with_own(MAIN[r['id']],draw),top,title=False),encoding='utf-8')
 (SITE/'cards/own/preview.svg').write_text(card('','',with_own('calico',majors.preview),'<g/>',title=False),encoding='utf-8')
+# Nur die Katze: umfärbbar für den Editor und als fertiges Beispiel
+def alone(picture): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-136 -440 364 452">{picture}</svg>'
+(SITE/'cards/own/cat.svg').write_text(alone(with_own('calico',lambda:cat('sit','calico',0,0))),encoding='utf-8')
+(SITE/'assets/own-cat.svg').write_text(alone(cat('sit','ginger',0,0)),encoding='utf-8')
 # Kartenschrift als Umrisse, damit der Name der eigenen Katze auf die Karte kann
 def outline(c):
     glyph=_glyphs[_cmap[c]]; pen=SVGPathPen(_glyphs,lambda v:f'{v:.0f}'); glyph.draw(pen); return [glyph.width,pen.getCommands()]
@@ -46,8 +50,6 @@ T={
  'en':dict(dir='en/cards',base='../../',home='../',other_dir='karten',site='Cat Tarot',imprint='Legal notice',privacy='Privacy',other_lang='de',other_name='Deutsch',title='All 78 cards: Cat Tarot',h='All cards',lead='78 cats, each with an opinion of its own. Tap one to hear what it says.',draw='Draw a card',foot='For entertainment only. The cat accepts no responsibility.',
   groups=(('Major Arcana','The big themes of life.'),('Wands','Drive, ideas and running about at night. The wand is a feather toy.'),('Cups','Feelings, closeness and full bowls of milk.'),('Swords','Thoughts, arguments and plain speaking.'),('Pentacles','Daily life, work and possessions. Mostly possessions.'))),
 }
-DOTS=dict(ginger='#d8803a',cream='#ecc48c',brown='#94714c',grey='#a5acb8',black='#1b2438',white='#f7f0e2')
-EYE_DOTS=dict(green='#7fae72',yellow='#e8c04f',copper='#c9742e',blue='#5fa3d0',odd='linear-gradient(90deg,#e2b750 50%,#5fa3d0 50%)')
 EDITOR={
  'de':{'dir':'meine-katze','title':'Deine Katze als Tarotkarte: Katzentarot','h':'Deine Katze im Tarot','lead':'Stell deine Katze zusammen. Danach spielt sie auf den Karten die Hauptrolle.','noscript':'Für die eigene Katze braucht diese Seite JavaScript.','preview':'Vorschau deiner Katze',
   'coat':'Fell','coats':dict(ginger='Rot',cream='Creme',brown='Braun',grey='Grau',black='Schwarz',white='Weiß'),
@@ -99,8 +101,8 @@ UMLAUTS=str.maketrans({'ä':'ae','ö':'oe','ü':'ue','ß':'ss'})
 def slug(name): return name.lower().translate(UMLAUTS).replace(' ','-')
 def folder(r,lang): return f"{T[lang]['dir']}/{slug(r[lang+'_name'])}"
 CARD={
- 'de':dict(title='{} im Tarot: Bedeutung der Karte',about='{} im Tarot: {} Mit Bild, Deutung und Katzenspruch.',image='Im Bild',detail='Bedeutung',question='Frage an dich',major='Große Arkana, Karte {}',minor='Kleine Arkana, Farbe {}',share='Karte teilen',own='Eigene Katze auf die Karte setzen',all='Alle Karten',nav='Weitere Karten',alt='Tarotkarte {}'),
- 'en':dict(title='{} tarot card meaning',about='{} in the tarot: {} With picture, meaning and a word from the cat.',image='In the picture',detail='Meaning',question='A question for you',major='Major Arcana, card {}',minor='Minor Arcana, suit of {}',share='Share card',own='Put your own cat on the card',all='All cards',nav='More cards',alt='Tarot card {}'),
+ 'de':dict(title='{} im Tarot: Bedeutung der Karte',about='{} im Tarot: {} Mit Bild, Deutung und Katzenspruch.',image='Im Bild',detail='Bedeutung',question='Frage an dich',major='Große Arkana, Karte {}',minor='Kleine Arkana, Farbe {}',share='Karte teilen',own=('Deine Katze auf den Karten','Wähle Fell, Muster, Augen und Namen. Danach spielt sie die Hauptrolle.','Katze gestalten'),all='Alle Karten',nav='Weitere Karten',alt='Tarotkarte {}'),
+ 'en':dict(title='{} tarot card meaning',about='{} in the tarot: {} With picture, meaning and a word from the cat.',image='In the picture',detail='Meaning',question='A question for you',major='Major Arcana, card {}',minor='Minor Arcana, suit of {}',share='Share card',own=('Your cat on the cards','Choose its coat, pattern, eyes and name. It will then play the leading role.','Create your cat'),all='All cards',nav='More cards',alt='Tarot card {}'),
 }
 def card_page(i,lang):
     r,t,c=rows[i],T[lang],CARD[lang]; other='en' if lang=='de' else 'de'
@@ -124,7 +126,14 @@ def card_page(i,lang):
         <p>{text['question']}</p>
       </div>
     </article>
-    <p class="own"><a href="{base}{EDITOR[lang]['dir']}/">{c['own']}</a></p>
+    <aside class="own">
+      <img src="{base}assets/own-cat.svg" alt="" width="364" height="452">
+      <div>
+        <h2>{c['own'][0]}</h2>
+        <p>{c['own'][1]}</p>
+        <a href="{base}{EDITOR[lang]['dir']}/">{c['own'][2]}</a>
+      </div>
+    </aside>
     <nav class="pages" aria-label="{c['nav']}">
       <a href="../{slug(before[lang+'_name'])}/" rel="prev">{html.escape(before[lang+'_name'])}</a>
       <a href="../">{c['all']}</a>
@@ -151,11 +160,11 @@ for lang,t in T.items():
     for path,body,other in PAGES[lang]:
         name=body[4:body.index('</h1>')]
         write(lang,path,other,f"{name}: {t['site']}",f"{name}: {t['site']}",f'    <article class="prose">\n{body}\n    </article>')
-    e=EDITOR[lang]; choice=lambda key,options,dots=None: f'''
-        <fieldset>
+    e=EDITOR[lang]; choice=lambda key,options: f'''
+        <fieldset class="{key}">
           <legend>{e[key]}</legend>
           <div class="options">'''+''.join(f'''
-            <label><input type="radio" name="{key}" value="{v}">{f'<i style="background:{dots[v]}"></i>' if dots else ''}{label}</label>''' for v,label in options.items())+'''
+            <label><input type="radio" name="{key}" value="{v}"><span>{label}</span></label>''' for v,label in options.items())+'''
           </div>
         </fieldset>'''
     data=''.join(f' data-{k}="{html.escape(e[k])}"' for k in ('draw','draw-named','cleared','blocked','failed'))
@@ -163,8 +172,8 @@ for lang,t in T.items():
     <p class="lead">{e['lead']}</p>
     <noscript><p>{e['noscript']}</p></noscript>
     <div class="studio" hidden>
-      <img id="preview" src="{t['base'] if lang=='en' else '../'}cards/back.svg" alt="{e['preview']}" width="700" height="1200">
-      <form id="editor" action="../" method="get">{choice('coat',e['coats'],DOTS)}{choice('pattern',e['patterns'])}{choice('eyes',e['eye'],EYE_DOTS)}
+      <div class="stage"><img id="preview" src="{t['base']}cards/back.svg" alt="{e['preview']}" width="700" height="1200"></div>
+      <form id="editor" action="../" method="get">{choice('coat',e['coats'])}{choice('pattern',e['patterns'])}{choice('eyes',e['eye'])}
         <label class="name" for="name">{e['name']}</label>
         <input type="text" id="name" name="name" maxlength="16" autocomplete="off" spellcheck="false">
         <p class="actions"><button type="submit">{e['draw']}</button> <button type="button" id="clear" hidden>{e['clear']}</button></p>
@@ -174,4 +183,12 @@ for lang,t in T.items():
     </div>''',('cat.js','editor.js'),data)
 urls=['','en/']+[f'{d}/' for l in T for d in (EDITOR[l]['dir'],T[l]['dir'],*(p[0] for p in PAGES[l]),*(folder(r,l) for r in rows))]
 (SITE/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>https://schwarzf.github.io/katzentarot/{u}</loc></url>\n' for u in urls)+'</urlset>\n',encoding='utf-8')
+# Stempel: Ändert sich Programm oder Gestaltung, laden Browser alles neu statt der gespeicherten Fassung.
+files=sorted([f'assets/{f.name}' for f in (SITE/'assets').iterdir() if f.suffix in ('.css','.js','.json')]+[f'cards/own/{f.name}' for f in (SITE/'cards/own').iterdir()])
+version=hashlib.sha256(b''.join((SITE/f).read_bytes() for f in files)).hexdigest()[:10]
+for page in SITE.rglob('index.html'):
+    text=page.read_text(encoding='utf-8')
+    text=re.sub(r'(="[^"]*assets/[\w-]+\.(?:css|js))(?:\?v=\w*)?"',rf'\1?v={version}"',text)
+    text=re.sub(r'<body data-base="([^"]*)"(?: data-version="\w*")?',rf'<body data-base="\1" data-version="{version}"',text)
+    page.write_text(text,encoding='utf-8')
 print(f'{len(rows)} Karten in 2 Sprachen gebaut')

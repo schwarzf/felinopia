@@ -1,6 +1,7 @@
 // Prüft die gebauten Seiten: Links, Kopfdaten, Sitemap.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
 const HOME = 'https://schwarzf.github.io/katzentarot/';
@@ -21,9 +22,26 @@ test('Interne Links und Dateien gibt es', () => {
       if (/^(mailto:|#)/.test(target)) continue;
       const url = new URL(target, HOME + page);
       if (!url.href.startsWith(HOME)) continue;
-      const path = url.href.slice(HOME.length).split('#')[0];
+      const path = url.href.slice(HOME.length).split(/[?#]/)[0];
       assert.ok(existsSync(new URL(path === '' || path.endsWith('/') ? `${path}index.html` : path, site)), `${page}: ${target}`);
     }
+  }
+});
+
+// GitHub Pages lässt Browser Dateien zehn Minuten lang behalten. Ohne Stempel trifft eine neue Seite auf altes Programm.
+test('Alle Seiten laden Programm und Gestaltung mit dem Stempel des aktuellen Inhalts', () => {
+  const files = [
+    ...readdirSync(new URL('assets/', site)).filter((file) => /\.(css|js|json)$/.test(file)).map((file) => `assets/${file}`),
+    ...readdirSync(new URL('cards/own/', site)).map((file) => `cards/own/${file}`),
+  ].sort();
+  const hash = createHash('sha256');
+  for (const file of files) hash.update(readFileSync(new URL(file, site)));
+  const version = hash.digest('hex').slice(0, 10);
+  for (const page of pages) {
+    const assets = [...html[page].matchAll(/(?:href|src)="([^"]+\.(?:css|js)[^"]*)"/g)].map((match) => match[1]);
+    assert.ok(assets.length >= 2, page);
+    for (const asset of assets) assert.ok(asset.endsWith(`?v=${version}`), `${page}: ${asset}`);
+    assert.ok(html[page].includes(`data-version="${version}"`), `${page}: data-version`);
   }
 });
 

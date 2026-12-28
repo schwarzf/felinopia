@@ -15,7 +15,7 @@ Adresse: https://schwarzf.github.io/katzentarot/ (Englisch: `/en/`)
 - `site/assets/editor.js`: die Seite „Meine Katze“. Ihre Texte stehen unter `EDITOR` in `tools/build.py`.
 - `tests/`: Prüfungen ohne Browser (`unit`) und im Browser (`browser`).
 
-Erzeugt und nicht von Hand zu ändern: `site/cards/`, `site/assets/deck.js`, `site/assets/letters.json`, `site/meine-katze/`, `site/en/my-cat/`, `site/sitemap.xml`, `site/karten/` und `site/en/cards/` (Übersicht und eine Seite je Karte) sowie Impressum und Datenschutzerklärung in beiden Sprachen. Nach einer Änderung an `data/` oder `tools/` neu bauen und mit einchecken:
+Erzeugt und nicht von Hand zu ändern: `site/cards/`, `site/assets/deck.js`, `site/assets/letters.json`, `site/meine-katze/`, `site/en/my-cat/`, `site/sitemap.xml`, `site/karten/` und `site/en/cards/` (Übersicht und eine Seite je Karte) sowie Impressum und Datenschutzerklärung in beiden Sprachen. Nach einer Änderung an `data/`, `tools/` oder `site/assets/` neu bauen (der Bau setzt auch den Stempel `?v=…`, damit Browser keine alten Dateien verwenden) und mit einchecken:
 
 ```bash
 pip install -r tools/requirements.txt
@@ -43,7 +43,7 @@ npm ci
 npm test
 ```
 
-Fehlt der Browser dafür, einmalig `npx playwright install chromium` ausführen.
+Die Browsertests laufen bei jedem Push in Chromium und in WebKit (Safari), lokal nur in Chromium. Mit `BROWSER=webkit` lässt sich der andere wählen. Fehlt der Browser dafür, einmalig `npx playwright install chromium` ausführen.
 
 ## Stand
 

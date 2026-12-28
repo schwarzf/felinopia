@@ -7,12 +7,12 @@ import { createRequire } from 'node:module';
 import { extname } from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
+const { [process.env.BROWSER ?? 'chromium']: engine } = require('playwright'); // chromium oder webkit (Safari)
 const axe = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
 const BASE = '/katzentarot/';
 const site = new URL('../../site/', import.meta.url);
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain' };
 const all = readdirSync(site, { recursive: true }).map((file) => file.replaceAll('\\', '/')).filter((file) => file.endsWith('index.html')).map((file) => file.slice(0, -'index.html'.length));
 // Die Kartenseiten haben denselben Aufbau, deshalb genügen im Browser einige mit kurzem und langem Namen.
 const samples = ['karten/der-narr/', 'karten/das-rad-des-schicksals/', 'karten/koenigin-der-schwerter/', 'en/cards/the-high-priestess/', 'en/cards/king-of-pentacles/'];
@@ -21,6 +21,7 @@ const MINKA = '&cat=black.bib.green&name=Minka';
 let server;
 let browser;
 let home;
+let outdated = false; // Server liefert noch den Stand von gestern
 
 before(async () => {
   server = createServer((request, response) => {
@@ -28,15 +29,16 @@ before(async () => {
     try {
       if (!path.startsWith(BASE)) throw new Error('außerhalb');
       const file = path.slice(BASE.length) + (path.endsWith('/') ? 'index.html' : '');
-      const body = readFileSync(new URL(file, site));
-      response.writeHead(200, { 'content-type': types[extname(file)] }).end(body);
+      const old = outdated && /\.(css|js)$/.test(file);
+      const body = old ? '/* Stand von gestern */' : readFileSync(new URL(file, site));
+      response.writeHead(200, { 'content-type': types[extname(file)], 'cache-control': 'max-age=600' }).end(body);
     } catch {
       response.writeHead(404).end();
     }
   });
   await new Promise((done) => { server.listen(0, '127.0.0.1', done); });
   home = `http://127.0.0.1:${server.address().port}${BASE}`;
-  browser = await chromium.launch();
+  browser = await engine.launch();
 });
 after(async () => {
   await browser?.close();
@@ -46,6 +48,7 @@ after(async () => {
 // Öffnet eine Seite und sammelt alles, was nie vorkommen darf: Fehler, fehlende Dateien, fremde Server, übertragene Namen.
 async function open(t, path, options = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', ...options });
+  context.setDefaultTimeout(8000);
   const page = await context.newPage();
   const problems = [];
   page.on('pageerror', (error) => problems.push(error.message));
@@ -61,7 +64,21 @@ async function open(t, path, options = {}) {
   return { page, problems };
 }
 const opened = (page) => page.waitForSelector('#reading:not([hidden])');
-const heading = (page) => page.locator('h2').innerText();
+const heading = (page) => page.locator('#reading h2').innerText();
+const saveMinka = (page) => page.evaluate(() => localStorage.setItem('cat', JSON.stringify({ coat: 'black', pattern: 'bib', eyes: 'green', name: 'Minka' })));
+const ownPicture = (page, selector) => page.waitForFunction((target) => document.querySelector(target).src.startsWith('data:image/svg+xml'), selector);
+
+// Teilen-Menü und Zwischenablage gibt es im Testbrowser nicht, deshalb werden sie nachgebildet.
+const fakeShare = (page, { share, clipboard }) => page.evaluate((modes) => {
+  window.calls = [];
+  const fake = (kind, mode) => (mode === undefined ? undefined : async (data) => {
+    window.calls.push([kind, typeof data === 'string' ? data : data.url]);
+    if (mode !== 'ok') throw new DOMException('abgelehnt', mode);
+  });
+  Object.defineProperty(navigator, 'share', { configurable: true, value: fake('share', modes.share) });
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: modes.clipboard && { writeText: fake('clipboard', modes.clipboard) } });
+}, { share, clipboard });
+const calls = (page) => page.evaluate(() => window.calls);
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
 for (const colorScheme of ['light', 'dark']) {
@@ -146,47 +163,93 @@ test('Übersicht zeigt 78 Karten und öffnet die Seite der gewählten', async (t
 });
 
 test('Kartenseite: Teilen verweist ohne eigene Katze auf die Seite, mit ihr auf die Karte mit Katze', async (t) => {
-  const { page, problems } = await open(t, 'en/cards/the-sun/', { permissions: ['clipboard-read', 'clipboard-write'] });
-  const shared = async () => {
-    await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined }); });
-    await page.click('#share');
-    await page.waitForFunction(() => document.getElementById('share').textContent === 'Link copied');
-    return page.evaluate(() => navigator.clipboard.readText());
-  };
-  assert.equal(await shared(), page.url());
-  await page.evaluate(() => localStorage.setItem('cat', JSON.stringify({ coat: 'black', pattern: 'bib', eyes: 'green', name: 'Minka' })));
+  const { page, problems } = await open(t, 'en/cards/the-sun/');
+  await fakeShare(page, { share: 'ok' });
+  await page.click('#share');
+  assert.deepEqual(await calls(page), [['share', page.url()]]);
+  await saveMinka(page);
   await page.reload();
   await page.waitForFunction(() => document.querySelector('h1').textContent === 'Minka as The Sun');
-  assert.ok((await page.locator('.card img').getAttribute('src')).startsWith('data:image/svg+xml'));
-  assert.equal(await shared(), `${home}en/#19-sonne${MINKA}`);
+  await ownPicture(page, '.card img');
+  await fakeShare(page, { share: 'ok' });
+  await page.click('#share');
+  assert.deepEqual(await calls(page), [['share', `${home}en/#19-sonne${MINKA}`]]);
   assert.deepEqual(problems, []);
 });
 
-test('Eigene Katze: gestalten, ziehen, teilen, löschen', async (t) => {
-  const { page, problems } = await open(t, '', { permissions: ['clipboard-read', 'clipboard-write'] });
+test('Karte teilen führt in jedem Browser zu einem Link', async (t) => {
+  const { page } = await open(t, `#19-sonne${MINKA}`);
+  await opened(page);
+  const url = page.url();
+  const label = () => page.locator('#share').innerText();
+  const field = page.locator('.link');
+
+  await fakeShare(page, { share: 'ok', clipboard: 'ok' });
+  await page.click('#share');
+  assert.deepEqual(await calls(page), [['share', url]], 'Teilen-Menü');
+
+  await fakeShare(page, { share: 'AbortError', clipboard: 'ok' });
+  await page.click('#share');
+  assert.deepEqual(await calls(page), [['share', url]], 'Abbrechen kopiert nichts');
+  assert.equal(await label(), 'Karte teilen');
+
+  await fakeShare(page, { share: 'NotAllowedError', clipboard: 'ok' });
+  await page.click('#share');
+  await page.waitForFunction(() => document.getElementById('share').textContent === 'Link kopiert');
+  assert.deepEqual(await calls(page), [['share', url], ['clipboard', url]], 'Menü verboten: kopieren');
+
+  for (const clipboard of ['NotAllowedError', undefined]) {
+    await fakeShare(page, { clipboard });
+    await page.click('#share');
+    await field.waitFor();
+    assert.equal(await field.inputValue(), url, 'Zwischenablage gesperrt: Link zum Kopieren');
+    assert.equal(await field.evaluate((input) => input.selectionEnd - input.selectionStart), url.length);
+  }
+  await page.click('#again');
+  await page.locator('.pick').first().click();
+  await opened(page);
+  assert.equal(await field.count(), 0, 'alter Link verschwindet mit der alten Karte');
+});
+
+test('Wer gestern da war, bekommt heute nicht das alte Programm', async (t) => {
+  const { page, problems } = await open(t, 'assets/federo-LICENSE.txt');
+  const names = readdirSync(new URL('assets/', site)).filter((file) => /\.(css|js)$/.test(file));
+  outdated = true;
+  t.after(() => { outdated = false; });
+  await page.evaluate((files) => Promise.all(files.map((file) => fetch(file).then((answer) => answer.text()))), names);
+  outdated = false;
+  await page.goto(`${home}meine-katze/`);
+  await ownPicture(page, '#preview');
+  await page.goto(`${home}#19-sonne${MINKA}`);
+  await opened(page);
+  assert.equal(await heading(page), 'Minka als „Die Sonne“');
+  assert.notEqual(await page.locator('#reading .detail').innerText(), '');
+  assert.deepEqual(problems, []);
+});
+
+test('Eigene Katze: gestalten, ziehen, löschen', async (t) => {
+  const { page, problems } = await open(t, '');
+  assert.equal(await page.locator('.own h2').innerText(), 'Deine Katze auf den Karten');
   await page.click('#make');
   await page.waitForURL('**/meine-katze/');
-  await page.waitForFunction(() => document.getElementById('preview').src.startsWith('data:'));
+  await ownPicture(page, '#preview');
+  assert.equal(await page.evaluate(() => localStorage.length), 0, 'ohne Eingabe wird nichts gespeichert');
   const first = await page.locator('#preview').getAttribute('src');
   await page.check('[value=black]');
   await page.check('[value=bib]');
   await page.fill('#name', ' Minka ');
   await page.waitForFunction((src) => document.getElementById('preview').src !== src, first);
-  assert.equal(await page.evaluate(() => localStorage.length), 0, 'gespeichert wird erst beim Absenden');
   assert.equal(await page.locator('[type=submit]').innerText(), 'Mit Minka ziehen');
   await page.click('[type=submit]');
   await page.waitForURL(home);
-  assert.equal(await page.locator('#who').innerText(), 'Du ziehst mit Minka.');
+  assert.equal(await page.locator('.own h2').innerText(), 'Minka spielt die Hauptrolle');
+  await ownPicture(page, '.own img');
 
   await page.locator('.pick').first().click();
   await opened(page);
   assert.match(await heading(page), /^Minka als „.+“$/);
   assert.ok(page.url().endsWith(MINKA));
-  assert.ok((await page.locator('.front').getAttribute('src')).startsWith('data:image/svg+xml'));
-  await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined }); });
-  await page.click('#share');
-  await page.waitForFunction(() => document.getElementById('share').textContent === 'Link kopiert');
-  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), page.url());
+  await ownPicture(page, '.front');
 
   await page.goto(`${home}en/my-cat/`);
   assert.equal(await page.inputValue('#name'), 'Minka');
@@ -195,6 +258,60 @@ test('Eigene Katze: gestalten, ziehen, teilen, löschen', async (t) => {
   assert.equal(await page.inputValue('#name'), '');
   assert.deepEqual(problems, []);
 });
+
+test('Die Katze gilt auch, wenn man den Editor über das Menü verlässt', async (t) => {
+  const { page } = await open(t, 'meine-katze/');
+  await page.check('[value=grey]');
+  await page.click('header .nav');
+  await page.waitForURL(home);
+  await page.locator('.pick').first().click();
+  await opened(page);
+  assert.match(page.url(), /&cat=grey\.tabby\.green$/);
+  await ownPicture(page, '.front');
+});
+
+test('Jede Auswahl zeigt ihr eigenes Bild und folgt der Katze', async (t) => {
+  const { page } = await open(t, 'meine-katze/');
+  const pictures = () => page.locator('.options img').evaluateAll(async (images) => {
+    await Promise.all(images.map((image) => image.decode()));
+    return images.map((image) => image.src);
+  });
+  await ownPicture(page, '.options label:last-child img');
+  const ginger = await pictures();
+  assert.equal(ginger.length, 18);
+  assert.equal(new Set(ginger).size, 18);
+  await page.check('[value=black]');
+  await page.waitForFunction((src) => document.querySelector('[value=mask] ~ img').src !== src, ginger[12]);
+});
+
+for (const [device, width, height] of [['iPad quer', 1180, 820], ['iPad hoch', 820, 1180], ['iPhone', 390, 844], ['kleines Handy', 320, 568]]) {
+  test(`Editor ist auf dem Gerät übersichtlich: ${device}`, async (t) => {
+    const { page } = await open(t, 'meine-katze/', { viewport: { width, height } });
+    await page.fill('#name', 'Herr Schnurrbert');
+    await ownPicture(page, '.options label:last-child img');
+    const card = await page.locator('#preview').boundingBox();
+    assert.ok(card.height <= height * 0.6 && card.width <= width * 0.45, `Karte ist ${card.width} × ${card.height}`);
+    const groups = await page.locator('.options').evaluateAll((lists) => lists.map((group) => [...group.children].map((tile) => {
+      const { left, right, width: w, height: h } = tile.getBoundingClientRect();
+      const text = tile.querySelector('span');
+      return { left, right, w, h, cut: text.scrollWidth > text.clientWidth + 1 || tile.scrollHeight > tile.clientHeight + 1, label: text.textContent };
+    })));
+    assert.equal(groups.length, 3);
+    for (const group of groups) {
+      for (const tile of group) {
+        assert.ok(tile.w >= 72 && tile.h >= 72, `${tile.label}: zu klein (${tile.w} × ${tile.h})`);
+        assert.ok(tile.left >= 0 && tile.right <= width, `${tile.label}: ragt heraus`);
+        assert.equal(tile.cut, false, `${tile.label}: Text abgeschnitten`);
+        assert.ok(Math.abs(tile.w - group[0].w) < 1, `${tile.label}: andere Breite`);
+      }
+    }
+    const form = await page.locator('#editor').boundingBox();
+    if (width >= 800) assert.ok(form.x >= card.x + card.width + 16, 'Formular steht neben der Karte');
+    await page.locator('[value=odd]').scrollIntoViewIfNeeded();
+    const later = await page.locator('#preview').boundingBox();
+    assert.ok(later.y >= 0 && later.y + later.height <= height, 'Karte bleibt beim Auswählen sichtbar');
+  });
+}
 
 test('Eine geteilte Katze wird gezeigt, aber nicht gespeichert', async (t) => {
   const { page, problems } = await open(t, `en/#19-sonne${MINKA}`);

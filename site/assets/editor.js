@@ -1,8 +1,9 @@
 'use strict';
 
-// Seite „Meine Katze“: Auswahl links, Vorschau sofort daneben.
+// Seite „Meine Katze“: Jede Auswahl zeigt die Katze, wie sie damit aussähe. Gespeichert wird bei jeder Änderung.
 (() => {
-  const { DEFAULT, load, save, remove, cleanName, render } = window.OwnCat;
+  const { DEFAULT, load, save, remove, cleanName, render, portrait } = window.OwnCat;
+  const VIEW = { coat: 'face', pattern: 'body', eyes: 'eyes' };
   const page = document.body.dataset;
   const form = document.getElementById('editor');
   const preview = document.getElementById('preview');
@@ -15,27 +16,45 @@
     return { coat: values.get('coat'), pattern: values.get('pattern'), eyes: values.get('eyes'), name: cleanName(values.get('name')) };
   };
   const fill = (cat) => {
-    for (const key of ['coat', 'pattern', 'eyes']) form.elements[key].value = cat[key];
+    for (const key of Object.keys(VIEW)) form.elements[key].value = cat[key];
     form.elements.name.value = cat.name;
   };
+
+  const tiles = [...form.querySelectorAll('.options input')].map((input) => {
+    const image = new Image(1, 1);
+    image.alt = '';
+    input.after(image);
+    return { input, image };
+  });
 
   let latest = 0;
   const update = async () => {
     const cat = read();
-    const run = ++latest;
+    latest += 1;
+    const run = latest;
     submit.textContent = cat.name ? page.drawNamed.replace('{name}', () => cat.name) : page.draw;
     try {
-      const src = await render(page.base, 'preview', cat, '');
-      if (run === latest) preview.src = src;
+      const card = await render(page.base, 'preview', cat, '');
+      const pictures = await Promise.all(tiles.map(({ input }) => portrait(page.base, { ...cat, [input.name]: input.value }, VIEW[input.name])));
+      if (run !== latest) return;
+      preview.src = card;
+      tiles.forEach(({ image }, i) => { image.src = pictures[i]; });
     } catch {
       if (run === latest) status.textContent = page.failed;
     }
   };
 
-  form.addEventListener('input', () => { status.textContent = ''; update(); });
+  const keep = () => {
+    const saved = save(read());
+    status.textContent = saved ? '' : page.blocked;
+    clear.hidden = !saved;
+    return saved;
+  };
+
+  form.addEventListener('input', () => { keep(); update(); });
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (save(read())) location.href = form.action; else status.textContent = page.blocked;
+    if (keep()) location.href = form.action;
   });
   clear.addEventListener('click', () => {
     remove();
@@ -46,8 +65,8 @@
     update();
   });
 
-  form.parentElement.hidden = false;
   const saved = load();
+  form.parentElement.hidden = false;
   fill(saved ?? DEFAULT);
   clear.hidden = !saved;
   update();

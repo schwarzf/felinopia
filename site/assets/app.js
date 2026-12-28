@@ -5,8 +5,8 @@ const lang = root.lang === 'en' ? 'en' : 'de';
 const base = document.body.dataset.base;
 
 const LABELS = {
-  de: { toDark: 'Dunkler Modus', toLight: 'Heller Modus', open: '„', close: '“', as: '{name} als „{card}“', share: 'Karte teilen', copied: 'Link kopiert', make: 'Mit der eigenen Katze ziehen', drawing: 'Du ziehst mit {name}.', unnamed: 'deiner Katze', change: 'Katze ändern' },
-  en: { toDark: 'Dark mode', toLight: 'Light mode', open: '“', close: '”', as: '{name} as {card}', share: 'Share card', copied: 'Link copied', make: 'Draw with your own cat', drawing: 'You are drawing with {name}.', unnamed: 'your cat', change: 'Change cat' },
+  de: { toDark: 'Dunkler Modus', toLight: 'Heller Modus', open: '„', close: '“', as: '{name} als „{card}“', share: 'Karte teilen', copied: 'Link kopiert', link: 'Link zur Karte', starring: '{name} spielt die Hauptrolle', unnamed: 'Deine Katze', note: 'Du siehst sie auf jeder Karte, die du ziehst.', change: 'Katze ändern' },
+  en: { toDark: 'Dark mode', toLight: 'Light mode', open: '“', close: '”', as: '{name} as {card}', share: 'Share card', copied: 'Link copied', link: 'Link to the card', starring: '{name} is playing the leading role', unnamed: 'Your cat', note: 'You will see it on every card you draw.', change: 'Change cat' },
 }[lang];
 
 // Hell und dunkel: Ohne eigene Wahl gilt die Einstellung des Geräts.
@@ -26,13 +26,40 @@ themeButton.hidden = false;
 const titleWithCat = (cat, name) => (cat?.name
   ? LABELS.as.replace(/\{(\w+)\}/g, (_, key) => (key === 'name' ? cat.name : name)) : name);
 
+// Teilen-Menü, sonst Zwischenablage, sonst ein Feld mit dem Link: Eingebettete Browser sperren oft eines davon.
 const enableShare = (button, describe) => button.addEventListener('click', async () => {
   const data = describe();
+  hideLink(button);
+  if (navigator.share) {
+    try { await navigator.share(data); return; } catch (error) { if (error.name === 'AbortError') return; }
+  }
   try {
-    if (navigator.share) await navigator.share(data);
-    else { await navigator.clipboard.writeText(data.url); button.textContent = LABELS.copied; }
-  } catch { /* Teilen abgebrochen oder nicht erlaubt: Der Link steht in der Adresszeile */ }
+    await navigator.clipboard.writeText(data.url);
+    button.textContent = LABELS.copied;
+  } catch {
+    const field = Object.assign(document.createElement('input'), { className: 'link', type: 'text', readOnly: true, value: data.url });
+    field.setAttribute('aria-label', LABELS.link);
+    button.parentElement.after(field);
+    field.focus();
+    field.select();
+  }
 });
+const hideLink = (button) => {
+  button.textContent = LABELS.share;
+  if (button.parentElement.nextElementSibling?.matches('.link')) button.parentElement.nextElementSibling.remove();
+};
+
+// Feld „Deine Katze auf den Karten“: zeigt die gespeicherte Katze.
+const own = document.querySelector('.own');
+const describeCat = async () => {
+  const cat = window.OwnCat.load();
+  if (!cat) return;
+  own.querySelector('h2').textContent = LABELS.starring.replace('{name}', () => cat.name || LABELS.unnamed);
+  own.querySelector('p').textContent = LABELS.note;
+  own.querySelector('a').textContent = LABELS.change;
+  try { own.querySelector('img').src = await window.OwnCat.portrait(base, cat, 'body'); } catch { /* Vorlage nicht geladen: Beispielkatze bleibt stehen */ }
+};
+if (own) describeCat();
 
 // Seite einer einzelnen Karte: Eine gespeicherte eigene Katze übernimmt auch hier die Hauptrolle.
 const cardPage = document.querySelector('[data-card]');
@@ -74,12 +101,6 @@ if (deck) {
     drawn = picks.map(() => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
   };
 
-  const describeCat = () => {
-    const cat = load();
-    document.getElementById('who').textContent = cat ? LABELS.drawing.replace('{name}', () => cat.name || LABELS.unnamed) : '';
-    document.getElementById('make').textContent = cat ? LABELS.change : LABELS.make;
-  };
-
   const show = async (card, cat) => {
     const run = ++latest;
     const [name, quote, meaning, image, detail, question] = card[lang];
@@ -96,7 +117,7 @@ if (deck) {
     reading.querySelector('h2').textContent = title;
     reading.querySelector('blockquote').textContent = LABELS.open + quote + LABELS.close;
     for (const [part, text] of Object.entries({ meaning, image, detail, question })) reading.querySelector(`.${part}`).textContent = text;
-    share.textContent = LABELS.share;
+    hideLink(share);
     deck.hidden = true;
     reading.hidden = false;
     const hash = toHash(card.id, cat);
@@ -131,7 +152,5 @@ if (deck) {
   });
   enableShare(share, () => ({ title: reading.querySelector('h2').textContent, url: location.href }));
   addEventListener('hashchange', readLink);
-  addEventListener('pageshow', describeCat);
-  describeCat();
   readLink();
 }

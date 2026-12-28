@@ -9,12 +9,12 @@
   <link rel="alternate" hreflang="en" href="https://schwarzf.github.io/katzentarot/en/my-cat/">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
   <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
-  <link rel="stylesheet" href="../../assets/style.css">
-  <script src="../../assets/cat.js" defer></script>
-  <script src="../../assets/editor.js" defer></script>
-  <script src="../../assets/app.js" defer></script>
+  <link rel="stylesheet" href="../../assets/style.css?v=4bfa71beb4">
+  <script src="../../assets/cat.js?v=4bfa71beb4" defer></script>
+  <script src="../../assets/editor.js?v=4bfa71beb4" defer></script>
+  <script src="../../assets/app.js?v=4bfa71beb4" defer></script>
 </head>
-<body data-base="../../" data-draw="Draw a card" data-draw-named="Draw with {name}" data-cleared="Your cat has been deleted." data-blocked="Your browser does not allow saving, so your cat cannot appear on the cards." data-failed="The preview is not loading. Check your internet connection and choose again.">
+<body data-base="../../" data-version="4bfa71beb4" data-draw="Draw a card" data-draw-named="Draw with {name}" data-cleared="Your cat has been deleted." data-blocked="Your browser does not allow saving, so your cat cannot appear on the cards." data-failed="The preview is not loading. Check your internet connection and choose again.">
   <header>
     <a class="nav" href="../../en/">Draw a card</a>
     <a href="../../meine-katze/" lang="de" hreflang="de">Deutsch</a>
@@ -25,39 +25,39 @@
     <p class="lead">Put your cat together. It will then play the leading role on the cards.</p>
     <noscript><p>This page needs JavaScript to create your cat.</p></noscript>
     <div class="studio" hidden>
-      <img id="preview" src="../../cards/back.svg" alt="Preview of your cat" width="700" height="1200">
+      <div class="stage"><img id="preview" src="../../cards/back.svg" alt="Preview of your cat" width="700" height="1200"></div>
       <form id="editor" action="../" method="get">
-        <fieldset>
+        <fieldset class="coat">
           <legend>Coat</legend>
           <div class="options">
-            <label><input type="radio" name="coat" value="ginger"><i style="background:#d8803a"></i>Ginger</label>
-            <label><input type="radio" name="coat" value="cream"><i style="background:#ecc48c"></i>Cream</label>
-            <label><input type="radio" name="coat" value="brown"><i style="background:#94714c"></i>Brown</label>
-            <label><input type="radio" name="coat" value="grey"><i style="background:#a5acb8"></i>Grey</label>
-            <label><input type="radio" name="coat" value="black"><i style="background:#1b2438"></i>Black</label>
-            <label><input type="radio" name="coat" value="white"><i style="background:#f7f0e2"></i>White</label>
+            <label><input type="radio" name="coat" value="ginger"><span>Ginger</span></label>
+            <label><input type="radio" name="coat" value="cream"><span>Cream</span></label>
+            <label><input type="radio" name="coat" value="brown"><span>Brown</span></label>
+            <label><input type="radio" name="coat" value="grey"><span>Grey</span></label>
+            <label><input type="radio" name="coat" value="black"><span>Black</span></label>
+            <label><input type="radio" name="coat" value="white"><span>White</span></label>
           </div>
         </fieldset>
-        <fieldset>
+        <fieldset class="pattern">
           <legend>Pattern</legend>
           <div class="options">
-            <label><input type="radio" name="pattern" value="plain">Plain</label>
-            <label><input type="radio" name="pattern" value="bib">White chest</label>
-            <label><input type="radio" name="pattern" value="tabby">Tabby</label>
-            <label><input type="radio" name="pattern" value="tabbybib">Tabby and white</label>
-            <label><input type="radio" name="pattern" value="patches">Patches</label>
-            <label><input type="radio" name="pattern" value="calico">Calico</label>
-            <label><input type="radio" name="pattern" value="mask">Dark face</label>
+            <label><input type="radio" name="pattern" value="plain"><span>Plain</span></label>
+            <label><input type="radio" name="pattern" value="bib"><span>White chest</span></label>
+            <label><input type="radio" name="pattern" value="tabby"><span>Tabby</span></label>
+            <label><input type="radio" name="pattern" value="tabbybib"><span>Tabby and white</span></label>
+            <label><input type="radio" name="pattern" value="patches"><span>Patches</span></label>
+            <label><input type="radio" name="pattern" value="calico"><span>Calico</span></label>
+            <label><input type="radio" name="pattern" value="mask"><span>Dark face</span></label>
           </div>
         </fieldset>
-        <fieldset>
+        <fieldset class="eyes">
           <legend>Eyes</legend>
           <div class="options">
-            <label><input type="radio" name="eyes" value="green"><i style="background:#7fae72"></i>Green</label>
-            <label><input type="radio" name="eyes" value="yellow"><i style="background:#e8c04f"></i>Yellow</label>
-            <label><input type="radio" name="eyes" value="copper"><i style="background:#c9742e"></i>Copper</label>
-            <label><input type="radio" name="eyes" value="blue"><i style="background:#5fa3d0"></i>Blue</label>
-            <label><input type="radio" name="eyes" value="odd"><i style="background:linear-gradient(90deg,#e2b750 50%,#5fa3d0 50%)"></i>Two colours</label>
+            <label><input type="radio" name="eyes" value="green"><span>Green</span></label>
+            <label><input type="radio" name="eyes" value="yellow"><span>Yellow</span></label>
+            <label><input type="radio" name="eyes" value="copper"><span>Copper</span></label>
+            <label><input type="radio" name="eyes" value="blue"><span>Blue</span></label>
+            <label><input type="radio" name="eyes" value="odd"><span>Two colours</span></label>
           </div>
         </fieldset>
         <label class="name" for="name">Name</label>

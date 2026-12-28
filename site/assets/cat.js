@@ -92,28 +92,39 @@ window.OwnCat = (() => {
   const cache = new Map();
   const get = (url, type) => {
     if (!cache.has(url)) {
-      const request = fetch(url).then((r) => { if (!r.ok) throw new Error(`${r.status} ${url}`); return r[type](); });
+      const request = fetch(`${url}?v=${document.body.dataset.version}`).then((r) => { if (!r.ok) throw new Error(`${r.status} ${url}`); return r[type](); });
       request.catch(() => cache.delete(url));
       cache.set(url, request);
     }
     return cache.get(url);
   };
 
-  // Liefert die Karte als Bildadresse. cardName steht klein unter dem Namen der Katze.
-  const render = async (base, id, cat, cardName) => {
-    const [template, font] = await Promise.all([get(`${base}cards/own/${id}.svg`, 'text'), get(`${base}assets/letters.json`, 'json')]);
+  // Setzt Farben und Muster der Katze in eine Vorlage ein und hängt etwas an.
+  const dress = (template, cat, extra = '') => {
     const palette = colours(cat);
     const visible = layers(cat);
     const hidden = Object.keys(visible).filter((name) => !visible[name]).map((name) => `.${name}`).join();
-    const title = cat.name && cardName
-      ? lettering(font, cat.name, 1094, 54) + lettering(font, cardName, 1144, 36, 480)
-      : lettering(font, cat.name || cardName, 1116, 60);
     const svg = template
       .replace(/var\(--(\w+)\)/g, (_, key) => palette[key])
-      .replace('</title>', `</title><style>${hidden}{display:none}</style>`)
-      .replace('</svg>', () => `${title}</svg>`);
+      .replace('</svg>', () => `<style>${hidden}{display:none}</style>${extra}</svg>`);
     return `data:image/svg+xml,${encodeURIComponent(svg)}`;
   };
 
-  return { COATS, PATTERNS, EYES, DEFAULT, cleanName, load, save, remove, toHash, fromHash, render };
+  // Nur die Katze, ohne Karte: ganz, das Gesicht oder die Augen.
+  const VIEWS = { body: '-136 -440 364 452', face: '-118 -440 236 200', eyes: '-62 -348 124 64' };
+  const portrait = async (base, cat, view) => {
+    const template = await get(`${base}cards/own/cat.svg`, 'text');
+    return dress(template.replace(/viewBox="[^"]+"/, `viewBox="${VIEWS[view]}"`), cat);
+  };
+
+  // Liefert die Karte als Bildadresse. cardName steht klein unter dem Namen der Katze.
+  const render = async (base, id, cat, cardName) => {
+    const [template, font] = await Promise.all([get(`${base}cards/own/${id}.svg`, 'text'), get(`${base}assets/letters.json`, 'json')]);
+    const title = cat.name && cardName
+      ? lettering(font, cat.name, 1094, 54) + lettering(font, cardName, 1144, 36, 480)
+      : lettering(font, cat.name || cardName, 1116, 60);
+    return dress(template, cat, title);
+  };
+
+  return { COATS, PATTERNS, EYES, DEFAULT, cleanName, load, save, remove, toHash, fromHash, render, portrait };
 })();
