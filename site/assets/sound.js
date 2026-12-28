@@ -57,12 +57,12 @@ window.Meow = (() => {
 
   let context = null;
   const available = 'AudioContext' in window;
-  let on = true;
-  try { on = localStorage.getItem('sound') !== 'off'; } catch { /* Speicher gesperrt: Ton bleibt an */ }
+  let on = false;
+  try { on = localStorage.getItem('sound') === 'on'; } catch { /* Speicher gesperrt: Ton bleibt aus */ }
   const isOn = () => on;
   const turn = (value) => {
     on = value;
-    try { if (on) localStorage.removeItem('sound'); else localStorage.setItem('sound', 'off'); } catch { /* Wahl gilt nur für diese Seite */ }
+    try { if (on) localStorage.setItem('sound', 'on'); else localStorage.removeItem('sound'); } catch { /* Wahl gilt nur für diese Seite */ }
   };
 
   // Direkt beim Tippen aufrufen, sonst bleibt der Ton in Safari stumm. Jedes Miauen klingt ein wenig anders.

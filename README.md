@@ -51,6 +51,6 @@ Alle 78 Karten sind da. Impressum und Datenschutzerklärung sind online. Seit de
 
 Besucher können ihre eigene Katze zusammenstellen, sie ersetzt dann auf jeder Karte die Hauptkatze.
 
-Auf `/drei-karten/` und `/en/three-cards/` liegen drei Karten für Vergangenheit, Gegenwart und Zukunft (Texte unter `SPREAD` in `tools/build.py`). Beim Umdrehen miaut es leise, der Ton entsteht in `site/assets/sound.js`.
+Auf `/drei-karten/` und `/en/three-cards/` liegen drei Karten für Vergangenheit, Gegenwart und Zukunft (Texte unter `SPREAD` in `tools/build.py`). Beim Umdrehen miaut es leise, wenn man den Ton einschaltet, der Ton entsteht in `site/assets/sound.js`.
 
-Gespeichert werden nur die Wahl zwischen hell und dunkel, ein ausgeschaltetes Miauen und die eigene Katze, und zwar im Browser. Beim Teilen stehen Karte und Katze im Link hinter dem `#`. Die Schrift Federo steht unter der SIL Open Font License und wird mitgeliefert.
+Gespeichert werden nur die Wahl zwischen hell und dunkel, ein eingeschaltetes Miauen und die eigene Katze, und zwar im Browser. Beim Teilen stehen Karte und Katze im Link hinter dem `#`. Die Schrift Federo steht unter der SIL Open Font License und wird mitgeliefert.

@@ -296,27 +296,29 @@ const meows = (page) => page.evaluate(() => window.meows.length);
 const TRIO = '#19-sonne,kelche-01,staebe-02';
 const turned = (page, count) => page.waitForFunction((n) => document.querySelectorAll('#spread .readings section:not([hidden])').length === n, count);
 
-test('Umdrehen miaut leise und lässt sich dauerhaft ausschalten', async (t) => {
+test('Umdrehen bleibt still, bis man das Miauen einschaltet', async (t) => {
   const { page, problems } = await open(t, '');
   await countMeows(page);
   await page.reload();
-  assert.equal(await page.locator('#sound').innerText(), 'Miauen ausschalten');
-  assert.equal(await meows(page), 0, 'beim Laden bleibt es still');
+  const label = () => page.locator('#sound').innerText();
+  assert.equal(await label(), 'Miauen einschalten');
   await page.locator('.pick').first().click();
   await opened(page);
-  assert.equal(await meows(page), 1);
+  assert.equal(await meows(page), 0, 'anfangs ist der Ton aus');
   await page.click('#sound');
-  assert.equal(await page.locator('#sound').innerText(), 'Miauen einschalten');
+  assert.equal(await label(), 'Miauen ausschalten');
+  assert.equal(await meows(page), 1, 'Einschalten gibt eine Hörprobe');
   await page.goto(`${home}drei-karten/`);
-  assert.equal(await page.locator('#sound').innerText(), 'Miauen einschalten', 'gilt auch auf anderen Seiten');
+  assert.equal(await label(), 'Miauen ausschalten', 'gilt auch auf anderen Seiten');
+  assert.equal(await meows(page), 0, 'beim Laden bleibt es still');
   await page.locator('.pick').first().click();
   await turned(page, 1);
-  assert.equal(await meows(page), 0);
+  assert.equal(await meows(page), 1);
   await page.click('#sound');
-  assert.equal(await meows(page), 1, 'Einschalten gibt eine Hörprobe');
   await page.locator('.pick').first().click();
   await turned(page, 2);
-  assert.equal(await meows(page), 2);
+  assert.equal(await meows(page), 1);
+  assert.equal(await page.evaluate(() => localStorage.length), 0, 'ausgeschaltet bleibt nichts gespeichert');
   assert.deepEqual(problems, []);
 });
 
@@ -339,6 +341,7 @@ test('Das Miauen ist kurz, leise und klingt bei Kätzchen höher', async (t) => 
     window.pitches = [];
     const ramp = AudioParam.prototype.setValueAtTime;
     AudioParam.prototype.setValueAtTime = function record(value, time) { window.pitches.push(value); return ramp.call(this, value, time); };
+    window.Meow.turn(true);
     window.Meow.play(false);
     window.Meow.play(true);
   });
