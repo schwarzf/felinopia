@@ -23,17 +23,18 @@
   <meta name="theme-color" content="#f1e8d4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b1222" media="(prefers-color-scheme: dark)">
   <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
-  <link rel="stylesheet" href="assets/style.css?v=4e835d9735">
-  <script src="assets/deck.js?v=4e835d9735" defer></script>
-  <script src="assets/cat.js?v=4e835d9735" defer></script>
-  <script src="assets/days.js?v=4e835d9735" defer></script>
-  <script src="assets/sound.js?v=4e835d9735" defer></script>
-  <script src="assets/page.js?v=4e835d9735" defer></script>
-  <script src="assets/share.js?v=4e835d9735" defer></script>
-  <script src="assets/draw.js?v=4e835d9735" defer></script>
-  <script src="assets/home.js?v=4e835d9735" defer></script>
+  <link rel="stylesheet" href="assets/style.css?v=6c26a764ff">
+  <script src="assets/deck.js?v=6c26a764ff" defer></script>
+  <script src="assets/cat.js?v=6c26a764ff" defer></script>
+  <script src="assets/days.js?v=6c26a764ff" defer></script>
+  <script src="assets/notes.js?v=6c26a764ff" defer></script>
+  <script src="assets/sound.js?v=6c26a764ff" defer></script>
+  <script src="assets/page.js?v=6c26a764ff" defer></script>
+  <script src="assets/share.js?v=6c26a764ff" defer></script>
+  <script src="assets/draw.js?v=6c26a764ff" defer></script>
+  <script src="assets/home.js?v=6c26a764ff" defer></script>
 </head>
-<body data-base="" data-version="4e835d9735">
+<body data-base="" data-version="6c26a764ff">
   <header>
     <a class="nav" href="album/">Album</a>
     <a href="en/" lang="en" hreflang="en">English</a>
@@ -78,6 +79,11 @@
         <p class="detail"></p>
         <h3>Frage an dich</h3>
         <p class="question"></p>
+        <div class="jotting" hidden>
+          <label for="note">Deine Notiz</label>
+          <textarea id="note" rows="4" maxlength="2000" autocomplete="off"></textarea>
+          <p id="noted" class="hint" role="status"></p>
+        </div>
       </div>
     </section>
     <p class="sound"><button id="sound" type="button" hidden></button></p>

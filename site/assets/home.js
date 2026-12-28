@@ -9,6 +9,8 @@
   const LABELS = {
     de: {
       day: 'Karte des Tages, {date}',
+      noted: 'Gespeichert, nur auf diesem Gerät.',
+      unnoted: 'Dein Browser konnte die Notiz nicht speichern.',
       free: 'Frei ziehen',
       shuffle: 'Neu mischen',
       mine: 'Eigene Karte des Tages ziehen',
@@ -20,6 +22,8 @@
     },
     en: {
       day: 'Card of the day, {date}',
+      noted: 'Saved, on this device only.',
+      unnoted: 'Your browser could not save the note.',
       free: 'Draw freely',
       shuffle: 'Shuffle again',
       mine: 'Draw your own card of the day',
@@ -36,6 +40,8 @@
   const { today, keep, deal, dateOf, album, isUsable } = window.Days;
   const reading = document.getElementById('reading');
   const again = document.getElementById('again');
+  const note = document.getElementById('note');
+  const noted = document.getElementById('noted');
   const prompt = document.getElementById('prompt');
   const toToday = [...document.querySelectorAll('.today')];
   const picks = [...deck.querySelectorAll('.pick')];
@@ -71,7 +77,9 @@
     setOpen(card.id);
     expect([]);
     shownDay = isToday ? dateOf(now) : null;
-    for (const part of ['.day', '.asleep', '.collected']) reading.querySelector(part).hidden = !isToday;
+    note.value = isToday ? window.Notes.get(shownDay) : '';
+    noted.textContent = '';
+    for (const part of ['.day', '.asleep', '.collected', '.jotting']) reading.querySelector(part).hidden = !isToday;
     reading.querySelector('.day').textContent = fill(LABELS.day, { date: longDate.format(now) });
     const { owned, total, isFull, isRegular } = album();
     reading.querySelector('.invite').hidden = !isToday || !isRegular;
@@ -148,6 +156,7 @@
     const { card: { id, path, [lang]: [name, quote] }, cat } = shown;
     return { cards: [{ id, name }], cat, text: quoted(quote), file: path[lang], link: (sharedCat) => (sharedCat ? toHash(id, sharedCat) : `${base}${lang === 'en' ? 'en/cards/' : 'karten/'}${path[lang]}/`) };
   });
+  note.addEventListener('input', () => { noted.textContent = window.Notes.set(shownDay, note.value) ? LABELS.noted : LABELS.unnoted; });
   // Bleibt die Seite über Nacht offen, liegt am Morgen eine neue Karte bereit.
   const checkDay = () => { if (!document.hidden && shownDay && shownDay !== dateOf(new Date())) showToday(); };
   document.addEventListener('visibilitychange', checkDay);

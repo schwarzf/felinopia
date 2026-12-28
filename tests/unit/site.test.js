@@ -50,7 +50,7 @@ test('Alle Seiten laden Programm und Gestaltung mit dem Stempel des aktuellen In
 
 // Die Skripte bauen aufeinander auf. Fehlt eines oder kommt es zu spät, bleibt die Seite stehen.
 test('Jede Seite lädt ihre Skripte vollständig und in der richtigen Reihenfolge', () => {
-  const offers = { DECK: 'deck.js', OwnCat: 'cat.js', Days: 'days.js', Meow: 'sound.js', Page: 'page.js', Draw: 'draw.js' };
+  const offers = { DECK: 'deck.js', OwnCat: 'cat.js', Days: 'days.js', Notes: 'notes.js', Meow: 'sound.js', Page: 'page.js', Draw: 'draw.js' };
   const used = new Set();
   for (const page of pages) {
     const scripts = [...html[page].matchAll(/<script src="[^"]*assets\/([\w-]+\.js)/g)].map((match) => match[1]);
@@ -99,7 +99,7 @@ test('Startseite und Drei-Karten-Seite verweisen aufeinander', () => {
 });
 
 test('Die Datenschutzerklärung nennt jeden Eintrag im Browserspeicher', () => {
-  for (const page of ['datenschutz/', 'en/privacy/']) for (const key of ['cat', 'theme', 'sound', 'katzentarot-album']) assert.match(html[page], new RegExp(`[„“]${key}[“”]`), `${page}: ${key}`);
+  for (const page of ['datenschutz/', 'en/privacy/']) for (const key of ['cat', 'theme', 'sound', 'katzentarot-album', 'katzentarot-notizen']) assert.match(html[page], new RegExp(`[„“]${key}[“”]`), `${page}: ${key}`);
 });
 
 test('Die Datenschutzerklärung nennt die Plattformen zum Teilen', () => {

@@ -43,8 +43,12 @@ window.Meow = (() => {
     playing.add(player);
     player.addEventListener('ended', () => playing.delete(player));
     player.preservesPitch = false;
-    // Vorab geladen, sonst direkt von der Website, bei einem Aussetzer noch einmal
-    for (const source of [ready.get(name), urlOf(name), urlOf(name)].filter(Boolean)) {
+    // Vorab geladen, sonst direkt von der Website, bei einem Aussetzer noch einmal.
+    // Firefox lehnt den ersten Ton manchmal ab, bis sein Tonmodul läuft: dann mit etwas Abstand weiterversuchen.
+    const attempts = [[ready.get(name), 0], [urlOf(name), 0], [urlOf(name), 0], [urlOf(name), 250], [urlOf(name), 700]].filter(([source]) => source);
+    for (const [source, wait] of attempts) {
+      if (wait) await new Promise((done) => { setTimeout(done, wait); });
+      if (!playing.has(player)) return;
       player.src = source;
       player.defaultPlaybackRate = rate;
       player.playbackRate = rate;

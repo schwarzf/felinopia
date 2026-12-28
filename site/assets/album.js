@@ -92,6 +92,10 @@
     for (const group of document.querySelectorAll('.suit')) group.hidden = !group.querySelector('li:not([hidden])');
   };
 
+  // Album und Tagebuch neu zeichnen, wenn sich etwas geändert hat
+  addEventListener('albumchange', () => { hideLink(saveButton); render(); });
+  const changed = () => dispatchEvent(new Event('albumchange'));
+
   // Link von einem anderen Gerät: erst fragen, dann übernehmen.
   let offered = null;
   const readBackup = () => {
@@ -112,7 +116,7 @@
   };
   restore.querySelector('.yes').addEventListener('click', () => {
     if (!add(offered)) { restore.querySelector('p').textContent = LABELS.blocked; return; }
-    render();
+    changed();
     closeRestore();
   });
   restore.querySelector('.no').addEventListener('click', closeRestore);
@@ -126,8 +130,7 @@
     else status.textContent = add(entries) ? count(LABELS.added, news) : LABELS.blocked;
     if (news === 0) return;
     paste.value = '';
-    hideLink(saveButton);
-    render();
+    changed();
   });
 
   const sure = find('#sure');
@@ -141,8 +144,8 @@
   });
   find('#erase-yes').addEventListener('click', () => {
     erase();
-    hideLink(saveButton);
-    render();
+    window.Notes.erase();
+    changed();
     status.textContent = LABELS.erased;
     heading.focus();
   });
@@ -151,8 +154,8 @@
   enableShare(saveButton, () => ({ title: LABELS.backup, url: here(toLink()), label: LABELS.albumLink }));
   enableShare(praise, () => ({ title: LABELS.backup, text: fill(LABELS.praise, { total: window.DECK.length }), url: here(find('.start').getAttribute('href')), label: LABELS.albumLink }));
   // Eine neue Karte aus einem anderen Tab oder ein neuer Tag
-  addEventListener('storage', render);
-  addEventListener('pageshow', (event) => { if (event.persisted) render(); });
+  addEventListener('storage', changed);
+  addEventListener('pageshow', (event) => { if (event.persisted) changed(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
   addEventListener('hashchange', readBackup);
   render();

@@ -17,11 +17,12 @@ window.Days = (() => {
   };
   const toDate = (number) => new Date(number * DAY).toISOString().slice(0, 10);
 
+  const valid = (entries) => (Array.isArray(entries) ? entries.filter((entry) => toNumber(entry?.date) !== null && known.has(entry.id)) : []);
   // Einträge: [{ date: '2027-01-05', id: '19-sonne' }, …]
   const load = () => {
     let text;
     try { text = localStorage.getItem(KEY); } catch { usable = false; return []; }
-    try { return JSON.parse(text).filter((entry) => toNumber(entry?.date) !== null && known.has(entry.id)); } catch { return []; }
+    try { return valid(JSON.parse(text)); } catch { return []; }
   };
   load();
 
@@ -98,5 +99,7 @@ window.Days = (() => {
   const add = (entries) => save(byDate([...load(), ...missing(entries)]));
   const erase = () => { try { localStorage.removeItem(KEY); } catch { usable = false; } };
 
-  return { today, keep, deal, dateOf, album, toLink, fromLink, missing, add, erase, isUsable: () => usable };
+  const entries = () => byDate(load());
+
+  return { today, keep, deal, dateOf, album, toLink, fromLink, missing, add, erase, entries, valid, check, isUsable: () => usable };
 })();

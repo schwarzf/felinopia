@@ -218,6 +218,23 @@ test('Der erste Ton kommt bei zehn frischen Besuchen zehnmal', async (t) => {
   }
 });
 
+// Firefox lehnt den ersten Ton manchmal ab, solange sein Tonmodul noch startet.
+test('Lehnt der Browser den ersten Ton kurz ab, kommt er gleich danach', async (t) => {
+  const { page } = await open(t, '');
+  await countMeows(page);
+  await page.addInitScript(() => {
+    const { play } = HTMLMediaElement.prototype;
+    let first = null;
+    HTMLMediaElement.prototype.play = function late() {
+      first ??= performance.now();
+      return performance.now() - first < 300 ? Promise.reject(new DOMException('noch nicht bereit', 'NotSupportedError')) : play.call(this);
+    };
+  });
+  await page.reload();
+  await page.click('#sound');
+  await meowed(page, 1);
+});
+
 test('Ausschalten beendet einen laufenden Ton', async (t) => {
   const { page } = await open(t, '');
   await countMeows(page);

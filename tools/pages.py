@@ -123,10 +123,15 @@ def home_page(lang):
         <p class="detail"></p>
         <h3>{x['question']}</h3>
         <p class="question"></p>
+        <div class="jotting" hidden>
+          <label for="note">{x['note']}</label>
+          <textarea id="note" rows="4" maxlength="2000" autocomplete="off"></textarea>
+          <p id="noted" class="hint" role="status"></p>
+        </div>
       </div>
     </section>
     {SOUND}
-{own_panel(base,lang)}''',('deck.js','cat.js','days.js','sound.js','page.js','share.js','draw.js','home.js'),nav=(album_dir,ALBUM[lang]['nav']))
+{own_panel(base,lang)}''',('deck.js','cat.js','days.js','notes.js','sound.js','page.js','share.js','draw.js','home.js'),nav=(album_dir,ALBUM[lang]['nav']))
 
 def card_page(i,lang):
     r,t,c=rows[i],T[lang],CARD[lang]; path=folder(r,lang); base=up(path)
@@ -196,7 +201,7 @@ def groups(lang,base,hidden=''):
         items=''.join(f'''
         <li data-id="{r['id']}"{hidden}><a href="{base}{folder(r,lang)}"><img src="{base}cards/{lang}/{r['id']}.svg" alt="" width="700" height="1200" loading="lazy"><span>{html.escape(r[lang+'_name'])}</span></a></li>''' for r in rows if (r['id'].split('-')[0] if not r['id'][0].isdigit() else None)==key)
         sections+=f'''
-    <section class="suit"{hidden}>
+    <section class="suit"{f' data-suit="{key or ""}"' if hidden else ''}{hidden}>
       <h2>{name}</h2>
       <p>{about}</p>
       <ul class="cards">{items}
@@ -222,6 +227,7 @@ def album_page(lang):
       <p class="since" hidden></p>
       <p class="finished" hidden></p>
       <p class="actions"><a class="start" href="../">{a['start']}</a> <button id="praise" type="button" data-label="{a['praise']}" hidden>{a['praise']}</button></p>
+      <p class="to-diary" hidden><a href="#diary">{a['to_diary']}</a></p>
       {invite(base,lang)}
       <details id="backup">
         <summary>{a['summary']}</summary>
@@ -234,6 +240,9 @@ def album_page(lang):
           <input type="text" id="paste" autocomplete="off" autocapitalize="off" spellcheck="false">
           <p class="actions"><button type="submit">{a['open']}</button></p>
         </form>
+        <h2>{a['diary']}</h2>
+        <p>{a['diary_about']}</p>
+        <p class="actions"><button id="save-diary" class="filled" type="button">{a['save_diary']}</button> <label class="file"><input type="file" id="open-diary" accept=".txt,text/plain"><span>{a['open_diary']}</span></label></p>
         <p class="hint" role="status"></p>
         <div class="filled">
           <p class="actions"><button id="erase" type="button">{a['erase']}</button></p>
@@ -243,7 +252,11 @@ def album_page(lang):
           </div>
         </div>
       </details>
-    </section>{groups(lang,base,' hidden')}''',('deck.js','days.js','page.js','album.js'))
+    </section>{groups(lang,base,' hidden')}
+    <section id="diary" hidden>
+      <h2>{a['diary']}</h2>
+      <div class="months"></div>
+    </section>''',('deck.js','days.js','notes.js','page.js','album.js','diary.js'))
 
 def overview_page(lang):
     t=T[lang]; path=t['dir']+'/'; base=up(path)

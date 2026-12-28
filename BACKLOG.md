@@ -1,6 +1,6 @@
 # Backlog
 
-Ideen, damit Besucher regelmäßig wiederkommen. Umgesetzt sind bisher die Punkte 1 bis 5. Die Reihenfolge ist die vorgeschlagene Reihenfolge der Umsetzung.
+Ideen, damit Besucher regelmäßig wiederkommen. Umgesetzt sind bisher die Punkte 1 bis 6. Die Reihenfolge ist die vorgeschlagene Reihenfolge der Umsetzung.
 
 ## Ausgangslage
 
@@ -121,6 +121,8 @@ Heute teilt der Knopf nur einen Link ohne Bild. In sozialen Medien zählt aber d
 **Entschieden:** Am Computer gibt es Links zu WhatsApp, Facebook und Pinterest, weitere erst bei Bedarf.
 
 ## 6. Tagebuch
+
+**Umgesetzt am 29. Dezember 2026** (`site/assets/notes.js`, `site/assets/diary.js`). Notizen stehen im Eintrag `katzentarot-notizen`, umziehen lassen sie sich mit einer Textdatei.
 
 **Ziel:** Das Album wird persönlich.
 
