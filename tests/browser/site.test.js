@@ -319,13 +319,15 @@ test('Jede Auswahl zeigt ihr eigenes Bild und folgt der Katze', async (t) => {
   await page.waitForFunction((src) => document.querySelector('[value=mask] ~ img').src !== src, mask);
 });
 
-for (const [device, width, height] of [['iPad quer', 1180, 820], ['iPad hoch', 820, 1180], ['iPhone', 390, 844], ['kleines Handy', 320, 568]]) {
+for (const [device, width, height, path = 'meine-katze/'] of [['iPad quer', 1180, 820], ['iPad hoch', 820, 1180], ['iPhone', 390, 844], ['kleines Handy', 320, 568], ['kleines Handy, englisch', 320, 568, 'en/my-cat/']]) {
   test(`Editor ist auf dem Gerät übersichtlich: ${device}`, async (t) => {
-    const { page } = await open(t, 'meine-katze/', { viewport: { width, height } });
+    const { page } = await open(t, path, { viewport: { width, height } });
     await page.fill('#name', 'Herr Schnurrbert');
     await ownPicture(page, '.options label:last-child img');
     const card = await page.locator('#preview').boundingBox();
     assert.ok(card.height <= height * 0.6 && card.width <= width * 0.45, `Karte ist ${card.width} × ${card.height}`);
+    // Gewählte Kacheln sind fett und brauchen am meisten Platz. Etwas Luft gleicht andere Schriften aus.
+    await page.addStyleTag({ content: '.options span { font-weight: bold; letter-spacing: .02em; }' });
     const groups = await page.locator('.options').evaluateAll((lists) => lists.map((group) => [...group.children].map((tile) => {
       const { left, right, width: w, height: h } = tile.getBoundingClientRect();
       const text = tile.querySelector('span');

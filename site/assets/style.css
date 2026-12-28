@@ -164,6 +164,8 @@ footer a:hover, .prose a:hover { color: var(--accent); }
   .stage img { width: auto; height: 28svh; margin-inline: auto; box-shadow: none; }
   .options label, #name { scroll-margin-top: 34svh; }
   .options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+  .hair .options, .age .options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .options label { padding-inline: .2rem; }
   .pattern img, .hair img, .age img { height: 6rem; }
   .own { grid-template-columns: 5rem minmax(0, 1fr); gap: 1rem; padding: 1rem; }
   .cards { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 1.5rem 1rem; }
@@ -179,3 +181,4 @@ footer a:hover, .prose a:hover { color: var(--accent); }
 @keyframes front { from { transform: rotateY(-180deg); } to { transform: rotateY(0); } }
 @keyframes back { from { transform: rotateY(0); } to { transform: rotateY(180deg); } }
 @media (prefers-reduced-motion: reduce) { .pick, .cards img { transition: none; } }
+@media (max-width: 24rem) { .options { gap: .4rem; } .options label { font-size: .9375rem; } }
