@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cat Tarot: Draw your card</title>
+  <meta name="description" content="Tarot with cats: draw a card and hear what the cat makes of it.">
+  <meta name="robots" content="noindex">
+  <link rel="alternate" hreflang="de" href="https://schwarzf.github.io/katzentarot/">
+  <link rel="alternate" hreflang="en" href="https://schwarzf.github.io/katzentarot/en/">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/app.js" defer></script>
+</head>
+<body data-base="../">
+  <header>
+    <a href="../" lang="de" hreflang="de">Deutsch</a>
+    <button id="theme" type="button" hidden></button>
+  </header>
+  <main>
+    <h1>Cat Tarot</h1>
+    <p class="lead">Draw a card. The cat has an opinion about it.</p>
+    <noscript><p>This page needs JavaScript to draw a card.</p></noscript>
+    <div id="deck" role="group" aria-label="Four face-down cards">
+        <button class="pick" type="button" aria-label="Turn over card 1"><img src="../cards/back.svg" alt="" width="700" height="1200"></button>
+        <button class="pick" type="button" aria-label="Turn over card 2"><img src="../cards/back.svg" alt="" width="700" height="1200"></button>
+        <button class="pick" type="button" aria-label="Turn over card 3"><img src="../cards/back.svg" alt="" width="700" height="1200"></button>
+        <button class="pick" type="button" aria-label="Turn over card 4"><img src="../cards/back.svg" alt="" width="700" height="1200"></button>
+    </div>
+    <section id="reading" hidden>
+      <div class="card"><img class="front" alt="" width="700" height="1200"><img class="back" src="../cards/back.svg" alt="" width="700" height="1200"></div>
+      <div class="text">
+        <h2 tabindex="-1"></h2>
+        <blockquote></blockquote>
+        <p class="meaning"></p>
+        <button id="again" type="button">Shuffle again</button>
+      </div>
+    </section>
+  </main>
+  <footer><p>For entertainment only. The cat accepts no responsibility.</p><p>Test version with four cards</p></footer>
+</body>
+</html>
