@@ -28,7 +28,7 @@ Jede Seite lädt nur, was sie braucht. Welche Skripte das sind, steht in `tools/
 | `days.js` | Karte des Tages, Album und Sicherungslink im Speicher | `Days` |
 | `sound.js` | Miauen abspielen | `Meow` |
 | `draw.js` | Gemeinsames beim Ziehen: Karte zeigen, Tonschalter, frühes Tippen | `Draw` |
-| `home.js`, `spread.js`, `album.js`, `card.js`, `editor.js`, `app.js` | je eine Seite: Startseite, drei Karten, Übersicht mit Album, einzelne Karte, „Meine Katze“, App und Erinnerung | |
+| `home.js`, `spread.js`, `overview.js`, `album.js`, `card.js`, `editor.js`, `app.js` | je eine Seite: Startseite, drei Karten, Übersicht, Album, einzelne Karte, „Meine Katze“, App und Erinnerung | |
 
 `cat.js`: Die eigene Katze (Farben, Muster, Speicher, Link). Sie färbt die Vorlagen aus `site/cards/own/` im Browser ein. Welche Katze einer Karte ersetzt wird, steht unter `MAIN` in `majors.py` und `minors.py`. Muster, Langhaar und runde Kätzchenaugen sind Ebenen (`class="l-…"`) aus `tools/kit.py`, die `cat.js` ein- und ausblendet. Auf den Karten in `FREE` (`tools/pictures.py`) ist ein Kätzchen im Ganzen kleiner.
 
@@ -70,7 +70,7 @@ Besucher können ihre eigene Katze zusammenstellen, sie ersetzt dann auf jeder K
 
 Die erste Karte, die man an einem Tag auf der Startseite umdreht, ist die Karte des Tages (`site/assets/days.js`). Sie gilt bis Mitternacht, danach zieht man frei.
 
-Alle Karten des Tages kommen ins Sammelalbum über der Kartenübersicht. Nach 78 verschiedenen Karten ist es voll, dann beginnt eine neue Runde. Ein Sicherungslink bringt es auf ein anderes Gerät. Sein Aufbau steht in `site/assets/days.js` und muss lesbar bleiben, weil Leute alte Links aufheben. Weitere Ideen stehen in `BACKLOG.md`.
+Alle Karten des Tages kommen ins Sammelalbum unter `/album/`. Es zeigt nur gesammelte Karten, die Übersicht unter `/karten/` alle. Alte Links mit `karten/#album` leitet `overview.js` weiter. Nach 78 verschiedenen Karten ist es voll, dann beginnt eine neue Runde. Ein Sicherungslink bringt es auf ein anderes Gerät. Sein Aufbau steht in `site/assets/days.js` und muss lesbar bleiben, weil Leute alte Links aufheben. Weitere Ideen stehen in `BACKLOG.md`.
 
 Auf `/drei-karten/` und `/en/three-cards/` liegen drei Karten für Vergangenheit, Gegenwart und Zukunft (Texte unter `SPREAD` in `tools/texts.py`). Beim Umdrehen miaut es leise, wenn man den Ton einschaltet, abgespielt von `site/assets/sound.js`.
 

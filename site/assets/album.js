@@ -1,6 +1,6 @@
 'use strict';
 
-// Sammelalbum in der Übersicht: alle Karten bleiben sichtbar, die fehlenden nur blasser.
+// Sammelalbum: Es zeigt nur gesammelte Karten, die fehlenden sollen eine Überraschung bleiben.
 (() => {
   const { lang, fill, enableShare, hideLink, isApp } = window.Page;
   const LABELS = {
@@ -10,7 +10,6 @@
       full: 'Geschafft! Alle {total} Katzen haben zu dir gefunden. Mit der nächsten Karte des Tages beginnt ein neues Album, dieses bleibt gespeichert.',
       finished: 'Volle Alben: {n}',
       on: 'gesammelt am {date}',
-      lacking: 'fehlt noch',
       ask: ['Dieser Link enthält ein Album mit einer Karte.', 'Dieser Link enthält ein Album mit {n} Karten.'],
       merge: 'Möchtest du es auf dieses Gerät übernehmen? Was du hier schon gesammelt hast, bleibt erhalten.',
       broken: 'Der Link ist unvollständig. Kopiere ihn noch einmal ganz und versuch es erneut.',
@@ -28,7 +27,6 @@
       full: 'You did it! All {total} cats have found their way to you. Your next card of the day starts a new album, and this one stays saved.',
       finished: 'Full albums: {n}',
       on: 'collected on {date}',
-      lacking: 'still missing',
       ask: ['This link contains an album with one card.', 'This link contains an album with {n} cards.'],
       merge: 'Would you like to add it to this device? Everything you have collected here will stay.',
       broken: 'The link is incomplete. Copy the whole link and try again.',
@@ -45,7 +43,7 @@
   const albumBox = document.getElementById('album');
   const { today, album, toLink, fromLink, missing, add, erase, isUsable } = window.Days;
   const find = (selector) => albumBox.querySelector(selector);
-  const heading = find('h2');
+  const heading = document.querySelector('h1');
   const restore = find('#restore');
   const status = find('#backup [role=status]');
   const paste = find('#paste');
@@ -61,6 +59,7 @@
     const { owned, total, isFull, finished, isRegular, since } = album();
     const isEmpty = owned.size === 0;
     albumBox.hidden = !isUsable();
+    document.getElementById('blocked').hidden = !albumBox.hidden;
     if (albumBox.hidden) return;
     const texts = {
       '.count': !isEmpty && fill(LABELS.collected, { n: owned.size, total }),
@@ -84,13 +83,13 @@
     find('#sure').hidden = true;
     for (const item of document.querySelectorAll('.cards li')) {
       const date = owned.get(item.dataset.id);
-      item.classList.toggle('owned', Boolean(date));
-      item.classList.toggle('missing', !isEmpty && !date);
+      item.hidden = !date;
       item.querySelector('.state')?.remove();
-      if (isEmpty) continue;
-      const state = Object.assign(document.createElement('span'), { className: 'state', textContent: date ? fill(LABELS.on, { date: write(day, date) }) : LABELS.lacking });
+      if (!date) continue;
+      const state = Object.assign(document.createElement('span'), { className: 'state', textContent: fill(LABELS.on, { date: write(day, date) }) });
       item.querySelector('a').append(' ', state);
     }
+    for (const group of document.querySelectorAll('.suit')) group.hidden = !group.querySelector('li:not([hidden])');
   };
 
   // Link von einem anderen Gerät: erst fragen, dann übernehmen.
@@ -160,5 +159,4 @@
   readBackup();
   // In der neuen App ist das Album leer. Wer eines mitbringt, findet das Feld dafür sofort.
   if (isApp && album().owned.size === 0) find('#backup').open = true;
-  if (location.hash === '#album') albumBox.scrollIntoView();
 })();

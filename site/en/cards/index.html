@@ -13,13 +13,11 @@
   <meta name="theme-color" content="#f1e8d4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b1222" media="(prefers-color-scheme: dark)">
   <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
-  <link rel="stylesheet" href="../../assets/style.css?v=b4db167d06">
-  <script src="../../assets/deck.js?v=b4db167d06" defer></script>
-  <script src="../../assets/days.js?v=b4db167d06" defer></script>
-  <script src="../../assets/page.js?v=b4db167d06" defer></script>
-  <script src="../../assets/album.js?v=b4db167d06" defer></script>
+  <link rel="stylesheet" href="../../assets/style.css?v=76efdf5814">
+  <script src="../../assets/page.js?v=76efdf5814" defer></script>
+  <script src="../../assets/overview.js?v=76efdf5814" defer></script>
 </head>
-<body data-base="../../" data-version="b4db167d06">
+<body data-base="../../" data-version="76efdf5814">
   <header>
     <a class="nav" href="../../en/">Draw a card</a>
     <a href="../../karten/" lang="de" hreflang="de">Deutsch</a>
@@ -28,41 +26,6 @@
   <main>
     <h1>All cards</h1>
     <p class="lead">78 cats, each with an opinion of its own. Tap one to hear what it says.</p>
-    <section id="album" aria-labelledby="album-title" hidden>
-      <h2 id="album-title" tabindex="-1">Your album</h2>
-      <div id="restore" role="group" aria-labelledby="restore-text" hidden>
-        <p id="restore-text" role="status"></p>
-        <p class="actions"><button class="yes" type="button">Add album</button> <button class="no" type="button" data-no="Don’t add" data-close="Close">Don’t add</button></p>
-      </div>
-      <p class="empty">It is still empty. Your card of the day is added every day, and none is repeated. After 78 cards it is full.</p>
-      <p class="count" hidden></p>
-      <progress aria-label="Cards collected" value="0" max="78" hidden></progress>
-      <p class="full" hidden></p>
-      <p class="since" hidden></p>
-      <p class="finished" hidden></p>
-      <p class="actions"><a class="start" href="../">Draw the card of the day</a> <button id="praise" type="button" data-label="Share your success" hidden>Share your success</button></p>
-      <p class="invite" hidden><a href="../../en/app/">Use it as an app with a daily reminder</a></p>
-      <details id="backup">
-        <summary>Back up or move your album</summary>
-        <p>Your album is kept in this browser only. Some browsers delete it if you have not been here for a while. The backup link lets you restore it or take it to another device. It contains your cards and their dates.</p>
-        <div class="filled">
-          <p class="actions"><button id="save" type="button" data-label="Share backup link">Share backup link</button></p>
-        </div>
-        <form id="open">
-          <label for="paste">Paste backup link</label>
-          <input type="text" id="paste" autocomplete="off" autocapitalize="off" spellcheck="false">
-          <p class="actions"><button type="submit">Add album</button></p>
-        </form>
-        <p class="hint" role="status"></p>
-        <div class="filled">
-          <p class="actions"><button id="erase" type="button">Delete album</button></p>
-          <div id="sure" hidden>
-            <p>Really delete it? Without a backup link your album cannot be restored.</p>
-            <p class="actions"><button id="erase-no" type="button">Keep it</button> <button id="erase-yes" type="button">Delete for good</button></p>
-          </div>
-        </div>
-      </details>
-    </section>
     <section class="suit">
       <h2>Major Arcana</h2>
       <p>The big themes of life.</p>
@@ -172,6 +135,6 @@
       </ul>
     </section>
   </main>
-  <footer><p>For entertainment only. The cat accepts no responsibility.</p><p><a href="../../en/legal-notice/">Legal notice</a> <a href="../../en/privacy/">Privacy</a></p></footer>
+  <footer><p>For entertainment only. The cat accepts no responsibility.</p><p><a href="../../en/cards/">All cards</a> <a href="../../en/album/">Album</a></p><p><a href="../../en/legal-notice/">Legal notice</a> <a href="../../en/privacy/">Privacy</a></p></footer>
 </body>
 </html>

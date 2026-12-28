@@ -14,8 +14,8 @@
   for (const step of document.querySelectorAll('.filled')) step.hidden = !hasAlbum;
   const take = find('#take');
   take.addEventListener('click', () => {
-    const overview = lang === 'en' ? 'en/cards/' : 'karten/';
-    copyLink(take, { url: new URL(`${base}${overview}${toLink()}`, location.href).href });
+    const path = lang === 'en' ? 'en/album/' : 'album/';
+    copyLink(take, { url: new URL(`${base}${path}${toLink()}`, location.href).href });
   });
 
   // Chrome und Edge können die App auf Knopfdruck installieren und melden sich dafür.

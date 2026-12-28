@@ -36,13 +36,13 @@ test('Das Album zieht mit dem kopierten Link in die App um', async (t) => {
   await page.click('#take');
   const [[kind, link]] = await calls(page);
   assert.equal(kind, 'clipboard', 'kopieren, nicht das Teilen-Menü öffnen');
-  assert.ok(link.startsWith(`${home}karten/#album=1-`), link);
+  assert.ok(link.startsWith(`${home}album/#album=1-`), link);
   assert.equal(await page.locator('#take').innerText(), 'Link kopiert');
   await axeClean(page, 'mit Album');
 
   const app = await openAt(t, MORNING);
   await asApp(app.page);
-  await app.page.goto(`${home}karten/`);
+  await app.page.goto(`${home}album/`);
   assert.equal(await app.page.locator('#paste').isVisible(), true, 'in der leeren App liegt das Feld offen');
   await app.page.fill('#paste', link);
   await app.page.click('#open button');
@@ -58,7 +58,7 @@ test('Sperrt der Browser die Zwischenablage, steht der Link in einem Feld', asyn
   await page.reload();
   await fakeShare(page, { clipboard: 'NotAllowedError' });
   await page.click('#take');
-  assert.match(await page.locator('input.link').inputValue(), /\/en\/cards\/#album=1-/);
+  assert.match(await page.locator('input.link').inputValue(), /\/en\/album\/#album=1-/);
   assert.ok(await overflow(page) <= 0);
 });
 
@@ -75,7 +75,7 @@ test('App und Erinnerung werden erst ab drei Karten angeboten', async (t) => {
       await drawFirst(page);
       assert.equal(await page.locator('.invite').isVisible(), false, 'nicht beim freien Ziehen');
     }
-    await page.goto(`${home}karten/`);
+    await page.goto(`${home}album/`);
     assert.equal(await page.locator('.invite').isVisible(), offered, `Album mit ${before + 1} Karten`);
     if (offered) {
       await page.click('.invite a');
@@ -91,6 +91,14 @@ test('Die Anleitung hilft, wenn „Zum Home-Bildschirm“ fehlt', async (t) => {
     const help = page.locator('#missing');
     assert.equal(await help.isVisible(), true);
     for (const word of words) assert.ok((await help.innerText()).includes(word), word);
+  }
+});
+
+test('Die Android-Anleitung nennt auch die Wörter auf Samsung-Geräten', async (t) => {
+  for (const [path, words] of [['app/', ['Samsung', '„Installieren“', '„Verknüpfung erzeugen“']], ['en/app/', ['Samsung', '“Install”', '“Create shortcut”']]]) {
+    const { page } = await open(t, path);
+    const text = await page.locator('#setup').innerText();
+    for (const word of words) assert.ok(text.includes(word), word);
   }
 });
 

@@ -13,7 +13,7 @@ const code = Object.fromEntries(readdirSync(new URL('assets/', site)).filter((fi
 const language = (page) => (page.startsWith('en/') ? 'en' : 'de');
 
 test('Alle Seiten sind da und stehen in der Sitemap', () => {
-  assert.equal(pages.length, 14 + 2 * 78);
+  assert.equal(pages.length, 16 + 2 * 78);
   const listed = [...readFileSync(new URL('sitemap.xml', site), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].replace(HOME, ''));
   assert.deepEqual(listed.sort(), [...pages].sort());
 });
@@ -134,6 +134,17 @@ test('Die Übersicht führt zu jeder Kartenseite', () => {
       assert.ok(html[overview].includes(`<a href="${page.slice(overview.length)}">`), page);
       assert.equal(html[page].match(/<h1>/g).length, 1, page);
     }
+  }
+});
+
+test('Das Album ist von jeder Seite aus erreichbar, ohne JavaScript bleibt es leer', () => {
+  for (const page of pages) {
+    const links = [...html[page].slice(html[page].indexOf('<footer>')).matchAll(/href="([^"]+)"/g)].map(([, target]) => new URL(target, HOME + page).href.slice(HOME.length));
+    for (const target of language(page) === 'de' ? ['album/', 'karten/'] : ['en/album/', 'en/cards/']) assert.ok(links.includes(target), `${page}: ${target}`);
+  }
+  for (const page of ['album/', 'en/album/']) {
+    assert.equal(html[page].match(/<li data-id="[^"]+" hidden>/g).length, 78, page);
+    assert.equal(html[page].match(/<li data-id/g).length, 78, page);
   }
 });
 

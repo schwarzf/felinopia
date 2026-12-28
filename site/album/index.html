@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dein Sammelalbum: Katzentarot</title>
+  <meta name="description" content="Hier wohnen die Katzen, die du schon gezogen hast. Welche noch fehlen, verrät das Album nicht.">
+  <link rel="alternate" hreflang="de" href="https://schwarzf.github.io/katzentarot/album/">
+  <link rel="alternate" hreflang="en" href="https://schwarzf.github.io/katzentarot/en/album/">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="../assets/app-de.webmanifest">
+  <meta name="theme-color" content="#f1e8d4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1222" media="(prefers-color-scheme: dark)">
+  <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=76efdf5814">
+  <script src="../assets/deck.js?v=76efdf5814" defer></script>
+  <script src="../assets/days.js?v=76efdf5814" defer></script>
+  <script src="../assets/page.js?v=76efdf5814" defer></script>
+  <script src="../assets/album.js?v=76efdf5814" defer></script>
+</head>
+<body data-base="../" data-version="76efdf5814">
+  <header>
+    <a class="nav" href="../">Karte ziehen</a>
+    <a href="../en/album/" lang="en" hreflang="en">English</a>
+    <button id="theme" type="button" hidden></button>
+  </header>
+  <main>
+    <h1 tabindex="-1">Dein Album</h1>
+    <p class="lead">Hier wohnen die Katzen, die du schon gezogen hast. Welche noch fehlen, verrät das Album nicht.</p>
+    <noscript><p class="lead">Für das Album muss JavaScript eingeschaltet sein.</p></noscript>
+    <p id="blocked" class="lead" hidden>Dein Browser erlaubt das Speichern nicht, deshalb gibt es hier kein Album. Häufig liegt das am privaten Modus.</p>
+    <section id="album" aria-label="Dein Album" hidden>
+      <div id="restore" role="group" aria-labelledby="restore-text" hidden>
+        <p id="restore-text" role="status"></p>
+        <p class="actions"><button class="yes" type="button">Album übernehmen</button> <button class="no" type="button" data-no="Nicht übernehmen" data-close="Schließen">Nicht übernehmen</button></p>
+      </div>
+      <p class="empty">Noch ist es leer. Jeden Tag kommt deine Karte des Tages dazu, und keine wiederholt sich. Nach 78 Karten ist es voll.</p>
+      <p class="count" hidden></p>
+      <progress aria-label="Gesammelte Karten" value="0" max="78" hidden></progress>
+      <p class="full" hidden></p>
+      <p class="since" hidden></p>
+      <p class="finished" hidden></p>
+      <p class="actions"><a class="start" href="../">Karte des Tages ziehen</a> <button id="praise" type="button" data-label="Erfolg teilen" hidden>Erfolg teilen</button></p>
+      <p class="invite" hidden><a href="../app/">Als App nutzen und täglich erinnern lassen</a></p>
+      <details id="backup">
+        <summary>Album sichern oder übertragen</summary>
+        <p>Dein Album liegt nur in diesem Browser. Manche Browser löschen es, wenn du länger nicht hier warst. Mit dem Sicherungslink holst du es zurück oder nimmst es auf ein anderes Gerät mit. Er enthält deine Karten und ihr Datum.</p>
+        <div class="filled">
+          <p class="actions"><button id="save" type="button" data-label="Sicherungslink teilen">Sicherungslink teilen</button></p>
+        </div>
+        <form id="open">
+          <label for="paste">Sicherungslink einfügen</label>
+          <input type="text" id="paste" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <p class="actions"><button type="submit">Album übernehmen</button></p>
+        </form>
+        <p class="hint" role="status"></p>
+        <div class="filled">
+          <p class="actions"><button id="erase" type="button">Album löschen</button></p>
+          <div id="sure" hidden>
+            <p>Wirklich löschen? Ohne Sicherungslink lässt sich dein Album nicht zurückholen.</p>
+            <p class="actions"><button id="erase-no" type="button">Behalten</button> <button id="erase-yes" type="button">Endgültig löschen</button></p>
+          </div>
+        </div>
+      </details>
+    </section>
+    <section class="suit" hidden>
+      <h2>Große Arkana</h2>
+      <p>Die großen Themen des Lebens.</p>
+      <ul class="cards">
+        <li data-id="00-narr" hidden><a href="../karten/der-narr/"><img src="../cards/de/00-narr.svg" alt="" width="700" height="1200" loading="lazy"><span>Der Narr</span></a></li>
+        <li data-id="01-magier" hidden><a href="../karten/der-magier/"><img src="../cards/de/01-magier.svg" alt="" width="700" height="1200" loading="lazy"><span>Der Magier</span></a></li>
+        <li data-id="02-hohepriesterin" hidden><a href="../karten/die-hohepriesterin/"><img src="../cards/de/02-hohepriesterin.svg" alt="" width="700" height="1200" loading="lazy"><span>Die Hohepriesterin</span></a></li>
+        <li data-id="03-herrscherin" hidden><a href="../karten/die-herrscherin/"><img src="../cards/de/03-herrscherin.svg" alt="" width="700" height="1200" loading="lazy"><span>Die Herrscherin</span></a></li>
+        <li data-id="04-herrscher" hidden><a href="../karten/der-herrscher/"><img src="../cards/de/04-herrscher.svg" alt="" width="700" height="1200" loading="lazy"><span>Der Herrscher</span></a></li>
+        <li data-id="05-hierophant" hidden><a href="../karten/der-hierophant/"><img src="../cards/de/05-hierophant.svg" alt="" width="700" height="1200" loading="lazy"><span>Der Hierophant</span></a></li>
+        <li data-id="06-liebende" hidden><a href="../karten/die-liebenden/"><img src="../cards/de/06-liebende.svg" alt="" width="700" height="1200" loading="lazy"><span>Die Liebenden</span></a></li>
+        <li data-id="07-wagen" hidden><a href="../karten/der-wagen/"><img src="../cards/de/07-wagen.svg" alt="" width="700" height="1200" loading="lazy"><span>Der Wagen</span></a></li>
+        <li data-id="08-kraft" hidden><a href="../karten/die-kraft/"><img src="../cards/de/08-kraft.svg" alt="" width="700" height="1200" loading="lazy"><span>Die Kraft</span></a></li>
+        <li data-id="09-eremit" hidden><a href="../karten/der-eremit/"><img src="../cards/de/09-eremit.svg" alt="" width="700" height="1200" loading="lazy"><span>Der Eremit</span></a></li>
+        <li data-id="10-rad" hidden><a href="../karten/das-rad-des-schicksals/"><img src="../cards/de/10-rad.svg" alt="" width="700" height="1200" loading="lazy"><span>Das Rad des Schicksals</span></a></li>
+        <li data-id="11-gerechtigkeit" hidden><a href="../karten/die-gerechtigkeit/"><img src="../cards/de/11-gerechtigkeit.svg" alt="" width="700" height="1200" loading="lazy"><span>Die Gerechtigkeit</span></a></li>
+        <li data-id="12-gehaengter" hidden><a href="../karten/der-gehaengte/"><img src="../cards/de/12-gehaengter.svg" alt="" width="700" height="1200" loading="lazy"><span>Der Gehängte</span></a></li>
+        <li data-id="13-tod" hidden><a href="../karten/der-tod/"><img src="../cards/de/13-tod.svg" alt="" width="700" height="1200" loading="lazy"><span>Der Tod</span></a></li>
+        <li data-id="14-maessigkeit" hidden><a href="../karten/die-maessigkeit/"><img src="../cards/de/14-maessigkeit.svg" alt="" width="700" height="1200" loading="lazy"><span>Die Mäßigkeit</span></a></li>
+        <li data-id="15-teufel" hidden><a href="../karten/der-teufel/"><img src="../cards/de/15-teufel.svg" alt="" width="700" height="1200" loading="lazy"><span>Der Teufel</span></a></li>
+        <li data-id="16-turm" hidden><a href="../karten/der-turm/"><img src="../cards/de/16-turm.svg" alt="" width="700" height="1200" loading="lazy"><span>Der Turm</span></a></li>
+        <li data-id="17-stern" hidden><a href="../karten/der-stern/"><img src="../cards/de/17-stern.svg" alt="" width="700" height="1200" loading="lazy"><span>Der Stern</span></a></li>
+        <li data-id="18-mond" hidden><a href="../karten/der-mond/"><img src="../cards/de/18-mond.svg" alt="" width="700" height="1200" loading="lazy"><span>Der Mond</span></a></li>
+        <li data-id="19-sonne" hidden><a href="../karten/die-sonne/"><img src="../cards/de/19-sonne.svg" alt="" width="700" height="1200" loading="lazy"><span>Die Sonne</span></a></li>
+        <li data-id="20-gericht" hidden><a href="../karten/das-gericht/"><img src="../cards/de/20-gericht.svg" alt="" width="700" height="1200" loading="lazy"><span>Das Gericht</span></a></li>
+        <li data-id="21-welt" hidden><a href="../karten/die-welt/"><img src="../cards/de/21-welt.svg" alt="" width="700" height="1200" loading="lazy"><span>Die Welt</span></a></li>
+      </ul>
+    </section>
+    <section class="suit" hidden>
+      <h2>Stäbe</h2>
+      <p>Tatendrang, Ideen und nächtliches Rennen. Der Stab ist eine Federangel.</p>
+      <ul class="cards">
+        <li data-id="staebe-01" hidden><a href="../karten/ass-der-staebe/"><img src="../cards/de/staebe-01.svg" alt="" width="700" height="1200" loading="lazy"><span>Ass der Stäbe</span></a></li>
+        <li data-id="staebe-02" hidden><a href="../karten/zwei-der-staebe/"><img src="../cards/de/staebe-02.svg" alt="" width="700" height="1200" loading="lazy"><span>Zwei der Stäbe</span></a></li>
+        <li data-id="staebe-03" hidden><a href="../karten/drei-der-staebe/"><img src="../cards/de/staebe-03.svg" alt="" width="700" height="1200" loading="lazy"><span>Drei der Stäbe</span></a></li>
+        <li data-id="staebe-04" hidden><a href="../karten/vier-der-staebe/"><img src="../cards/de/staebe-04.svg" alt="" width="700" height="1200" loading="lazy"><span>Vier der Stäbe</span></a></li>
+        <li data-id="staebe-05" hidden><a href="../karten/fuenf-der-staebe/"><img src="../cards/de/staebe-05.svg" alt="" width="700" height="1200" loading="lazy"><span>Fünf der Stäbe</span></a></li>
+        <li data-id="staebe-06" hidden><a href="../karten/sechs-der-staebe/"><img src="../cards/de/staebe-06.svg" alt="" width="700" height="1200" loading="lazy"><span>Sechs der Stäbe</span></a></li>
+        <li data-id="staebe-07" hidden><a href="../karten/sieben-der-staebe/"><img src="../cards/de/staebe-07.svg" alt="" width="700" height="1200" loading="lazy"><span>Sieben der Stäbe</span></a></li>
+        <li data-id="staebe-08" hidden><a href="../karten/acht-der-staebe/"><img src="../cards/de/staebe-08.svg" alt="" width="700" height="1200" loading="lazy"><span>Acht der Stäbe</span></a></li>
+        <li data-id="staebe-09" hidden><a href="../karten/neun-der-staebe/"><img src="../cards/de/staebe-09.svg" alt="" width="700" height="1200" loading="lazy"><span>Neun der Stäbe</span></a></li>
+        <li data-id="staebe-10" hidden><a href="../karten/zehn-der-staebe/"><img src="../cards/de/staebe-10.svg" alt="" width="700" height="1200" loading="lazy"><span>Zehn der Stäbe</span></a></li>
+        <li data-id="staebe-11" hidden><a href="../karten/page-der-staebe/"><img src="../cards/de/staebe-11.svg" alt="" width="700" height="1200" loading="lazy"><span>Page der Stäbe</span></a></li>
+        <li data-id="staebe-12" hidden><a href="../karten/ritter-der-staebe/"><img src="../cards/de/staebe-12.svg" alt="" width="700" height="1200" loading="lazy"><span>Ritter der Stäbe</span></a></li>
+        <li data-id="staebe-13" hidden><a href="../karten/koenigin-der-staebe/"><img src="../cards/de/staebe-13.svg" alt="" width="700" height="1200" loading="lazy"><span>Königin der Stäbe</span></a></li>
+        <li data-id="staebe-14" hidden><a href="../karten/koenig-der-staebe/"><img src="../cards/de/staebe-14.svg" alt="" width="700" height="1200" loading="lazy"><span>König der Stäbe</span></a></li>
+      </ul>
+    </section>
+    <section class="suit" hidden>
+      <h2>Kelche</h2>
+      <p>Gefühle, Nähe und volle Milchschalen.</p>
+      <ul class="cards">
+        <li data-id="kelche-01" hidden><a href="../karten/ass-der-kelche/"><img src="../cards/de/kelche-01.svg" alt="" width="700" height="1200" loading="lazy"><span>Ass der Kelche</span></a></li>
+        <li data-id="kelche-02" hidden><a href="../karten/zwei-der-kelche/"><img src="../cards/de/kelche-02.svg" alt="" width="700" height="1200" loading="lazy"><span>Zwei der Kelche</span></a></li>
+        <li data-id="kelche-03" hidden><a href="../karten/drei-der-kelche/"><img src="../cards/de/kelche-03.svg" alt="" width="700" height="1200" loading="lazy"><span>Drei der Kelche</span></a></li>
+        <li data-id="kelche-04" hidden><a href="../karten/vier-der-kelche/"><img src="../cards/de/kelche-04.svg" alt="" width="700" height="1200" loading="lazy"><span>Vier der Kelche</span></a></li>
+        <li data-id="kelche-05" hidden><a href="../karten/fuenf-der-kelche/"><img src="../cards/de/kelche-05.svg" alt="" width="700" height="1200" loading="lazy"><span>Fünf der Kelche</span></a></li>
+        <li data-id="kelche-06" hidden><a href="../karten/sechs-der-kelche/"><img src="../cards/de/kelche-06.svg" alt="" width="700" height="1200" loading="lazy"><span>Sechs der Kelche</span></a></li>
+        <li data-id="kelche-07" hidden><a href="../karten/sieben-der-kelche/"><img src="../cards/de/kelche-07.svg" alt="" width="700" height="1200" loading="lazy"><span>Sieben der Kelche</span></a></li>
+        <li data-id="kelche-08" hidden><a href="../karten/acht-der-kelche/"><img src="../cards/de/kelche-08.svg" alt="" width="700" height="1200" loading="lazy"><span>Acht der Kelche</span></a></li>
+        <li data-id="kelche-09" hidden><a href="../karten/neun-der-kelche/"><img src="../cards/de/kelche-09.svg" alt="" width="700" height="1200" loading="lazy"><span>Neun der Kelche</span></a></li>
+        <li data-id="kelche-10" hidden><a href="../karten/zehn-der-kelche/"><img src="../cards/de/kelche-10.svg" alt="" width="700" height="1200" loading="lazy"><span>Zehn der Kelche</span></a></li>
+        <li data-id="kelche-11" hidden><a href="../karten/page-der-kelche/"><img src="../cards/de/kelche-11.svg" alt="" width="700" height="1200" loading="lazy"><span>Page der Kelche</span></a></li>
+        <li data-id="kelche-12" hidden><a href="../karten/ritter-der-kelche/"><img src="../cards/de/kelche-12.svg" alt="" width="700" height="1200" loading="lazy"><span>Ritter der Kelche</span></a></li>
+        <li data-id="kelche-13" hidden><a href="../karten/koenigin-der-kelche/"><img src="../cards/de/kelche-13.svg" alt="" width="700" height="1200" loading="lazy"><span>Königin der Kelche</span></a></li>
+        <li data-id="kelche-14" hidden><a href="../karten/koenig-der-kelche/"><img src="../cards/de/kelche-14.svg" alt="" width="700" height="1200" loading="lazy"><span>König der Kelche</span></a></li>
+      </ul>
+    </section>
+    <section class="suit" hidden>
+      <h2>Schwerter</h2>
+      <p>Gedanken, Streit und klare Worte.</p>
+      <ul class="cards">
+        <li data-id="schwerter-01" hidden><a href="../karten/ass-der-schwerter/"><img src="../cards/de/schwerter-01.svg" alt="" width="700" height="1200" loading="lazy"><span>Ass der Schwerter</span></a></li>
+        <li data-id="schwerter-02" hidden><a href="../karten/zwei-der-schwerter/"><img src="../cards/de/schwerter-02.svg" alt="" width="700" height="1200" loading="lazy"><span>Zwei der Schwerter</span></a></li>
+        <li data-id="schwerter-03" hidden><a href="../karten/drei-der-schwerter/"><img src="../cards/de/schwerter-03.svg" alt="" width="700" height="1200" loading="lazy"><span>Drei der Schwerter</span></a></li>
+        <li data-id="schwerter-04" hidden><a href="../karten/vier-der-schwerter/"><img src="../cards/de/schwerter-04.svg" alt="" width="700" height="1200" loading="lazy"><span>Vier der Schwerter</span></a></li>
+        <li data-id="schwerter-05" hidden><a href="../karten/fuenf-der-schwerter/"><img src="../cards/de/schwerter-05.svg" alt="" width="700" height="1200" loading="lazy"><span>Fünf der Schwerter</span></a></li>
+        <li data-id="schwerter-06" hidden><a href="../karten/sechs-der-schwerter/"><img src="../cards/de/schwerter-06.svg" alt="" width="700" height="1200" loading="lazy"><span>Sechs der Schwerter</span></a></li>
+        <li data-id="schwerter-07" hidden><a href="../karten/sieben-der-schwerter/"><img src="../cards/de/schwerter-07.svg" alt="" width="700" height="1200" loading="lazy"><span>Sieben der Schwerter</span></a></li>
+        <li data-id="schwerter-08" hidden><a href="../karten/acht-der-schwerter/"><img src="../cards/de/schwerter-08.svg" alt="" width="700" height="1200" loading="lazy"><span>Acht der Schwerter</span></a></li>
+        <li data-id="schwerter-09" hidden><a href="../karten/neun-der-schwerter/"><img src="../cards/de/schwerter-09.svg" alt="" width="700" height="1200" loading="lazy"><span>Neun der Schwerter</span></a></li>
+        <li data-id="schwerter-10" hidden><a href="../karten/zehn-der-schwerter/"><img src="../cards/de/schwerter-10.svg" alt="" width="700" height="1200" loading="lazy"><span>Zehn der Schwerter</span></a></li>
+        <li data-id="schwerter-11" hidden><a href="../karten/page-der-schwerter/"><img src="../cards/de/schwerter-11.svg" alt="" width="700" height="1200" loading="lazy"><span>Page der Schwerter</span></a></li>
+        <li data-id="schwerter-12" hidden><a href="../karten/ritter-der-schwerter/"><img src="../cards/de/schwerter-12.svg" alt="" width="700" height="1200" loading="lazy"><span>Ritter der Schwerter</span></a></li>
+        <li data-id="schwerter-13" hidden><a href="../karten/koenigin-der-schwerter/"><img src="../cards/de/schwerter-13.svg" alt="" width="700" height="1200" loading="lazy"><span>Königin der Schwerter</span></a></li>
+        <li data-id="schwerter-14" hidden><a href="../karten/koenig-der-schwerter/"><img src="../cards/de/schwerter-14.svg" alt="" width="700" height="1200" loading="lazy"><span>König der Schwerter</span></a></li>
+      </ul>
+    </section>
+    <section class="suit" hidden>
+      <h2>Münzen</h2>
+      <p>Alltag, Arbeit und Besitz. Vor allem Besitz.</p>
+      <ul class="cards">
+        <li data-id="muenzen-01" hidden><a href="../karten/ass-der-muenzen/"><img src="../cards/de/muenzen-01.svg" alt="" width="700" height="1200" loading="lazy"><span>Ass der Münzen</span></a></li>
+        <li data-id="muenzen-02" hidden><a href="../karten/zwei-der-muenzen/"><img src="../cards/de/muenzen-02.svg" alt="" width="700" height="1200" loading="lazy"><span>Zwei der Münzen</span></a></li>
+        <li data-id="muenzen-03" hidden><a href="../karten/drei-der-muenzen/"><img src="../cards/de/muenzen-03.svg" alt="" width="700" height="1200" loading="lazy"><span>Drei der Münzen</span></a></li>
+        <li data-id="muenzen-04" hidden><a href="../karten/vier-der-muenzen/"><img src="../cards/de/muenzen-04.svg" alt="" width="700" height="1200" loading="lazy"><span>Vier der Münzen</span></a></li>
+        <li data-id="muenzen-05" hidden><a href="../karten/fuenf-der-muenzen/"><img src="../cards/de/muenzen-05.svg" alt="" width="700" height="1200" loading="lazy"><span>Fünf der Münzen</span></a></li>
+        <li data-id="muenzen-06" hidden><a href="../karten/sechs-der-muenzen/"><img src="../cards/de/muenzen-06.svg" alt="" width="700" height="1200" loading="lazy"><span>Sechs der Münzen</span></a></li>
+        <li data-id="muenzen-07" hidden><a href="../karten/sieben-der-muenzen/"><img src="../cards/de/muenzen-07.svg" alt="" width="700" height="1200" loading="lazy"><span>Sieben der Münzen</span></a></li>
+        <li data-id="muenzen-08" hidden><a href="../karten/acht-der-muenzen/"><img src="../cards/de/muenzen-08.svg" alt="" width="700" height="1200" loading="lazy"><span>Acht der Münzen</span></a></li>
+        <li data-id="muenzen-09" hidden><a href="../karten/neun-der-muenzen/"><img src="../cards/de/muenzen-09.svg" alt="" width="700" height="1200" loading="lazy"><span>Neun der Münzen</span></a></li>
+        <li data-id="muenzen-10" hidden><a href="../karten/zehn-der-muenzen/"><img src="../cards/de/muenzen-10.svg" alt="" width="700" height="1200" loading="lazy"><span>Zehn der Münzen</span></a></li>
+        <li data-id="muenzen-11" hidden><a href="../karten/page-der-muenzen/"><img src="../cards/de/muenzen-11.svg" alt="" width="700" height="1200" loading="lazy"><span>Page der Münzen</span></a></li>
+        <li data-id="muenzen-12" hidden><a href="../karten/ritter-der-muenzen/"><img src="../cards/de/muenzen-12.svg" alt="" width="700" height="1200" loading="lazy"><span>Ritter der Münzen</span></a></li>
+        <li data-id="muenzen-13" hidden><a href="../karten/koenigin-der-muenzen/"><img src="../cards/de/muenzen-13.svg" alt="" width="700" height="1200" loading="lazy"><span>Königin der Münzen</span></a></li>
+        <li data-id="muenzen-14" hidden><a href="../karten/koenig-der-muenzen/"><img src="../cards/de/muenzen-14.svg" alt="" width="700" height="1200" loading="lazy"><span>König der Münzen</span></a></li>
+      </ul>
+    </section>
+  </main>
+  <footer><p>Nur zur Unterhaltung. Die Katze übernimmt keine Verantwortung.</p><p><a href="../karten/">Alle Karten</a> <a href="../album/">Album</a></p><p><a href="../impressum/">Impressum</a> <a href="../datenschutz/">Datenschutz</a></p></footer>
+</body>
+</html>

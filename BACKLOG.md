@@ -44,11 +44,11 @@ Dabei gilt:
 
 ## 2. Sammelalbum
 
-**Umgesetzt am 28. Dezember 2026**, über der Kartenübersicht (`site/assets/days.js`, `site/assets/album.js`).
+**Umgesetzt am 28. Dezember 2026** unter `/album/` und `/en/album/` (`site/assets/days.js`, `site/assets/album.js`).
 
 **Ziel:** Sichtbarer Fortschritt über Wochen.
 
-- „Alle Karten“ zeigt oben „23 von 78 gesammelt“ und markiert die gesammelten Karten.
+- Das Album zeigt oben „23 von 78 gesammelt“ und darunter die gesammelten Karten.
 - Nach dem Umdrehen der Tageskarte steht dort kurz „Neu in deinem Album“ mit dem Stand und einem Link.
 - Ist das Album voll, gibt es eine Glückwunschseite zum Teilen. Danach beginnt eine neue Runde, die alte bleibt erhalten.
 - Ohne Wiederholungen ist das Album nach 78 Tageskarten voll. Bei reinem Zufall wären es im Schnitt etwa 385.
@@ -60,7 +60,7 @@ Dabei gilt:
 - alle Kartenseiten offen und verlinkt bleiben, auch für Suchmaschinen und ohne JavaScript,
 - man das Album löschen kann.
 
-**Entschieden:** Fehlende Karten sind nur blasser, damit die Übersicht zum Nachschlagen brauchbar bleibt. Der Glückwunsch steht im Album selbst statt auf einer eigenen Seite.
+**Entschieden:** Das Album zeigt nur gesammelte Karten, damit die fehlenden eine Überraschung bleiben. Zum Nachschlagen gibt es die Übersicht mit allen Karten. Der Glückwunsch steht im Album selbst statt auf einer eigenen Seite.
 
 ## 3. Album sichern
 

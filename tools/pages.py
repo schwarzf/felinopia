@@ -42,7 +42,7 @@ def write(lang,path,other,title,description,main,scripts=('page.js',),data='',na
   <main>
 {main}
   </main>
-  <footer><p>{t['foot']}</p><p><a href="{base}{PAGES[lang][0][0]}/">{t['imprint']}</a> <a href="{base}{PAGES[lang][1][0]}/">{t['privacy']}</a></p></footer>
+  <footer><p>{t['foot']}</p><p><a href="{base}{t['dir']}/">{t['h']}</a> <a href="{base}{ALBUM[lang]['dir']}/">{ALBUM[lang]['nav']}</a></p><p><a href="{base}{PAGES[lang][0][0]}/">{t['imprint']}</a> <a href="{base}{PAGES[lang][1][0]}/">{t['privacy']}</a></p></footer>
 </body>
 </html>
 ''',encoding='utf-8')
@@ -73,7 +73,7 @@ def own_panel(base,lang):
 
 def home_page(lang):
     x,t=HOME[lang],T[lang]; path='en/' if lang=='en' else ''; base=up(path)
-    cards_dir=t['dir'].removeprefix(path)+'/'
+    album_dir=ALBUM[lang]['dir'].removeprefix(path)+'/'
     picks='\n'.join(f'''        <button class="pick" type="button" aria-label="{x['turn'].format(i)}">{back(base)}</button>''' for i in range(1,5))
     write(lang,path,'' if lang=='en' else 'en/',x['title'],x['about'],f'''    <h1>{x['h']}</h1>
     <p class="lead">{x['lead']}</p>
@@ -93,7 +93,7 @@ def home_page(lang):
         <p class="meaning"></p>
         <p class="actions"><button id="share" type="button" data-label="{x['share']}">{x['share']}</button> <button id="again" type="button">{x['again']}</button> <button class="today" type="button" hidden>{x['today']}</button></p>
         <p class="asleep" hidden>{x['asleep']}</p>
-        <p class="collected" hidden><span></span> <a href="{cards_dir}#album">{x['album']}</a></p>
+        <p class="collected" hidden><span></span> <a href="{album_dir}">{x['album']}</a></p>
         {invite(base,lang)}
         <h3>{x['detail']}</h3>
         <p class="detail"></p>
@@ -102,7 +102,7 @@ def home_page(lang):
       </div>
     </section>
     {SOUND}
-{own_panel(base,lang)}''',('deck.js','cat.js','days.js','sound.js','page.js','draw.js','home.js'),nav=(cards_dir,t['h']))
+{own_panel(base,lang)}''',('deck.js','cat.js','days.js','sound.js','page.js','draw.js','home.js'),nav=(album_dir,ALBUM[lang]['nav']))
 
 def card_page(i,lang):
     r,t,c=rows[i],T[lang],CARD[lang]; path=folder(r,lang); base=up(path)
@@ -165,11 +165,28 @@ def spread_page(lang):
     {SOUND}
 {own_panel(base,lang)}''',('deck.js','cat.js','sound.js','page.js','draw.js','spread.js'),nav=(f"{base}{T[lang]['dir']}/",T[lang]['h']))
 
-def album_box(lang):
-    a=ALBUM[lang]
-    return f'''
-    <section id="album" aria-labelledby="album-title" hidden>
-      <h2 id="album-title" tabindex="-1">{a['h']}</h2>
+def groups(lang,base,hidden=''):
+    """Alle Karten nach Gruppen. Im Album sind sie versteckt, bis man sie hat."""
+    t=T[lang]; sections=''
+    for key,(name,about) in zip(KEYS,t['groups']):
+        items=''.join(f'''
+        <li data-id="{r['id']}"{hidden}><a href="{base}{folder(r,lang)}"><img src="{base}cards/{lang}/{r['id']}.svg" alt="" width="700" height="1200" loading="lazy"><span>{html.escape(r[lang+'_name'])}</span></a></li>''' for r in rows if (r['id'].split('-')[0] if not r['id'][0].isdigit() else None)==key)
+        sections+=f'''
+    <section class="suit"{hidden}>
+      <h2>{name}</h2>
+      <p>{about}</p>
+      <ul class="cards">{items}
+      </ul>
+    </section>'''
+    return sections
+
+def album_page(lang):
+    a=ALBUM[lang]; path=a['dir']+'/'; base=up(path)
+    write(lang,path,ALBUM[OTHER[lang]]['dir']+'/',a['title'],a['lead'],f'''    <h1 tabindex="-1">{a['h']}</h1>
+    <p class="lead">{a['lead']}</p>
+    <noscript><p class="lead">{a['noscript']}</p></noscript>
+    <p id="blocked" class="lead" hidden>{a['blocked']}</p>
+    <section id="album" aria-label="{a['h']}" hidden>
       <div id="restore" role="group" aria-labelledby="restore-text" hidden>
         <p id="restore-text" role="status"></p>
         <p class="actions"><button class="yes" type="button">{a['yes']}</button> <button class="no" type="button" data-no="{a['no']}" data-close="{a['close']}">{a['no']}</button></p>
@@ -180,8 +197,8 @@ def album_box(lang):
       <p class="full" hidden></p>
       <p class="since" hidden></p>
       <p class="finished" hidden></p>
-      <p class="actions"><a class="start" href="{T[lang]['home']}">{a['start']}</a> <button id="praise" type="button" data-label="{a['praise']}" hidden>{a['praise']}</button></p>
-      {invite(up(T[lang]['dir']+'/'),lang)}
+      <p class="actions"><a class="start" href="../">{a['start']}</a> <button id="praise" type="button" data-label="{a['praise']}" hidden>{a['praise']}</button></p>
+      {invite(base,lang)}
       <details id="backup">
         <summary>{a['summary']}</summary>
         <p>{a['about']}</p>
@@ -202,23 +219,12 @@ def album_box(lang):
           </div>
         </div>
       </details>
-    </section>'''
+    </section>{groups(lang,base,' hidden')}''',('deck.js','days.js','page.js','album.js'))
 
 def overview_page(lang):
-    t=T[lang]
-    sections=''
-    for key,(name,about) in zip(KEYS,t['groups']):
-        items=''.join(f'''
-        <li data-id="{r['id']}"><a href="{slug(r[lang+'_name'])}/"><img src="{t['base']}cards/{lang}/{r['id']}.svg" alt="" width="700" height="1200" loading="lazy"><span>{html.escape(r[lang+'_name'])}</span></a></li>''' for r in rows if (r['id'].split('-')[0] if not r['id'][0].isdigit() else None)==key)
-        sections+=f'''
-    <section class="suit">
-      <h2>{name}</h2>
-      <p>{about}</p>
-      <ul class="cards">{items}
-      </ul>
-    </section>'''
-    write(lang,t['dir']+'/',t['other_dir']+'/',t['title'],t['lead'],f"""    <h1>{t['h']}</h1>
-    <p class="lead">{t['lead']}</p>{album_box(lang)}{sections}""",('deck.js','days.js','page.js','album.js'))
+    t=T[lang]; path=t['dir']+'/'; base=up(path)
+    write(lang,path,t['other_dir']+'/',t['title'],t['lead'],f"""    <h1>{t['h']}</h1>
+    <p class="lead">{t['lead']}</p>{groups(lang,base).replace(f'href="{base}{path}','href="')}""",('page.js','overview.js'))
 
 def legal_pages(lang):
     t=T[lang]
@@ -227,7 +233,7 @@ def legal_pages(lang):
         write(lang,path+'/',other+'/',f"{name}: {t['site']}",f"{name}: {t['site']}",f'    <article class="prose">\n{body}\n    </article>')
 
 def editor_page(lang):
-    t,e=T[lang],EDITOR[lang]
+    e=EDITOR[lang]; path=e['dir']+'/'; base=up(path)
     def choice(key,options): return f'''
         <fieldset class="{key}">
           <legend>{e[key]}</legend>
@@ -236,11 +242,11 @@ def editor_page(lang):
           </div>
         </fieldset>'''
     data=''.join(f' data-{k}="{html.escape(e[k])}"' for k in ('draw','draw-named','cleared','blocked','failed'))
-    write(lang,e['dir']+'/',EDITOR[OTHER[lang]]['dir']+'/',e['title'],e['lead'],f'''    <h1>{e['h']}</h1>
+    write(lang,path,EDITOR[OTHER[lang]]['dir']+'/',e['title'],e['lead'],f'''    <h1>{e['h']}</h1>
     <p class="lead">{e['lead']}</p>
     <noscript><p>{e['noscript']}</p></noscript>
     <div class="studio" hidden>
-      <div class="stage"><img id="preview" src="{t['base']}cards/back.svg" alt="{e['preview']}" width="700" height="1200"></div>
+      <div class="stage"><img id="preview" src="{base}cards/back.svg" alt="{e['preview']}" width="700" height="1200"></div>
       <form id="editor" action="../" method="get">{choice('coat',e['coats'])}{choice('pattern',e['patterns'])}{choice('hair',e['hairs'])}{choice('age',e['ages'])}{choice('eyes',e['eye'])}
         <label class="name" for="name">{e['name']}</label>
         <input type="text" id="name" name="name" maxlength="16" autocomplete="off" spellcheck="false">
@@ -289,7 +295,7 @@ def app_page(lang):
     </article>''',('deck.js','days.js','page.js','app.js'))
 
 def sitemap():
-    urls=['','en/']+[url for l in LANGS for url in (*(f'{d}/' for d in (SPREAD[l]['dir'],EDITOR[l]['dir'],APP[l]['dir'],T[l]['dir'],*(p[0] for p in PAGES[l]))),*(folder(r,l) for r in rows))]
+    urls=['','en/']+[url for l in LANGS for url in (*(f'{d}/' for d in (SPREAD[l]['dir'],EDITOR[l]['dir'],APP[l]['dir'],ALBUM[l]['dir'],T[l]['dir'],*(p[0] for p in PAGES[l]))),*(folder(r,l) for r in rows))]
     (SITE/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{HOME_URL}{u}</loc></url>\n' for u in urls)+'</urlset>\n',encoding='utf-8')
 
 def stamp():
@@ -308,6 +314,7 @@ def build():
         home_page(lang)
         spread_page(lang)
         overview_page(lang)
+        album_page(lang)
         for i in range(len(rows)): card_page(i,lang)
         editor_page(lang)
         app_page(lang)

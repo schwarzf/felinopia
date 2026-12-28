@@ -173,12 +173,8 @@ input.link { margin-top: .75rem; font-size: 1rem; }
 .pages a:last-child { justify-self: end; text-align: right; }
 
 .cards .state { display: block; color: var(--soft); font-size: .9375rem; }
-.cards .missing img { opacity: .4; }
-.cards .missing .state { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.cards li { position: relative; }
 
 #album { max-width: 38rem; margin: 0 auto; padding: 1.5rem; border: 1.5px solid var(--line); border-radius: .8rem; scroll-margin-top: 1rem; }
-#album h2 { font-size: 1.9rem; }
 #album p { margin: .5rem 0 0; }
 #album .count { color: var(--accent); font-size: 1.3rem; }
 #album .since, #album .finished { color: var(--soft); font-size: 1rem; }

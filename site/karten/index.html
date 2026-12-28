@@ -13,13 +13,11 @@
   <meta name="theme-color" content="#f1e8d4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b1222" media="(prefers-color-scheme: dark)">
   <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
-  <link rel="stylesheet" href="../assets/style.css?v=b4db167d06">
-  <script src="../assets/deck.js?v=b4db167d06" defer></script>
-  <script src="../assets/days.js?v=b4db167d06" defer></script>
-  <script src="../assets/page.js?v=b4db167d06" defer></script>
-  <script src="../assets/album.js?v=b4db167d06" defer></script>
+  <link rel="stylesheet" href="../assets/style.css?v=76efdf5814">
+  <script src="../assets/page.js?v=76efdf5814" defer></script>
+  <script src="../assets/overview.js?v=76efdf5814" defer></script>
 </head>
-<body data-base="../" data-version="b4db167d06">
+<body data-base="../" data-version="76efdf5814">
   <header>
     <a class="nav" href="../">Karte ziehen</a>
     <a href="../en/cards/" lang="en" hreflang="en">English</a>
@@ -28,41 +26,6 @@
   <main>
     <h1>Alle Karten</h1>
     <p class="lead">78 Katzen, jede mit eigener Meinung. Tippe eine an, um zu hören, was sie sagt.</p>
-    <section id="album" aria-labelledby="album-title" hidden>
-      <h2 id="album-title" tabindex="-1">Dein Album</h2>
-      <div id="restore" role="group" aria-labelledby="restore-text" hidden>
-        <p id="restore-text" role="status"></p>
-        <p class="actions"><button class="yes" type="button">Album übernehmen</button> <button class="no" type="button" data-no="Nicht übernehmen" data-close="Schließen">Nicht übernehmen</button></p>
-      </div>
-      <p class="empty">Noch ist es leer. Jeden Tag kommt deine Karte des Tages dazu, und keine wiederholt sich. Nach 78 Karten ist es voll.</p>
-      <p class="count" hidden></p>
-      <progress aria-label="Gesammelte Karten" value="0" max="78" hidden></progress>
-      <p class="full" hidden></p>
-      <p class="since" hidden></p>
-      <p class="finished" hidden></p>
-      <p class="actions"><a class="start" href="../">Karte des Tages ziehen</a> <button id="praise" type="button" data-label="Erfolg teilen" hidden>Erfolg teilen</button></p>
-      <p class="invite" hidden><a href="../app/">Als App nutzen und täglich erinnern lassen</a></p>
-      <details id="backup">
-        <summary>Album sichern oder übertragen</summary>
-        <p>Dein Album liegt nur in diesem Browser. Manche Browser löschen es, wenn du länger nicht hier warst. Mit dem Sicherungslink holst du es zurück oder nimmst es auf ein anderes Gerät mit. Er enthält deine Karten und ihr Datum.</p>
-        <div class="filled">
-          <p class="actions"><button id="save" type="button" data-label="Sicherungslink teilen">Sicherungslink teilen</button></p>
-        </div>
-        <form id="open">
-          <label for="paste">Sicherungslink einfügen</label>
-          <input type="text" id="paste" autocomplete="off" autocapitalize="off" spellcheck="false">
-          <p class="actions"><button type="submit">Album übernehmen</button></p>
-        </form>
-        <p class="hint" role="status"></p>
-        <div class="filled">
-          <p class="actions"><button id="erase" type="button">Album löschen</button></p>
-          <div id="sure" hidden>
-            <p>Wirklich löschen? Ohne Sicherungslink lässt sich dein Album nicht zurückholen.</p>
-            <p class="actions"><button id="erase-no" type="button">Behalten</button> <button id="erase-yes" type="button">Endgültig löschen</button></p>
-          </div>
-        </div>
-      </details>
-    </section>
     <section class="suit">
       <h2>Große Arkana</h2>
       <p>Die großen Themen des Lebens.</p>
@@ -172,6 +135,6 @@
       </ul>
     </section>
   </main>
-  <footer><p>Nur zur Unterhaltung. Die Katze übernimmt keine Verantwortung.</p><p><a href="../impressum/">Impressum</a> <a href="../datenschutz/">Datenschutz</a></p></footer>
+  <footer><p>Nur zur Unterhaltung. Die Katze übernimmt keine Verantwortung.</p><p><a href="../karten/">Alle Karten</a> <a href="../album/">Album</a></p><p><a href="../impressum/">Impressum</a> <a href="../datenschutz/">Datenschutz</a></p></footer>
 </body>
 </html>

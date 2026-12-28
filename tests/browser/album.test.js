@@ -3,12 +3,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { IDS, album, axeClean, calls, collect, drawFirst, eyebrow, fakeShare, heading, home, open, openAt, opened, overflow, saveMinka } from './helpers.js';
 
+const shown = (page) => page.locator('.cards li:visible');
 const albumText = (page) => page.locator('#album').innerText();
 
 test('Ein leeres Album erklärt, wie es sich füllt', async (t) => {
-  const { page, problems } = await openAt(t, '2027-01-05T08:00:00+01:00', 'karten/');
+  const { page, problems } = await openAt(t, '2027-01-05T08:00:00+01:00', 'album/');
   assert.match(await albumText(page), /Noch ist es leer/);
-  assert.equal(await page.locator('.cards .missing').count(), 0, 'leer heißt nicht: alles blass');
+  assert.equal(await shown(page).count(), 0);
+  assert.equal(await page.locator('.suit').first().isVisible(), false, 'keine leeren Gruppen');
   await page.click('#backup summary');
   assert.equal(await page.locator('#paste').isVisible(), true, 'ein gesichertes Album lässt sich hier zurückholen');
   for (const id of ['#save', '#erase']) assert.equal(await page.locator(id).isVisible(), false, id);
@@ -33,34 +35,34 @@ test('Die Karte des Tages kommt ins Album', async (t) => {
   await page.locator('#reading .today').click();
   await eyebrow(page).waitFor();
   await note.locator('a').click();
-  await page.waitForURL('**/karten/#album');
+  await page.waitForURL('**/album/');
   assert.match(await albumText(page), /1 von 78 gesammelt/);
-  assert.equal(await page.locator('.cards .owned').count(), 1);
-  assert.match(await page.locator('.cards .owned a').innerText(), new RegExp(`${title}\\s+gesammelt am 5\\. Januar`));
+  assert.equal(await shown(page).count(), 1);
+  assert.match(await shown(page).innerText(), new RegExp(`${title}\\s+gesammelt am 5\\. Januar`));
   await page.click('header [hreflang]');
-  await page.waitForURL('**/en/cards/');
+  await page.waitForURL('**/en/album/');
   assert.match(await albumText(page), /1 of 78 collected/);
   assert.deepEqual(problems, []);
 });
 
-test('Das Album zeigt gesammelte und fehlende Karten, alle bleiben erreichbar', async (t) => {
-  const { page, problems } = await openAt(t, '2027-01-27T08:00:00+01:00', 'karten/');
+test('Das Album zeigt nur gesammelte Karten, die fehlenden verrät es nicht', async (t) => {
+  const { page, problems } = await openAt(t, '2027-01-27T08:00:00+01:00', 'album/');
   await collect(page, IDS.slice(0, 23));
   await page.reload();
   assert.match(await albumText(page), /23 von 78 gesammelt/);
   assert.match(await albumText(page), /5\. Januar 2027/);
   assert.equal(await page.locator('#album progress').evaluate((bar) => bar.value / bar.max), 23 / 78);
   assert.equal(await page.locator('#album .start').isVisible(), false, 'heute ist schon gezogen');
-  const names = await page.locator('.cards a').evaluateAll((links) => links.map((link) => link.textContent.replace(/\s+/g, ' ').trim()));
-  assert.equal(names.length, 78);
-  assert.equal(names[0], 'Der Narr gesammelt am 5. Januar');
-  assert.equal(names[77], 'König der Münzen fehlt noch');
-  assert.equal(names.filter((name) => name.endsWith('fehlt noch')).length, 55);
+  assert.equal(await shown(page).count(), 23);
+  assert.equal((await shown(page).first().innerText()).replace(/\s+/g, ' ').trim(), 'Der Narr gesammelt am 5. Januar');
+  assert.doesNotMatch(await page.locator('main').innerText(), /König der Münzen|Königin der Kelche|fehlt noch/);
+  assert.deepEqual(await page.locator('.suit h2:visible').allInnerTexts(), ['Große Arkana', 'Stäbe'], 'nur Gruppen mit Karten');
   await page.clock.setFixedTime(new Date('2027-01-28T08:00:00+01:00'));
   await page.reload();
   assert.equal(await page.locator('#album .start').isVisible(), true, 'die Karte für heute wartet');
-  await page.locator('.cards .missing a').last().click();
-  await page.waitForURL('**/karten/koenig-der-muenzen/');
+  await page.locator('footer a', { hasText: 'Alle Karten' }).click();
+  await page.waitForURL('**/karten/');
+  assert.equal(await shown(page).count(), 78, 'zum Nachschlagen bleiben alle da');
   assert.deepEqual(problems, []);
 });
 
@@ -72,10 +74,10 @@ test('Mit der 78. Karte ist das Album voll, danach beginnt eine neue Runde', asy
   assert.equal((await album(page)).at(-1).id, IDS[77]);
   assert.match(await page.locator('#reading .collected').innerText(), /Alle 78 Katzen sind in deinem Album/);
   await page.locator('#reading .collected a').click();
-  await page.waitForURL('**/karten/#album');
+  await page.waitForURL('**/album/');
   assert.match(await albumText(page), /78 von 78 gesammelt/);
   assert.match(await albumText(page), /Geschafft/);
-  assert.equal(await page.locator('.cards .missing').count(), 0);
+  assert.equal(await shown(page).count(), 78);
   await axeClean(page, 'voll');
   await fakeShare(page, { clipboard: 'ok' });
   await page.click('#praise');
@@ -85,26 +87,26 @@ test('Mit der 78. Karte ist das Album voll, danach beginnt eine neue Runde', asy
   await page.goto(home);
   await drawFirst(page);
   assert.match(await page.locator('#reading .collected').innerText(), /^Neu in deinem Album: 1 von 78/);
-  await page.goto(`${home}karten/`);
+  await page.goto(`${home}album/`);
   assert.match(await albumText(page), /1 von 78 gesammelt/);
   assert.match(await albumText(page), /Volle Alben: 1/);
-  assert.equal(await page.locator('.cards .owned').count(), 1);
+  assert.equal(await shown(page).count(), 1);
   assert.equal((await album(page)).length, 79, 'die alte Runde bleibt erhalten');
   assert.deepEqual(problems, []);
 });
 
 test('Ein Sicherungslink bringt das Album auf ein anderes Gerät und überschreibt dort nichts', async (t) => {
-  const old = await openAt(t, '2027-01-27T08:00:00+01:00', 'karten/');
+  const old = await openAt(t, '2027-01-27T08:00:00+01:00', 'album/');
   await collect(old.page, IDS.slice(0, 23));
   await old.page.reload();
   await old.page.click('#backup summary');
   await fakeShare(old.page, { share: 'ok' });
   await old.page.click('#save');
   const [[, link]] = await calls(old.page);
-  assert.ok(link.startsWith(`${home}karten/#album=`), link);
+  assert.ok(link.startsWith(`${home}album/#album=`), link);
 
   // Das neue Gerät hat schon zwei Tage, einen davon mit einer anderen Karte.
-  const { page, problems } = await openAt(t, '2027-01-27T08:00:00+01:00', 'karten/');
+  const { page, problems } = await openAt(t, '2027-01-27T08:00:00+01:00', 'album/');
   const mine = [{ date: '2027-01-26', id: 'muenzen-14' }, { date: '2027-01-27', id: 'muenzen-13' }];
   await page.evaluate((entries) => localStorage.setItem('katzentarot-album', JSON.stringify(entries)), mine);
   await page.goto('about:blank');
@@ -131,7 +133,7 @@ test('Ein Sicherungslink bringt das Album auf ein anderes Gerät und überschrei
   assert.equal(await heading(page), 'Königin der Münzen', 'die heutige Karte bleibt die eigene');
 
   // Noch einmal über das Feld, wie in der App auf dem Startbildschirm
-  await page.goto(`${home}karten/`);
+  await page.goto(`${home}album/`);
   await page.click('#backup summary');
   await page.fill('#paste', `  ${link} `);
   await page.click('#open button');
@@ -141,7 +143,7 @@ test('Ein Sicherungslink bringt das Album auf ein anderes Gerät und überschrei
 });
 
 test('Ein leeres Gerät kann ein Album aus dem Link übernehmen, auch mitten auf der Seite', async (t) => {
-  const { page } = await openAt(t, '2027-01-27T08:00:00+01:00', 'en/cards/');
+  const { page } = await openAt(t, '2027-01-27T08:00:00+01:00', 'en/album/');
   await collect(page, IDS);
   const link = await page.evaluate(() => window.Days.toLink());
   await page.evaluate(() => localStorage.clear());
@@ -152,8 +154,25 @@ test('Ein leeres Gerät kann ein Album aus dem Link übernehmen, auch mitten auf
   assert.equal((await album(page)).length, 78);
 });
 
+test('Alte Links zum Album in der Übersicht führen zum neuen Album', async (t) => {
+  for (const [old, now] of [['karten/', 'album/'], ['en/cards/', 'en/album/']]) {
+    const { page, problems } = await openAt(t, '2027-01-27T08:00:00+01:00', now);
+    await collect(page, IDS.slice(0, 4));
+    const link = await page.evaluate(() => window.Days.toLink());
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(`${home}${old}${link}`);
+    await page.waitForURL(`**/${now}#album=*`);
+    await page.click('#restore .yes');
+    assert.equal((await album(page)).length, 4);
+    await page.goto(`${home}${old}#album`);
+    await page.waitForURL(`${home}${now}`);
+    assert.equal(await shown(page).count(), 4);
+    assert.deepEqual(problems, []);
+  }
+});
+
 test('Kaputte Sicherungslinks ändern nichts und sagen, was los ist', async (t) => {
-  const { page, problems } = await openAt(t, '2027-01-27T08:00:00+01:00', 'karten/');
+  const { page, problems } = await openAt(t, '2027-01-27T08:00:00+01:00', 'album/');
   await collect(page, IDS.slice(0, 3));
   await page.reload();
   const good = await page.evaluate(() => window.Days.toLink());
@@ -166,7 +185,7 @@ test('Kaputte Sicherungslinks ändern nichts und sagen, was los ist', async (t) 
     assert.equal(await page.locator('#restore').isVisible(), false);
   }
   await page.goto('about:blank');
-  await page.goto(`${home}karten/${good.slice(0, -2)}`);
+  await page.goto(`${home}album/${good.slice(0, -2)}`);
   assert.match(await page.locator('#restore').innerText(), /unvollständig/);
   assert.equal(await page.locator('#restore .yes').isVisible(), false);
   assert.deepEqual(await album(page), before3);
@@ -174,7 +193,7 @@ test('Kaputte Sicherungslinks ändern nichts und sagen, was los ist', async (t) 
 });
 
 test('Das Album lässt sich erst nach einer Rückfrage löschen', async (t) => {
-  const { page, problems } = await openAt(t, '2027-01-07T08:00:00+01:00', 'karten/');
+  const { page, problems } = await openAt(t, '2027-01-07T08:00:00+01:00', 'album/');
   await collect(page, IDS.slice(0, 3));
   await saveMinka(page);
   await page.reload();
@@ -186,27 +205,31 @@ test('Das Album lässt sich erst nach einer Rückfrage löschen', async (t) => {
   await page.click('#erase-yes');
   assert.equal(await album(page), null);
   assert.match(await albumText(page), /Noch ist es leer/);
-  assert.equal(await page.locator('.cards .missing, .cards .owned').count(), 0);
+  assert.equal(await shown(page).count(), 0);
   assert.notEqual(await page.evaluate(() => localStorage.getItem('cat')), null, 'die eigene Katze bleibt');
   assert.deepEqual(problems, []);
 });
 
-test('Ohne Speicher oder JavaScript bleibt die Übersicht vollständig', async (t) => {
+test('Ohne Speicher oder JavaScript sagt das Album, woran es liegt', async (t) => {
   const { page, problems } = await open(t, '');
   await page.addInitScript(() => {
     for (const method of ['getItem', 'setItem', 'removeItem']) Storage.prototype[method] = () => { throw new DOMException('gesperrt', 'SecurityError'); };
   });
-  await page.goto(`${home}karten/`);
+  await page.goto(`${home}album/`);
   assert.equal(await page.locator('#album').isVisible(), false);
-  assert.equal(await page.locator('.cards a').count(), 78);
+  assert.match(await page.locator('main').innerText(), /erlaubt das Speichern nicht/);
+  await axeClean(page, 'gesperrt');
+  await page.goto(`${home}karten/`);
+  assert.equal(await shown(page).count(), 78);
   assert.deepEqual(problems, []);
-  const plain = await open(t, 'karten/', { javaScriptEnabled: false });
-  assert.equal(await plain.page.locator('#album').isVisible(), false);
-  assert.equal(await plain.page.locator('.cards a').count(), 78);
+  const plain = await open(t, 'album/', { javaScriptEnabled: false });
+  assert.match(await plain.page.locator('main').innerText(), /JavaScript/);
+  await plain.page.goto(`${home}karten/`);
+  assert.equal(await shown(plain.page).count(), 78);
 });
 
 test('Album: barrierefrei und schmal genug fürs Handy', async (t) => {
-  for (const [path, colorScheme] of [['karten/', 'dark'], ['en/cards/', 'light']]) {
+  for (const [path, colorScheme] of [['album/', 'dark'], ['en/album/', 'light']]) {
     const { page, problems } = await openAt(t, '2027-01-27T08:00:00+01:00', path, { colorScheme, viewport: { width: 320, height: 740 } });
     await collect(page, IDS.slice(0, 23));
     await page.reload();
