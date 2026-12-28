@@ -63,11 +63,13 @@ Dabei gilt:
 **Ziel:** Niemand verliert nach Wochen sein Album. Gehört zeitlich direkt zu Punkt 2.
 
 - Ein Sicherungslink enthält das Album hinter dem `#`, wie heute schon die eigene Katze. Auf einem anderen Gerät geöffnet, stellt er es nach einer Rückfrage wieder her.
+- Das Album hat zusätzlich ein Feld zum Einfügen des Sicherungslinks. So kommt es auch in die App auf dem Startbildschirm (Punkt 4).
 - Beim Wiederherstellen werden beide Alben zusammengeführt, nichts wird überschrieben.
 
 **Zu beachten**
 
-- Safari kann solche Daten löschen, wenn man die Website während sieben Tagen Safari-Nutzung nicht öffnet. So hat WebKit es 2020 angekündigt. Für Web-Apps auf dem Startbildschirm soll eine eigene Zählung gelten. Vor der Umsetzung am aktuellen Stand und auf einem iPhone prüfen.
+- Safari löscht solche Daten nach sieben Tagen Safari-Nutzung ohne Besuch der Website. Web-Apps auf dem Startbildschirm sind davon ausgenommen ([WebKit: Tracking Prevention](https://webkit.org/tracking-prevention/), abgerufen am 28. Dezember 2026).
+- Web-Apps auf dem Startbildschirm haben laut derselben Quelle einen eigenen Speicher, getrennt von Safari. Ein in Safari begonnenes Album erscheint dort also nicht von selbst.
 - Eine eigene Domain wäre für den Browser eine neue Website. Vor einem Umzug braucht es einen Weg, Album und Katze mitzunehmen.
 
 ## 4. App auf dem Startbildschirm und Erinnerung
@@ -75,6 +77,7 @@ Dabei gilt:
 **Ziel:** Die Seite ist morgens einen Tipp entfernt.
 
 - Name, Symbol und Farben für den Startbildschirm hinterlegen (Web-App-Manifest), dazu eine kurze Anleitung für iPhone und Android.
+- Die Anleitung führt auch durch den Umzug des Albums in die App (Punkt 3).
 - Ein täglicher Kalendereintrag zum Herunterladen (`.ics`) mit wählbarer Uhrzeit. Er erinnert ohne Konto und ohne Server.
 - Beides erst anbieten, wenn jemand etwa drei Karten gesammelt hat, und nie als Fenster über der Karte.
 
