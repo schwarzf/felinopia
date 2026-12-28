@@ -7,12 +7,15 @@ Adresse: https://schwarzf.github.io/katzentarot/ (Englisch: `/en/`)
 ## Aufbau
 
 - `site/`: die fertige Website. Jeder Push auf `main` veröffentlicht diesen Ordner über GitHub Pages.
-- `data/cards.tsv`: Namen, Katzenspruch und Deutung aller 78 Karten in beiden Sprachen (Tabulator-getrennt).
+- `data/cards.tsv`: Namen und Texte aller 78 Karten in beiden Sprachen (Tabulator-getrennt): Katzenspruch, Kurzdeutung, Bildbeschreibung, ausführliche Deutung und eine Frage.
 - `tools/`: zeichnet die Karten. `kit.py` enthält Posen, Fellfarben, Symbole und Kulissen, `majors.py` die großen und `minors.py` die kleinen Arkana.
 - `tools/legal.py`: Impressum und Datenschutzerklärung. Die Angaben des Betreibers stehen in `data/operator.json`. Neue Funktionen, die Daten speichern oder übertragen, gehören auch dort hinein.
-- `site/assets/app.js`: Karten ziehen und Hell-Dunkel-Umschalter.
+- `site/assets/app.js`: Karten ziehen, teilen und Hell-Dunkel-Umschalter.
+- `site/assets/cat.js`: die eigene Katze (Farben, Muster, Speicher, Link). Sie färbt die Vorlagen aus `site/cards/own/` im Browser ein. Welche Katze einer Karte ersetzt wird, steht unter `MAIN` in `majors.py` und `minors.py`.
+- `site/assets/editor.js`: die Seite „Meine Katze“. Ihre Texte stehen unter `EDITOR` in `tools/build.py`.
+- `tests/`: Prüfungen ohne Browser (`unit`) und im Browser (`browser`).
 
-Erzeugt und nicht von Hand zu ändern: `site/cards/`, `site/assets/deck.js`, `site/sitemap.xml`, `site/karten/`, `site/en/cards/` sowie Impressum und Datenschutzerklärung in beiden Sprachen. Nach einer Änderung an `data/` oder `tools/` neu bauen und mit einchecken:
+Erzeugt und nicht von Hand zu ändern: `site/cards/`, `site/assets/deck.js`, `site/assets/letters.json`, `site/meine-katze/`, `site/en/my-cat/`, `site/sitemap.xml`, `site/karten/`, `site/en/cards/` sowie Impressum und Datenschutzerklärung in beiden Sprachen. Nach einer Änderung an `data/` oder `tools/` neu bauen und mit einchecken:
 
 ```bash
 pip install -r tools/requirements.txt
@@ -28,8 +31,24 @@ Lokal ansehen:
 python3 -m http.server -d site 8000
 ```
 
+## Tests
+
+ESLint, Tests und ein Abgleich der gebauten Dateien laufen bei jedem Push. Schlägt etwas fehl, wird nicht veröffentlicht. Lokal:
+
+```bash
+npm ci
+```
+
+```bash
+npm test
+```
+
+Fehlt der Browser dafür, einmalig `npx playwright install chromium` ausführen.
+
 ## Stand
 
 Alle 78 Karten sind da. Impressum und Datenschutzerklärung sind online. Seit dem 28. Dezember 2026 ist die Seite vom Betreiber für Suchmaschinen freigegeben.
 
-Gespeichert wird nur die Wahl zwischen hell und dunkel, und zwar im Browser. Die Schrift Federo steht unter der SIL Open Font License und wird mitgeliefert.
+Besucher können ihre eigene Katze zusammenstellen, sie ersetzt dann auf jeder Karte die Hauptkatze.
+
+Gespeichert werden nur die Wahl zwischen hell und dunkel und die eigene Katze, und zwar im Browser. Beim Teilen stehen Karte und Katze im Link hinter dem `#`. Die Schrift Federo steht unter der SIL Open Font License und wird mitgeliefert.

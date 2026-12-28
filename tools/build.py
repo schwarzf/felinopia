@@ -1,6 +1,9 @@
 """Baut Kartenbilder, Kartendaten und alle Unterseiten. Aufruf: python3 tools/build.py"""
 import csv,html,json
 from basis import ROOT,card,rueckseite,face_icon
+import majors,minors
+from basis import _font,_glyphs,_cmap,_upm,SVGPathPen
+from kit import COATS,OWN
 from majors import MAJORS
 from minors import MINORS
 from legal import PAGES
@@ -14,9 +17,27 @@ assert all(all(r.values()) for r in rows), 'Es fehlt ein Text'
 for r in rows:
     num,draw,top=art[r['id']]; picture=draw()
     for lang in ('de','en'): (SITE/f'cards/{lang}/{r["id"]}.svg').write_text(card(num,r[f'{lang}_name'],picture,top),encoding='utf-8')
+
+# Vorlagen für die eigene Katze: ohne Titel, mit umfärbbarer Hauptkatze
+def with_own(coat,draw):
+    saved,COATS[coat]=COATS[coat],OWN
+    try: picture=draw()
+    finally: COATS[coat]=saved
+    assert 'var(--f)' in picture, f'Hauptkatze fehlt: {coat}'
+    return picture
+MAIN=majors.MAIN|minors.MAIN
+(SITE/'cards/own').mkdir(parents=True,exist_ok=True)
+for r in rows:
+    num,draw,top=art[r['id']]
+    (SITE/f'cards/own/{r["id"]}.svg').write_text(card(num,'',with_own(MAIN[r['id']],draw),top,title=False),encoding='utf-8')
+(SITE/'cards/own/preview.svg').write_text(card('','',with_own('calico',majors.preview),'<g/>',title=False),encoding='utf-8')
+# Kartenschrift als Umrisse, damit der Name der eigenen Katze auf die Karte kann
+def outline(c):
+    glyph=_glyphs[_cmap[c]]; pen=SVGPathPen(_glyphs,lambda v:f'{v:.0f}'); glyph.draw(pen); return [glyph.width,pen.getCommands()]
+(SITE/'assets/letters.json').write_text(json.dumps({'upm':_upm,'glyphs':{chr(c):outline(c) for c in sorted(_cmap) if c>=32}},ensure_ascii=False,separators=(',',':')),encoding='utf-8')
 (SITE/'cards/back.svg').write_text(rueckseite(),encoding='utf-8')
 (SITE/'assets/favicon.svg').write_text(face_icon(),encoding='utf-8')
-deck=[{'id':r['id'],**{l:[r[f'{l}_{k}'] for k in ('name','quote','meaning')] for l in ('de','en')}} for r in rows]
+deck=[{'id':r['id'],**{l:[r[f'{l}_{k}'] for k in ('name','quote','meaning','image','detail','question')] for l in ('de','en')}} for r in rows]
 (SITE/'assets/deck.js').write_text('// Erzeugt aus data/cards.tsv, nicht von Hand ändern.\nwindow.DECK = '+json.dumps(deck,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf-8')
 
 T={
@@ -25,10 +46,25 @@ T={
  'en':dict(dir='en/cards',base='../../',home='../',other_dir='karten',site='Cat Tarot',imprint='Legal notice',privacy='Privacy',other_lang='de',other_name='Deutsch',title='All 78 cards: Cat Tarot',h='All cards',lead='78 cats, each with an opinion of its own. Tap one to hear what it says.',draw='Draw a card',foot='For entertainment only. The cat accepts no responsibility.',
   groups=(('Major Arcana','The big themes of life.'),('Wands','Drive, ideas and running about at night. The wand is a feather toy.'),('Cups','Feelings, closeness and full bowls of milk.'),('Swords','Thoughts, arguments and plain speaking.'),('Pentacles','Daily life, work and possessions. Mostly possessions.'))),
 }
-def write(lang,folder,other,title,description,main):
+DOTS=dict(ginger='#d8803a',cream='#ecc48c',brown='#94714c',grey='#a5acb8',black='#1b2438',white='#f7f0e2')
+EYE_DOTS=dict(green='#7fae72',yellow='#e8c04f',copper='#c9742e',blue='#5fa3d0',odd='linear-gradient(90deg,#e2b750 50%,#5fa3d0 50%)')
+EDITOR={
+ 'de':{'dir':'meine-katze','title':'Deine Katze als Tarotkarte: Katzentarot','h':'Deine Katze im Tarot','lead':'Stell deine Katze zusammen. Danach spielt sie auf den Karten die Hauptrolle.','noscript':'Für die eigene Katze braucht diese Seite JavaScript.','preview':'Vorschau deiner Katze',
+  'coat':'Fell','coats':dict(ginger='Rot',cream='Creme',brown='Braun',grey='Grau',black='Schwarz',white='Weiß'),
+  'pattern':'Muster','patterns':dict(plain='Einfarbig',bib='Weiße Brust',tabby='Getigert',tabbybib='Getigert mit Weiß',patches='Gescheckt',calico='Dreifarbig',mask='Dunkles Gesicht'),
+  'eyes':'Augen','eye':dict(green='Grün',yellow='Gelb',copper='Kupfer',blue='Blau',odd='Zwei Farben'),
+  'name':'Name','draw':'Karte ziehen','draw-named':'Mit {name} ziehen','clear':'Katze löschen','cleared':'Deine Katze ist gelöscht.','blocked':'Dein Browser erlaubt das Speichern nicht. Deine Katze kann deshalb nicht auf die Karten.','failed':'Die Vorschau lädt gerade nicht. Prüf deine Internetverbindung und wähle noch einmal.','hint':'Deine Katze wird nur in diesem Browser gespeichert. Wenn du eine Karte teilst, stehen Aussehen und Name im Link.'},
+ 'en':{'dir':'en/my-cat','title':'Your cat as a tarot card: Cat Tarot','h':'Your cat in the tarot','lead':'Put your cat together. It will then play the leading role on the cards.','noscript':'This page needs JavaScript to create your cat.','preview':'Preview of your cat',
+  'coat':'Coat','coats':dict(ginger='Ginger',cream='Cream',brown='Brown',grey='Grey',black='Black',white='White'),
+  'pattern':'Pattern','patterns':dict(plain='Plain',bib='White chest',tabby='Tabby',tabbybib='Tabby and white',patches='Patches',calico='Calico',mask='Dark face'),
+  'eyes':'Eyes','eye':dict(green='Green',yellow='Yellow',copper='Copper',blue='Blue',odd='Two colours'),
+  'name':'Name','draw':'Draw a card','draw-named':'Draw with {name}','clear':'Delete cat','cleared':'Your cat has been deleted.','blocked':'Your browser does not allow saving, so your cat cannot appear on the cards.','failed':'The preview is not loading. Check your internet connection and choose again.','hint':'Your cat is stored in this browser only. If you share a card, its looks and name are part of the link.'},
+}
+def write(lang,folder,other,title,description,main,scripts=(),data=''):
     """Schreibt eine Unterseite mit gemeinsamem Kopf und Fuß."""
     t=T[lang]; base='../'*(folder.count('/')+1); home=base+('en/' if lang=='en' else '')
     de,en=(folder,other) if lang=='de' else (other,folder)
+    scripts=''.join(f'<script src="{base}assets/{s}" defer></script>\n  ' for s in scripts)
     out=SITE/folder; out.mkdir(parents=True,exist_ok=True)
     (out/'index.html').write_text(f'''<!doctype html>
 <html lang="{lang}">
@@ -42,9 +78,9 @@ def write(lang,folder,other,title,description,main):
   <link rel="icon" href="{base}assets/favicon.svg" type="image/svg+xml">
   <script>try{{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}}catch(e){{}}</script>
   <link rel="stylesheet" href="{base}assets/style.css">
-  <script src="{base}assets/app.js" defer></script>
+  {scripts}<script src="{base}assets/app.js" defer></script>
 </head>
-<body data-base="{base}">
+<body data-base="{base}"{data}>
   <header>
     <a class="nav" href="{home}">{t['draw']}</a>
     <a href="{base}{other}/" lang="{t['other_lang']}" hreflang="{t['other_lang']}">{t['other_name']}</a>
@@ -76,6 +112,27 @@ for lang,t in T.items():
     for folder,body,other in PAGES[lang]:
         name=body[4:body.index('</h1>')]
         write(lang,folder,other,f"{name}: {t['site']}",f"{name}: {t['site']}",f'    <article class="prose">\n{body}\n    </article>')
-urls=['','en/']+[f'{d}/' for l in T for d in (T[l]['dir'],*(p[0] for p in PAGES[l]))]
+    e=EDITOR[lang]; choice=lambda key,options,dots=None: f'''
+        <fieldset>
+          <legend>{e[key]}</legend>
+          <div class="options">'''+''.join(f'''
+            <label><input type="radio" name="{key}" value="{v}">{f'<i style="background:{dots[v]}"></i>' if dots else ''}{label}</label>''' for v,label in options.items())+'''
+          </div>
+        </fieldset>'''
+    data=''.join(f' data-{k}="{html.escape(e[k])}"' for k in ('draw','draw-named','cleared','blocked','failed'))
+    write(lang,e['dir'],EDITOR['en' if lang=='de' else 'de']['dir'],e['title'],e['lead'],f'''    <h1>{e['h']}</h1>
+    <p class="lead">{e['lead']}</p>
+    <noscript><p>{e['noscript']}</p></noscript>
+    <div class="studio" hidden>
+      <img id="preview" src="{t['base'] if lang=='en' else '../'}cards/back.svg" alt="{e['preview']}" width="700" height="1200">
+      <form id="editor" action="../" method="get">{choice('coat',e['coats'],DOTS)}{choice('pattern',e['patterns'])}{choice('eyes',e['eye'],EYE_DOTS)}
+        <label class="name" for="name">{e['name']}</label>
+        <input type="text" id="name" name="name" maxlength="16" autocomplete="off" spellcheck="false">
+        <p class="actions"><button type="submit">{e['draw']}</button> <button type="button" id="clear" hidden>{e['clear']}</button></p>
+        <p class="hint" id="status" role="status"></p>
+        <p class="hint">{e['hint']}</p>
+      </form>
+    </div>''',('cat.js','editor.js'),data)
+urls=['','en/']+[f'{d}/' for l in T for d in (EDITOR[l]['dir'],T[l]['dir'],*(p[0] for p in PAGES[l]))]
 (SITE/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>https://schwarzf.github.io/katzentarot/{u}</loc></url>\n' for u in urls)+'</urlset>\n',encoding='utf-8')
 print(f'{len(rows)} Karten in 2 Sprachen gebaut')

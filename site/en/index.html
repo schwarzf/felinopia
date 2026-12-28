@@ -11,6 +11,7 @@
   <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
   <link rel="stylesheet" href="../assets/style.css">
   <script src="../assets/deck.js" defer></script>
+  <script src="../assets/cat.js" defer></script>
   <script src="../assets/app.js" defer></script>
 </head>
 <body data-base="../">
@@ -35,9 +36,16 @@
         <h2 tabindex="-1"></h2>
         <blockquote></blockquote>
         <p class="meaning"></p>
-        <button id="again" type="button">Shuffle again</button>
+        <p class="actions"><button id="share" type="button">Share card</button> <button id="again" type="button">Shuffle again</button></p>
+        <h3>In the picture</h3>
+        <p class="image"></p>
+        <h3>Meaning</h3>
+        <p class="detail"></p>
+        <h3>A question for you</h3>
+        <p class="question"></p>
       </div>
     </section>
+    <p class="own"><span id="who"></span> <a id="make" href="my-cat/">Draw with your own cat</a></p>
   </main>
   <footer><p>For entertainment only. The cat accepts no responsibility.</p><p><a href="legal-notice/">Legal notice</a> <a href="privacy/">Privacy</a></p></footer>
 </body>

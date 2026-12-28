@@ -11,6 +11,7 @@
   <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
   <link rel="stylesheet" href="assets/style.css">
   <script src="assets/deck.js" defer></script>
+  <script src="assets/cat.js" defer></script>
   <script src="assets/app.js" defer></script>
 </head>
 <body data-base="">
@@ -35,9 +36,16 @@
         <h2 tabindex="-1"></h2>
         <blockquote></blockquote>
         <p class="meaning"></p>
-        <button id="again" type="button">Neu mischen</button>
+        <p class="actions"><button id="share" type="button">Karte teilen</button> <button id="again" type="button">Neu mischen</button></p>
+        <h3>Im Bild</h3>
+        <p class="image"></p>
+        <h3>Bedeutung</h3>
+        <p class="detail"></p>
+        <h3>Frage an dich</h3>
+        <p class="question"></p>
       </div>
     </section>
+    <p class="own"><span id="who"></span> <a id="make" href="meine-katze/">Mit der eigenen Katze ziehen</a></p>
   </main>
   <footer><p>Nur zur Unterhaltung. Die Katze übernimmt keine Verantwortung.</p><p><a href="impressum/">Impressum</a> <a href="datenschutz/">Datenschutz</a></p></footer>
 </body>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deine Katze als Tarotkarte: Katzentarot</title>
+  <meta name="description" content="Stell deine Katze zusammen. Danach spielt sie auf den Karten die Hauptrolle.">
+  <link rel="alternate" hreflang="de" href="https://schwarzf.github.io/katzentarot/meine-katze/">
+  <link rel="alternate" hreflang="en" href="https://schwarzf.github.io/katzentarot/en/my-cat/">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/cat.js" defer></script>
+  <script src="../assets/editor.js" defer></script>
+  <script src="../assets/app.js" defer></script>
+</head>
+<body data-base="../" data-draw="Karte ziehen" data-draw-named="Mit {name} ziehen" data-cleared="Deine Katze ist gelöscht." data-blocked="Dein Browser erlaubt das Speichern nicht. Deine Katze kann deshalb nicht auf die Karten." data-failed="Die Vorschau lädt gerade nicht. Prüf deine Internetverbindung und wähle noch einmal.">
+  <header>
+    <a class="nav" href="../">Karte ziehen</a>
+    <a href="../en/my-cat/" lang="en" hreflang="en">English</a>
+    <button id="theme" type="button" hidden></button>
+  </header>
+  <main>
+    <h1>Deine Katze im Tarot</h1>
+    <p class="lead">Stell deine Katze zusammen. Danach spielt sie auf den Karten die Hauptrolle.</p>
+    <noscript><p>Für die eigene Katze braucht diese Seite JavaScript.</p></noscript>
+    <div class="studio" hidden>
+      <img id="preview" src="../cards/back.svg" alt="Vorschau deiner Katze" width="700" height="1200">
+      <form id="editor" action="../" method="get">
+        <fieldset>
+          <legend>Fell</legend>
+          <div class="options">
+            <label><input type="radio" name="coat" value="ginger"><i style="background:#d8803a"></i>Rot</label>
+            <label><input type="radio" name="coat" value="cream"><i style="background:#ecc48c"></i>Creme</label>
+            <label><input type="radio" name="coat" value="brown"><i style="background:#94714c"></i>Braun</label>
+            <label><input type="radio" name="coat" value="grey"><i style="background:#a5acb8"></i>Grau</label>
+            <label><input type="radio" name="coat" value="black"><i style="background:#1b2438"></i>Schwarz</label>
+            <label><input type="radio" name="coat" value="white"><i style="background:#f7f0e2"></i>Weiß</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Muster</legend>
+          <div class="options">
+            <label><input type="radio" name="pattern" value="plain">Einfarbig</label>
+            <label><input type="radio" name="pattern" value="bib">Weiße Brust</label>
+            <label><input type="radio" name="pattern" value="tabby">Getigert</label>
+            <label><input type="radio" name="pattern" value="tabbybib">Getigert mit Weiß</label>
+            <label><input type="radio" name="pattern" value="patches">Gescheckt</label>
+            <label><input type="radio" name="pattern" value="calico">Dreifarbig</label>
+            <label><input type="radio" name="pattern" value="mask">Dunkles Gesicht</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Augen</legend>
+          <div class="options">
+            <label><input type="radio" name="eyes" value="green"><i style="background:#7fae72"></i>Grün</label>
+            <label><input type="radio" name="eyes" value="yellow"><i style="background:#e8c04f"></i>Gelb</label>
+            <label><input type="radio" name="eyes" value="copper"><i style="background:#c9742e"></i>Kupfer</label>
+            <label><input type="radio" name="eyes" value="blue"><i style="background:#5fa3d0"></i>Blau</label>
+            <label><input type="radio" name="eyes" value="odd"><i style="background:linear-gradient(90deg,#e2b750 50%,#5fa3d0 50%)"></i>Zwei Farben</label>
+          </div>
+        </fieldset>
+        <label class="name" for="name">Name</label>
+        <input type="text" id="name" name="name" maxlength="16" autocomplete="off" spellcheck="false">
+        <p class="actions"><button type="submit">Karte ziehen</button> <button type="button" id="clear" hidden>Katze löschen</button></p>
+        <p class="hint" id="status" role="status"></p>
+        <p class="hint">Deine Katze wird nur in diesem Browser gespeichert. Wenn du eine Karte teilst, stehen Aussehen und Name im Link.</p>
+      </form>
+    </div>
+  </main>
+  <footer><p>Nur zur Unterhaltung. Die Katze übernimmt keine Verantwortung.</p><p><a href="../impressum/">Impressum</a> <a href="../datenschutz/">Datenschutz</a></p></footer>
+</body>
+</html>

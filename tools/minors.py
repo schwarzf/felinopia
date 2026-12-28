@@ -57,7 +57,7 @@ def c10():
     return o+cat('back','ginger',246,1000,.95)+cat('back','grey',454,1000,.95,tail=-1)+cat('back','calico',350,1030,.5)
 # Schwerter: Denken und Streit
 def s1(): return fill('#a7b2cc')+rays('#b1bbd3','#a2adc8',350,330)+mountains(860,'#6d7a9c')+handcloud(350,850,at(SWORD,0,-250,3.1))+crown(350,340,1.5)+''.join(at(p("M0,0 C12,-22 34,-24 46,-10 C32,8 12,8 0,0Z",S,I,3),350+m*(66+i*18),330+i*34,m if m>0 else 1,(20 if m>0 else 180)) for i in range(3) for m in(1,-1))
-def s2(): return night(22,36,520)+crescent(530,260,52)+water(640,'#3f6494')+rect(150,850,400,70,'#8d93a8')+rect(40,916,620,130,'#646c88')+cat('sit','white',350,854,1.12,eyes='blind',tail=0,L=(-44,-168),R_=(44,-168))+at(SWORD,236,560,2.2,-38)+at(SWORD,464,560,2.2,38)+''.join(ci(x,690,24,COATS['white']['f'],I,4) for x in(304,396))
+def s2(): return night(22,36,520)+crescent(530,260,52)+water(640,'#3f6494')+rect(150,850,400,70,'#8d93a8')+rect(40,916,620,130,'#646c88')+cat('sit','white',350,854,1.12,eyes='blind',tail=0,L=(-44,-168),R_=(44,-168))+at(SWORD,236,560,2.2,-38)+at(SWORD,464,560,2.2,38)+''.join(ci(x,690,24,pawc(COATS['white']),ink(COATS['white']),4) for x in(304,396))
 def s3():
     o=fill('#7c86a6')+''.join(p(f"M{x},{y} l-12,42",s='#b7c0d8',w=3.5) for r in[random.Random(6)] for x,y in((r.randint(70,640),r.randint(330,940)) for _ in range(50)))
     o+=cloud(170,300,1.7,'#9aa4c0')+cloud(520,290,1.7,'#9aa4c0')+cloud(350,260,1.8,'#a9b3cc')
@@ -78,7 +78,7 @@ def p2():
     d="M350,770 C290,650 170,670 170,770 C170,870 290,890 350,770 C410,650 530,670 530,770 C530,870 410,890 350,770Z"
     return fill('#c9d8c0')+water(700,'#5f8fa3')+ship(130,736,1)+ship(576,726,.8)+ground(860,'#c9b27c')+cat('stand','ginger',350,980,1.08,L=(-140,-190),R_=(140,-190),eyes='right')+p(d,s=I,w=22)+p(d,s='#7fa06c',w=13)+at(COIN,190,770,1.45)+at(COIN,510,770,1.45)
 def p3(): return fill('#a9ab9a')+''.join(p(f"M50,{y}H650",s='#9a9c8b',w=4) for y in range(170,900,56))+p("M150,900 V460 Q350,190 550,460 V900Z",'#5a6488',I,6)+many(COIN,((350,376),(270,480),(430,480)),1.35)+rect(40,890,620,160,'#8d8577')+cat('stand','grey',350,910,.82,robe='#8a6242',R_=(100,-250,at(p("M0,40V-20",s='#7a5a3d',w=11)+rect(-28,-46,56,28,'#a5acb8',I,4,4),0,0)))+cat('back','white',160,1020,1.05)+cat('back','ginger',540,1020,1.05,tail=-1)
-def p4(): return field('#c7cfae','#9aa988','#8a8f7c',760)+''.join(rect(x,y,w,770-y,'#b7b09c',I,3)+rect(x+w/2-7,y+24,14,20,'#f3dfa8',I,2) for x,y,w in((66,610,60),(134,560,50),(516,570,56),(580,620,60)))+rect(150,930,400,90,'#8d8577')+cat('sit','brown',350,934,1.18,eyes='half',tail=0,L=(-46,-150),R_=(46,-150))+at(COIN,350,766,1.6)+''.join(ci(x,780,22,COATS['brown']['f'],I,4) for x in(288,412))+at(COIN,350,452,1.15)+many(COIN,((190,960),(510,960)),1.2)
+def p4(): return field('#c7cfae','#9aa988','#8a8f7c',760)+''.join(rect(x,y,w,770-y,'#b7b09c',I,3)+rect(x+w/2-7,y+24,14,20,'#f3dfa8',I,2) for x,y,w in((66,610,60),(134,560,50),(516,570,56),(580,620,60)))+rect(150,930,400,90,'#8d8577')+cat('sit','brown',350,934,1.18,eyes='half',tail=0,L=(-46,-150),R_=(46,-150))+at(COIN,350,766,1.6)+''.join(ci(x,780,22,pawc(COATS['brown']),ink(COATS['brown']),4) for x in(288,412))+at(COIN,350,452,1.15)+many(COIN,((190,960),(510,960)),1.2)
 def p5(): return night(9,0)+''.join(ci(r.randint(60,640),r.randint(130,1000),r.choice((3,4,6)),'#fffdf8') for r in[random.Random(2)] for _ in range(80))+rect(190,170,320,500,'#4a5474',I,5)+p("M226,640 V360 Q350,190 474,360 V640Z",'#f3cf7a',I,6)+p("M350,276V640 M226,420H474 M226,530H474",s=I,w=5)+many(COIN,((350,330),(288,446),(412,446),(288,564),(412,564)),1.05)+p("M50,820 C200,780 460,790 650,816 V1042 H50Z",'#eef0f2',I,4)+cat('walk','grey',196,950,.82,eyes='half')+cat('walk','calico',508,1012,.58,eyes='half')+p("M278,822 q36,22 84,4 l4,20 q-46,20 -92,-4Z",'#c0463f',I,3)
 def p6(): return field('#dbd6a8','#a3b98a','#86a56c',760)+cat('stand','siamese',350,900,1.08,robe='#7b4a78',L=(-116,-270,at(scales(.8),0,14)),R_=(110,-190,at(COIN,0,18,.8)))+many(COIN,((110,300),(200,240),(500,240),(590,300),(350,230)),1.05)+cat('back','ginger',160,1030,.86)+cat('back','black',540,1030,.86,tail=-1)
 def p7():
@@ -139,3 +139,8 @@ MINORS=[]
 for su,q in SUITS.items():
     for i,fn in enumerate(PIPS[su]): MINORS.append((f'{su}-{i+1:02d}',ROMAN[i],fn,None))
     for i,fn in enumerate((page,knight,queen,king)): MINORS.append((f'{su}-{i+11}','',(lambda fn=fn,q=q,su=su:fn(q,su)),{'staebe':at(FEATHERS,350,104,.6),'kelche':at(CUP,350,73,.6),'schwerter':at(SWORD,350,76,.5,90),'muenzen':at(COIN,350,73,.58)}[su]))
+
+# Fell der Hauptkatze: Sie wird durch die eigene Katze ersetzt.
+MAIN={}
+for su,line in {'staebe':'white ginger calico ginger grey cream brown ginger grey brown','kelche':'white white calico grey white ginger black ginger cream ginger','schwerter':'white white black grey ginger brown grey siamese black cream','muenzen':'white ginger grey brown grey siamese white brown calico grey'}.items():
+    for i,k in enumerate(line.split()+list(SUITS[su]['coats'])): MAIN[f'{su}-{i+1:02d}']=k

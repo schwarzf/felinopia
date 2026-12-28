@@ -14,28 +14,35 @@ COATS={
 def rect(x,y,w,h,f,s=I,sw=4,rx=0): return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{f}" stroke="{s}" stroke-width="{sw}"/>'
 def fill(c): return f'<rect width="700" height="1200" fill="{c}"/>'
 def limb(d,f,line,w): return p(d,s=line,w=w+8)+p(d,s=f,w=w)
+COATS['moon']=dict(f='#caa055',l=C,e='#e6b9a0',y='#8fae86',s='#96702f')
+# Die eigene Katze: Farben sind CSS-Variablen, Muster eigene Ebenen. site/assets/cat.js füllt beides.
+OWN=dict(own=True,f='var(--f)',l='var(--l)',e='var(--e)',y='var(--y1)',y2='var(--y2)',s='var(--s)',patch=('var(--a)','var(--b)'),dark='var(--m)',
+ line='var(--line)',wh='var(--wh)',tail='var(--tail)',paw='var(--paw)',toe='var(--toe)',far='var(--far)',mouth='var(--mouth)')
+def lay(K,name,o): return f'<g class="{name}">{o}</g>' if 'own' in K else o
+def iris(K,m): return K['y'] if m>0 else K.get('y2',K['y'])
+def toec(K): return K.get('toe') or K.get('dark') or K['l']
 def ink(K): return K.get('line',I)
-def tailc(K): return K.get('dark') or (K['patch'][0] if 'patch' in K else K['f'])
-def pawc(K): return K.get('dark') or K['f']
+def tailc(K): return K.get('tail') or K.get('dark') or (K['patch'][0] if 'patch' in K else K['f'])
+def pawc(K): return K.get('paw') or K.get('dark') or K['f']
 
 def face(k,eyes='open',x=0,y=0,s=1,r=0):
     K=COATS[k]; ln=ink(K); wh=K.get('wh',I); o=p(HEAD,K['f'],'none',0)
     if 'patch' in K:
-        a,b=K['patch']; o+=p("M-72,-14 C-78,-50 -76,-84 -66,-108 C-48,-98 -34,-82 -24,-66 C-6,-50 -14,-20 -40,4 C-56,10 -70,4 -72,-14Z",a,'none',0)+p("M72,-14 C78,-50 76,-84 66,-108 C48,-98 34,-82 24,-66 C20,-44 44,-34 72,-14Z",b,'none',0)
-    if 'dark' in K: o+=el(0,20,44,42,K['dark'],e='opacity=".9"')
+        a,b=K['patch']; o+=lay(K,'l-c',p("M-72,-14 C-78,-50 -76,-84 -66,-108 C-48,-98 -34,-82 -24,-66 C-6,-50 -14,-20 -40,4 C-56,10 -70,4 -72,-14Z",a,'none',0)+p("M72,-14 C78,-50 76,-84 66,-108 C48,-98 34,-82 24,-66 C20,-44 44,-34 72,-14Z",b,'none',0))
+    if 'dark' in K: o+=lay(K,'l-m',el(0,20,44,42,K['dark'],e='opacity=".9"'))
     o+=p(HEAD,'none',ln)
     for m in (1,-1): o+=p(f"M{m*62},-88 C{m*66},-68 {m*66},-52 {m*62},-40 C{m*52},-52 {m*44},-58 {m*36},-62 C{m*44},-74 {m*52},-82 {m*62},-88Z",K['e'],'none',0)
-    if K.get('s'): o+=p("M0,-66V-38 M-15,-64 L-11,-42 M15,-64 L11,-42 M-73,4 L-52,8 M-70,22 L-50,20 M73,4 L52,8 M70,22 L50,20",s=K['s'],w=6)
-    if 'dark' not in K: o+=p("M0,14 C-12,8 -38,20 -34,40 C-28,58 -10,60 0,61 C10,60 28,58 34,40 C38,20 12,8 0,14Z",K['l'],'none',0)
+    if K.get('s'): o+=lay(K,'l-s',p("M0,-66V-38 M-15,-64 L-11,-42 M15,-64 L11,-42 M-73,4 L-52,8 M-70,22 L-50,20 M73,4 L52,8 M70,22 L50,20",s=K['s'],w=6))
+    if 'dark' not in K or 'own' in K: o+=lay(K,'l-n',p("M0,14 C-12,8 -38,20 -34,40 C-28,58 -10,60 0,61 C10,60 28,58 34,40 C38,20 12,8 0,14Z",K['l'],'none',0))
     for m in (1,-1):
         if eyes=='closed': o+=p(f"M{m*50},-4 Q{m*33},14 {m*16},0",s=ln,w=5)
-        elif eyes=='wide': o+=ci(m*33,-6,18,K['y'],ln,3)+ci(m*33,-6,10,I)+ci(m*33-4,-11,3.4,'#fff')
-        elif eyes=='half': o+=p(f"M{m*53},-8 L{m*14},-3 Q{m*33},15 {m*53},-8Z",K['y'],ln,3)+el(m*32,1,4.5,5,I)+p(f"M{m*55},-9 L{m*12},-3",s=ln,w=5)
+        elif eyes=='wide': o+=ci(m*33,-6,18,iris(K,m),ln,3)+ci(m*33,-6,10,I)+ci(m*33-4,-11,3.4,'#fff')
+        elif eyes=='half': o+=p(f"M{m*53},-8 L{m*14},-3 Q{m*33},15 {m*53},-8Z",iris(K,m),ln,3)+el(m*32,1,4.5,5,I)+p(f"M{m*55},-9 L{m*12},-3",s=ln,w=5)
         elif eyes!='blind':
             dx={'left':-7,'right':7}.get(eyes,0)
-            o+=p(f"M{m*52},-14 Q{m*32},-26 {m*14},4 Q{m*36},14 {m*52},-14Z",K['y'],ln,3)+el(m*32+dx,-5,4.5,9.5,I)+ci(m*32-3+dx,-9,2.4,'#fff')
+            o+=p(f"M{m*52},-14 Q{m*32},-26 {m*14},4 Q{m*36},14 {m*52},-14Z",iris(K,m),ln,3)+el(m*32+dx,-5,4.5,9.5,I)+ci(m*32-3+dx,-9,2.4,'#fff')
     if eyes=='blind': o+=p("M-77,-22 Q0,-8 77,-22 L77,8 Q0,24 -77,8Z",C,ln)+p("M-60,-8 Q0,6 60,-8",s='#b9ac8c',w=2.5)
-    o+=p("M-8,20 Q0,16 8,20 Q5,29 0,30 Q-5,29 -8,20Z",R,ln,2)+p("M0,30V36 M0,36 Q-8,47 -19,41 M0,36 Q8,47 19,41",s=C if 'dark' in K else ln,w=3)
+    o+=p("M-8,20 Q0,16 8,20 Q5,29 0,30 Q-5,29 -8,20Z",R,ln,2)+p("M0,30V36 M0,36 Q-8,47 -19,41 M0,36 Q8,47 19,41",s=K.get('mouth') or (C if 'dark' in K else ln),w=3)
     for m in (1,-1): o+=p(f"M{m*34},28 Q{m*70},18 {m*108},20 M{m*34},35 Q{m*72},34 {m*108},42",s=wh,w=2)
     return g(o,f"translate({x} {y}) rotate({r}) scale({s})")
 
@@ -48,13 +55,13 @@ def arm(K,sx,sy,hand,w=30,sleeve=None,trim=G):
 def sitting(k,eyes='open',tail=1,L=None,R_=None,collar=None,neck=''):
     K=COATS[k]; ln=ink(K); m=tail; o=''
     if m: o+=limb(f"M{m*70},292 C{m*170},310 {m*196},230 {m*150},196",tailc(K),ln,32)
-    if K.get('s') and m: o+=p(f"M{m*127},279 L{m*134},299 M{m*155},258 L{m*174},269 M{m*160},230 L{m*181},226",s=K['s'],w=7)
+    if K.get('s') and m: o+=lay(K,'l-s',p(f"M{m*127},279 L{m*134},299 M{m*155},258 L{m*174},269 M{m*160},230 L{m*181},226",s=K['s'],w=7))
     o+=p("M-46,40 C-66,96 -112,150 -118,240 C-122,296 -92,314 -56,314 L56,314 C92,314 122,296 118,240 C112,150 66,96 46,40Z",K['f'],ln)
-    if 'patch' in K: o+=p("M-62,92 C-88,132 -112,170 -117,226 C-80,220 -60,170 -46,120Z",K['patch'][1],'none',0)+p("M74,110 C96,140 112,180 117,226 C96,210 78,160 74,110Z",K['patch'][0],'none',0)
+    if 'patch' in K: o+=lay(K,'l-c',p("M-62,92 C-88,132 -112,170 -117,226 C-80,220 -60,170 -46,120Z",K['patch'][1],'none',0)+p("M74,110 C96,140 112,180 117,226 C96,210 78,160 74,110Z",K['patch'][0],'none',0))
     o+=p("M-34,50 C-44,96 -34,150 0,186 C34,150 44,96 34,50Z",K['l'],'none',0)
-    if K.get('s'): o+=p("M-84,142 Q-66,140 -56,152 M-99,172 Q-78,168 -64,182 M84,142 Q66,140 56,152 M99,172 Q78,168 64,182 M-114,220 Q-100,214 -88,224 M114,220 Q100,214 88,224",s=K['s'],w=7)
+    if K.get('s'): o+=lay(K,'l-s',p("M-84,142 Q-66,140 -56,152 M-99,172 Q-78,168 -64,182 M84,142 Q66,140 56,152 M99,172 Q78,168 64,182 M-114,220 Q-100,214 -88,224 M114,220 Q100,214 88,224",s=K['s'],w=7))
     o+=p("M-44,176 C-48,220 -46,262 -44,298 M44,176 C48,220 46,262 44,298 M0,206 V298 M-114,262 C-108,214 -72,206 -52,232 M114,262 C108,214 72,206 52,232",s=ln)
-    pc=K.get('dark') or K['l']
+    pc=toec(K)
     for x in (-24,24): o+=p(f"M{x-24},314 C{x-26},290 {x+26},290 {x+24},314Z",pc,ln)+p(f"M{x-7},312v-8 M{x+7},312v-8",s=ln,w=3)
     for x in (-84,84): o+=p(f"M{x-26},314 C{x-24},294 {x+24},294 {x+26},314Z",pc,ln)
     o+=neck
@@ -64,33 +71,33 @@ def sitting(k,eyes='open',tail=1,L=None,R_=None,collar=None,neck=''):
     return g(o+face(k,eyes),"translate(0 -314)")
 def behind(k,eyes=None,tail=1):
     K=COATS[k]; o=back(K['f'],ink(K),tail)
-    if 'patch' in K: o+=p("M-50,-20 C-56,-50 -54,-66 -48,-80 C-34,-72 -25,-62 -18,-50 C-14,-30 -28,-16 -50,-20Z",K['patch'][0],'none',0)+p("M30,60 C60,90 86,120 90,170 C60,160 30,120 30,60Z",K['patch'][1],'none',0)
-    if 'dark' in K: o+=p("M-52,-20 C-56,-50 -54,-66 -48,-80 C-34,-72 -25,-62 -20,-52Z M52,-20 C56,-50 54,-66 48,-80 C34,-72 25,-62 20,-52Z",K['dark'],'none',0)
-    if K.get('s'): o+=p("M0,-18v-20 M-12,-16l-3,-18 M12,-16l3,-18 M-30,78 q30,-14 60,0 M-42,108 q42,-14 84,0 M-52,138 q52,-14 104,0",s=K['s'],w=6)
+    if 'patch' in K: o+=lay(K,'l-c',p("M-50,-20 C-56,-50 -54,-66 -48,-80 C-34,-72 -25,-62 -18,-50 C-14,-30 -28,-16 -50,-20Z",K['patch'][0],'none',0)+p("M30,60 C60,90 86,120 90,170 C60,160 30,120 30,60Z",K['patch'][1],'none',0))
+    if 'dark' in K: o+=lay(K,'l-m',p("M-52,-20 C-56,-50 -54,-66 -48,-80 C-34,-72 -25,-62 -20,-52Z M52,-20 C56,-50 54,-66 48,-80 C34,-72 25,-62 20,-52Z",K['dark'],'none',0))
+    if K.get('s'): o+=lay(K,'l-s',p("M0,-18v-20 M-12,-16l-3,-18 M12,-16l3,-18 M-30,78 q30,-14 60,0 M-42,108 q42,-14 84,0 M-52,138 q52,-14 104,0",s=K['s'],w=6))
     return g(o,"translate(0 -226)")
 def asleep(k,eyes='closed'):
     K=COATS[k]; ln=ink(K)
     o=p("M-150,-46 C-156,-130 -60,-166 20,-162 C116,-158 166,-96 158,-42 C152,-8 120,0 90,0 H-100 C-130,0 -148,-12 -150,-46Z",K['f'],ln)
-    if 'patch' in K: o+=p("M10,-160 C80,-160 130,-130 150,-84 C110,-70 40,-90 10,-160Z",K['patch'][0],'none',0)
-    if K.get('s'): o+=p("M10,-160 q10,24 2,46 M50,-154 q8,24 -2,46 M88,-140 q4,22 -8,40 M120,-114 q0,20 -14,34",s=K['s'],w=8)
+    if 'patch' in K: o+=lay(K,'l-c',p("M10,-160 C80,-160 130,-130 150,-84 C110,-70 40,-90 10,-160Z",K['patch'][0],'none',0))
+    if K.get('s'): o+=lay(K,'l-s',p("M10,-160 q10,24 2,46 M50,-154 q8,24 -2,46 M88,-140 q4,22 -8,40 M120,-114 q0,20 -14,34",s=K['s'],w=8))
     o+=p("M60,-8 C40,-60 90,-90 126,-62",s=ln)+limb("M142,-30 C130,4 40,0 -14,-16",tailc(K),ln,28)
-    if K.get('s'): o+=p("M100,-18 l4,20 M62,-20 l2,22 M24,-24 l-2,22",s=K['s'],w=6)
+    if K.get('s'): o+=lay(K,'l-s',p("M100,-18 l4,20 M62,-20 l2,22 M24,-24 l-2,22",s=K['s'],w=6))
     return o+face(k,eyes,-84,-62,.82,-9)
 def loaf(k,eyes='half'):
     K=COATS[k]; ln=ink(K)
     o=limb("M100,-22 C160,-20 170,-60 130,-76",tailc(K),ln,26)
     o+=p("M-128,-60 C-128,-140 -70,-176 0,-176 C70,-176 128,-140 128,-60 C128,-12 112,0 80,0 H-80 C-112,0 -128,-12 -128,-60Z",K['f'],ln)
-    if 'patch' in K: o+=p("M-126,-70 C-124,-120 -100,-150 -70,-162 C-60,-120 -80,-80 -126,-70Z",K['patch'][1],'none',0)+p("M126,-60 C126,-110 104,-144 74,-160 C64,-110 86,-70 126,-60Z",K['patch'][0],'none',0)
-    if K.get('s'): o+=p("M-122,-92 q22,-2 34,8 M-126,-62 q22,-4 36,6 M122,-92 q-22,-2 -34,8 M126,-62 q-22,-4 -36,6",s=K['s'],w=7)
+    if 'patch' in K: o+=lay(K,'l-c',p("M-126,-70 C-124,-120 -100,-150 -70,-162 C-60,-120 -80,-80 -126,-70Z",K['patch'][1],'none',0)+p("M126,-60 C126,-110 104,-144 74,-160 C64,-110 86,-70 126,-60Z",K['patch'][0],'none',0))
+    if K.get('s'): o+=lay(K,'l-s',p("M-122,-92 q22,-2 34,8 M-126,-62 q22,-4 36,6 M122,-92 q-22,-2 -34,8 M126,-62 q-22,-4 -36,6",s=K['s'],w=7))
     o+=p("M-40,-108 C-46,-60 -20,-34 0,-30 C20,-34 46,-60 40,-108Z",K['l'],'none',0)+p("M-62,-2 C-60,-34 -14,-34 -4,-4 M62,-2 C60,-34 14,-34 4,-4",s=ln)
     return o+face(k,eyes,0,-160)
 def _side(k,eyes,legs,tail,headpos):
     K=COATS[k]; ln=ink(K); far,near=legs; o=limb(tail,tailc(K),ln,26)
-    for d in far: o+=limb(d,K.get('dark') or (K['s'] if K.get('s') else ('#d9cfba' if K['f'].startswith('#f7') else '#121a2b')),ln,28)
+    for d in far: o+=limb(d,K.get('far') or K.get('dark') or (K['s'] if K.get('s') else ('#d9cfba' if K['f'].startswith('#f7') else '#121a2b')),ln,28)
     for d in near[:1]: o+=limb(d,pawc(K),ln,32)
     o+=p("M-134,-196 C-60,-216 60,-206 112,-200 C146,-196 152,-150 138,-116 C100,-88 -90,-86 -134,-98 C-172,-120 -168,-180 -134,-196Z",K['f'],ln)
-    if 'patch' in K: o+=p("M-134,-194 C-90,-206 -50,-208 -20,-208 C-30,-160 -90,-150 -150,-170Z",K['patch'][0],'none',0)+p("M20,-206 C50,-206 80,-204 100,-201 C90,-170 40,-160 20,-206Z",K['patch'][1],'none',0)
-    if K.get('s'): o+=p("M-100,-202 q8,28 0,50 M-60,-206 q8,28 0,52 M-20,-207 q8,28 0,52 M20,-207 q8,28 0,50",s=K['s'],w=8)
+    if 'patch' in K: o+=lay(K,'l-c',p("M-134,-194 C-90,-206 -50,-208 -20,-208 C-30,-160 -90,-150 -150,-170Z",K['patch'][0],'none',0)+p("M20,-206 C50,-206 80,-204 100,-201 C90,-170 40,-160 20,-206Z",K['patch'][1],'none',0))
+    if K.get('s'): o+=lay(K,'l-s',p("M-100,-202 q8,28 0,50 M-60,-206 q8,28 0,52 M-20,-207 q8,28 0,52 M20,-207 q8,28 0,50",s=K['s'],w=8))
     for d in near[1:]: o+=limb(d,pawc(K),ln,32)
     return o+face(k,eyes,*headpos)
 def walking(k,eyes='open'):
@@ -101,8 +108,8 @@ def lying(k,eyes='open',mane=None):
     K=COATS[k]; ln=ink(K); o=limb("M-150,-26 C-220,-16 -246,-70 -216,-108",tailc(K),ln,26)
     if mane: o+=ci(-216,-116,24,mane,ln)
     o+=p("M-172,-64 C-172,-134 -60,-146 40,-134 C96,-128 126,-90 126,-40 V0 H-150 C-176,-8 -178,-40 -172,-64Z",K['f'],ln)
-    if 'patch' in K: o+=p("M-160,-96 C-130,-134 -70,-140 -20,-139 C-30,-90 -100,-70 -160,-96Z",K['patch'][0],'none',0)
-    if K.get('s'): o+=p("M-90,-134 q8,24 0,44 M-54,-138 q8,26 0,46 M-18,-138 q8,26 0,46",s=K['s'],w=8)
+    if 'patch' in K: o+=lay(K,'l-c',p("M-160,-96 C-130,-134 -70,-140 -20,-139 C-30,-90 -100,-70 -160,-96Z",K['patch'][0],'none',0))
+    if K.get('s'): o+=lay(K,'l-s',p("M-90,-134 q8,24 0,44 M-54,-138 q8,26 0,46 M-18,-138 q8,26 0,46",s=K['s'],w=8))
     o+=p("M-150,0 C-150,-60 -90,-80 -60,-44 C-48,-26 -56,-6 -76,0",K['f'],ln)+limb("M80,-18 H190",pawc(K),ln,28)+p("M192,-28v8 M184,-30v8",s=ln,w=3)
     if mane:
         o+=''.join(g(p("M-26,0 Q-20,-78 0,-92 Q20,-78 26,0Z",mane,ln,4),f"translate(104 -140) rotate({i*24}) translate(0 -40)") for i in range(15))+ci(104,-140,84,mane)
@@ -110,21 +117,21 @@ def lying(k,eyes='open',mane=None):
 def standing(k,eyes='open',robe=None,trim=G,L=None,R_=None,tail=1,neck=''):
     K=COATS[k]; ln=ink(K); o=''
     if tail: o+=limb(f"M{tail*64},-34 C{tail*(200 if robe else 160)},-6 {tail*(214 if robe else 176)},-100 {tail*(176 if robe else 134)},-140",tailc(K),ln,26)
-    for x in (-42,42): o+=el(x,-2,34,17,K.get('dark') or K['l'],ln,4)
+    for x in (-42,42): o+=el(x,-2,34,17,toec(K),ln,4)
     if robe:
         o+=p("M-48,-338 C-104,-250 -138,-90 -148,-10 Q0,16 148,-10 C138,-90 104,-250 48,-338Z",robe,I,5)+p("M-148,-10 Q0,16 148,-10 L145,-38 Q0,-12 -145,-38Z",trim,I,3)+p("M-38,-220 C-56,-150 -66,-90 -70,-36 M38,-220 C56,-150 66,-90 70,-36 M0,-190 V-26",s=I,w=3,x='opacity=".45"')
     else:
         o+=p("M-46,-338 C-84,-250 -100,-120 -88,-30 C-84,-8 -66,-2 -46,-4 C-20,-6 -10,-30 0,-56 C10,-30 20,-6 46,-4 C66,-2 84,-8 88,-30 C100,-120 84,-250 46,-338Z",K['f'],ln)
-        if 'patch' in K: o+=p("M60,-300 C84,-240 96,-160 94,-100 C60,-130 44,-230 60,-300Z",K['patch'][0],'none',0)
+        if 'patch' in K: o+=lay(K,'l-c',p("M60,-300 C84,-240 96,-160 94,-100 C60,-130 44,-230 60,-300Z",K['patch'][0],'none',0))
         o+=p("M-30,-320 C-58,-230 -56,-130 0,-84 C56,-130 58,-230 30,-320Z",K['l'],'none',0)
-        if K.get('s'): o+=p("M-94,-120 q18,-4 28,6 M-94,-90 q18,-4 28,6 M94,-120 q-18,-4 -28,6 M94,-90 q-18,-4 -28,6 M-86,-200 q16,-4 24,6 M86,-200 q-16,-4 -24,6",s=K['s'],w=7)
+        if K.get('s'): o+=lay(K,'l-s',p("M-94,-120 q18,-4 28,6 M-94,-90 q18,-4 28,6 M94,-120 q-18,-4 -28,6 M94,-90 q-18,-4 -28,6 M-86,-200 q16,-4 24,6 M86,-200 q-16,-4 -24,6",s=K['s'],w=7))
     o+=neck
     for sx,h in ((-50,L or (-70,-176)),(50,R_ or (70,-176))): o+=arm(K,sx,-284,h,44 if robe else 32,robe,trim)
     return o+face(k,eyes,0,-384)
 def peeking(k,eyes='open'):
     K=COATS[k]; ln=ink(K); return p("M-86,60 C-96,-10 -56,-30 0,-30 C56,-30 96,-10 86,60Z",K['f'],ln)+face(k,eyes,0,-78)
 def pawsover(k):
-    K=COATS[k]; return ''.join(p(f"M{x-24},-14 C{x-26},-32 {x+26},-32 {x+24},-14 V12 C{x+22},28 {x-22},28 {x-24},12Z",K.get('dark') or K['l'],ink(K))+p(f"M{x-7},22v-10 M{x+7},22v-10",s=ink(K),w=3) for x in(-58,58))
+    K=COATS[k]; return ''.join(p(f"M{x-24},-14 C{x-26},-32 {x+26},-32 {x+24},-14 V12 C{x+22},28 {x-22},28 {x-24},12Z",toec(K),ink(K))+p(f"M{x-7},22v-10 M{x+7},22v-10",s=ink(K),w=3) for x in(-58,58))
 POSES=dict(sit=sitting,back=behind,sleep=asleep,loaf=loaf,walk=walking,leap=leaping,lie=lying,stand=standing,peek=peeking)
 def cat(pose,k,x,y,s=1,flip=False,rot=0,**kw): return g(POSES[pose](k,**kw),f"translate({x} {y}) rotate({rot}) scale({-s if flip else s} {s})")
 
@@ -191,4 +198,4 @@ def room(wall,dots,floor,y=820):
     return o+''.join(p(f"M{x},{y+i*56}v56",s=I,w=2.5,x='opacity=".5"') for i in range(4) for x in range(110+(i%2)*80,650,160))
 def water(y,f='#33678a',l='#cfe3e0'): return p(f"M50,{y} C200,{y-14} 480,{y+14} 650,{y} V1042 H50Z",f,I,4)+''.join(p(f"M{x},{yy} q18,-9 36,0 t36,0",s=l,w=3) for i,yy in enumerate(range(y+34,1030,44)) for x in range(80+(i%2)*90,600,180))
 def handcloud(x,y,obj,s=1):
-    K=COATS['white']; return at(limb("M0,60 V-40",K['f'],I,56)+obj+p("M-44,-30 C-50,-70 50,-70 44,-30 C40,-4 -40,-4 -44,-30Z",'#fffdf8',I,4)+p("M-16,-54v18 M0,-56v18 M16,-54v18",s=I,w=3.5)+cloud(-46,70,1.2)+cloud(56,84,1.25),x,y,s)
+    K=COATS['white']; return at(limb("M0,60 V-40",K['f'],ink(K),56)+obj+p("M-44,-30 C-50,-70 50,-70 44,-30 C40,-4 -40,-4 -44,-30Z",toec(K),ink(K),4)+p("M-16,-54v18 M0,-56v18 M16,-54v18",s=ink(K),w=3.5)+cloud(-46,70,1.2)+cloud(56,84,1.25),x,y,s)

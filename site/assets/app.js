@@ -5,8 +5,8 @@ const lang = root.lang === 'en' ? 'en' : 'de';
 const base = document.body.dataset.base;
 
 const LABELS = {
-  de: { toDark: 'Dunkler Modus', toLight: 'Heller Modus', open: '„', close: '“' },
-  en: { toDark: 'Dark mode', toLight: 'Light mode', open: '“', close: '”' },
+  de: { toDark: 'Dunkler Modus', toLight: 'Heller Modus', open: '„', close: '“', as: '{name} als „{card}“', share: 'Karte teilen', copied: 'Link kopiert', make: 'Mit der eigenen Katze ziehen', drawing: 'Du ziehst mit {name}.', unnamed: 'deiner Katze', change: 'Katze ändern' },
+  en: { toDark: 'Dark mode', toLight: 'Light mode', open: '“', close: '”', as: '{name} as {card}', share: 'Share card', copied: 'Link copied', make: 'Draw with your own cat', drawing: 'You are drawing with {name}.', unnamed: 'your cat', change: 'Change cat' },
 }[lang];
 
 // Hell und dunkel: Ohne eigene Wahl gilt die Einstellung des Geräts.
@@ -23,35 +23,55 @@ systemDark.addEventListener('change', labelTheme);
 labelTheme();
 themeButton.hidden = false;
 
-// Karten ziehen: nur auf der Startseite. Die Karte steht im Link, damit man sie teilen kann.
+// Karten ziehen: nur auf der Startseite. Karte und eigene Katze stehen im Link, damit man sie teilen kann.
 const deck = document.getElementById('deck');
 if (deck) {
+  const { load, toHash, fromHash, render } = window.OwnCat;
   const reading = document.getElementById('reading');
+  const share = document.getElementById('share');
   const picks = [...deck.querySelectorAll('.pick')];
   const languageLink = document.querySelector('header [hreflang]');
   const languageUrl = languageLink.getAttribute('href');
   let drawn = [];
+  let latest = 0;
 
   const shuffle = () => {
     const pool = [...window.DECK];
     drawn = picks.map(() => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
   };
 
-  const show = (card) => {
-    const [name, quote, meaning] = card[lang];
+  const describeCat = () => {
+    const cat = load();
+    document.getElementById('who').textContent = cat ? LABELS.drawing.replace('{name}', () => cat.name || LABELS.unnamed) : '';
+    document.getElementById('make').textContent = cat ? LABELS.change : LABELS.make;
+  };
+
+  const show = async (card, cat) => {
+    const run = ++latest;
+    const [name, quote, meaning, image, detail, question] = card[lang];
+    let src = `${base}cards/${lang}/${card.id}.svg`;
+    let shown = cat;
+    if (cat) {
+      try { src = await render(base, card.id, cat, name); } catch { shown = null; /* Vorlage nicht geladen: normale Karte zeigen */ }
+      if (run !== latest) return;
+    }
+    const title = shown?.name ? LABELS.as.replace(/\{(\w+)\}/g, (_, key) => (key === 'name' ? shown.name : name)) : name;
     const front = reading.querySelector('.front');
-    front.src = `${base}cards/${lang}/${card.id}.svg`;
-    front.alt = name;
-    reading.querySelector('h2').textContent = name;
+    front.src = src;
+    front.alt = title;
+    reading.querySelector('h2').textContent = title;
     reading.querySelector('blockquote').textContent = LABELS.open + quote + LABELS.close;
-    reading.querySelector('.meaning').textContent = meaning;
+    for (const [part, text] of Object.entries({ meaning, image, detail, question })) reading.querySelector(`.${part}`).textContent = text;
+    share.textContent = LABELS.share;
     deck.hidden = true;
     reading.hidden = false;
-    history.replaceState(null, '', `#${card.id}`);
-    languageLink.href = `${languageUrl}#${card.id}`;
+    const hash = toHash(card.id, cat);
+    history.replaceState(null, '', hash);
+    languageLink.href = languageUrl + hash;
   };
 
   const showDeck = () => {
+    latest += 1;
     shuffle();
     reading.hidden = true;
     deck.hidden = false;
@@ -59,13 +79,15 @@ if (deck) {
     languageLink.href = languageUrl;
   };
 
+  // Eine Katze aus einem geteilten Link wird nur gezeigt, nicht gespeichert.
   const readLink = () => {
-    const card = window.DECK.find(({ id }) => id === location.hash.slice(1));
-    if (card) show(card); else showDeck();
+    const { id, cat } = fromHash(location.hash);
+    const card = window.DECK.find((entry) => entry.id === id);
+    if (card) show(card, cat ?? load()); else showDeck();
   };
 
-  picks.forEach((button, index) => button.addEventListener('click', () => {
-    show(drawn[index]);
+  picks.forEach((button, index) => button.addEventListener('click', async () => {
+    await show(drawn[index], load());
     reading.querySelector('h2').focus({ preventScroll: true });
     if (reading.getBoundingClientRect().top < 0) reading.scrollIntoView();
   }));
@@ -73,6 +95,15 @@ if (deck) {
     showDeck();
     picks[0].focus({ preventScroll: true });
   });
+  share.addEventListener('click', async () => {
+    const data = { title: reading.querySelector('h2').textContent, url: location.href };
+    try {
+      if (navigator.share) await navigator.share(data);
+      else { await navigator.clipboard.writeText(data.url); share.textContent = LABELS.copied; }
+    } catch { /* Teilen abgebrochen oder nicht erlaubt: Der Link steht in der Adresszeile */ }
+  });
   addEventListener('hashchange', readLink);
+  addEventListener('pageshow', describeCat);
+  describeCat();
   readLink();
 }
