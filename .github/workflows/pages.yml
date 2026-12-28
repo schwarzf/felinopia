@@ -17,12 +17,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
-          python-version: '3.13'
-      - uses: actions/setup-node@v6
+          python-version: '3.15'
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
       - run: pip install -r tools/requirements.txt
       - run: npm ci
@@ -38,18 +38,20 @@ jobs:
   # WebKit ist die Technik hinter Safari auf iPad und iPhone, Chromium steckt in Chrome, Edge und den meisten Android-Browsern.
   browser:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, webkit, firefox]
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
+        timeout-minutes: 8 # hängt der Download, bricht der Lauf ab statt stundenlang zu warten
       # Der Server hat keine Tonausgabe. Ein stummes Ausgabegerät lässt Töne trotzdem wirklich ablaufen.
       # Der stille Dauerton hält es wach, sonst holt es neue Töne nur etwa alle zwei Sekunden ab.
       - run: |

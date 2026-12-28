@@ -2,7 +2,9 @@
   "name": "katzentarot",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "python3 tools/build.py",
     "lint": "eslint --max-warnings=0 .",
@@ -15,6 +17,6 @@
     "axe-core": "4.14.1",
     "eslint": "10.17.0",
     "globals": "17.15.1",
-    "playwright": "1.63.0"
+    "playwright": "1.66.1"
   }
 }

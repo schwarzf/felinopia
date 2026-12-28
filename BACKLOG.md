@@ -44,7 +44,7 @@ Dabei gilt:
 
 ## 2. Sammelalbum
 
-**Umgesetzt am 28. Dezember 2026**, über der Kartenübersicht (`site/assets/days.js`, `site/assets/app.js`).
+**Umgesetzt am 28. Dezember 2026**, über der Kartenübersicht (`site/assets/days.js`, `site/assets/album.js`).
 
 **Ziel:** Sichtbarer Fortschritt über Wochen.
 

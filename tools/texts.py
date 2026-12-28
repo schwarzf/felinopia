@@ -1,0 +1,59 @@
+"""Alle Texte der Seiten auf Deutsch und Englisch. Kartentexte stehen in data/cards.tsv, Rechtstexte in legal.py."""
+
+# Gemeinsames und Kartenübersicht
+T={
+ 'de':dict(dir='karten',base='../',home='../',other_dir='en/cards',site='Katzentarot',imprint='Impressum',privacy='Datenschutz',other_lang='en',other_name='English',title='Alle 78 Karten: Katzentarot',h='Alle Karten',lead='78 Katzen, jede mit eigener Meinung. Tippe eine an, um zu hören, was sie sagt.',draw='Karte ziehen',foot='Nur zur Unterhaltung. Die Katze übernimmt keine Verantwortung.',
+  groups=(('Große Arkana','Die großen Themen des Lebens.'),('Stäbe','Tatendrang, Ideen und nächtliches Rennen. Der Stab ist eine Federangel.'),('Kelche','Gefühle, Nähe und volle Milchschalen.'),('Schwerter','Gedanken, Streit und klare Worte.'),('Münzen','Alltag, Arbeit und Besitz. Vor allem Besitz.'))),
+ 'en':dict(dir='en/cards',base='../../',home='../',other_dir='karten',site='Cat Tarot',imprint='Legal notice',privacy='Privacy',other_lang='de',other_name='Deutsch',title='All 78 cards: Cat Tarot',h='All cards',lead='78 cats, each with an opinion of its own. Tap one to hear what it says.',draw='Draw a card',foot='For entertainment only. The cat accepts no responsibility.',
+  groups=(('Major Arcana','The big themes of life.'),('Wands','Drive, ideas and running about at night. The wand is a feather toy.'),('Cups','Feelings, closeness and full bowls of milk.'),('Swords','Thoughts, arguments and plain speaking.'),('Pentacles','Daily life, work and possessions. Mostly possessions.'))),
+}
+
+# Startseite
+HOME={
+ 'de':dict(title='Katzentarot: Zieh deine Karte',about='Tarot mit Katzen: Zieh eine Karte und lass dir von der Katze sagen, was sie davon hält.',h='Katzentarot',lead='Jeden Tag wartet eine neue Karte. Die Katze hat dazu eine Meinung.',modes=('Legung','Eine Karte','Drei Karten'),noscript='Zum Kartenziehen braucht diese Seite JavaScript.',
+  deck='Vier verdeckte Karten',turn='Karte {} umdrehen',today='Zur Karte des Tages',share='Karte teilen',again='Neu mischen',asleep='Die Katze schläft jetzt. Morgen hat sie eine neue Meinung.',album='Album ansehen',detail='Bedeutung',question='Frage an dich'),
+ 'en':dict(title='Cat Tarot: Draw your card',about='Tarot with cats: draw a card and hear what the cat makes of it.',h='Cat Tarot',lead='A new card is waiting every day. The cat has an opinion about it.',modes=('Spread','One card','Three cards'),noscript='This page needs JavaScript to draw a card.',
+  deck='Four face-down cards',turn='Turn over card {}',today='Back to the card of the day',share='Share card',again='Shuffle again',asleep='The cat is asleep now. Tomorrow it will have a new opinion.',album='View album',detail='Meaning',question='A question for you'),
+}
+
+# Seite einer einzelnen Karte
+CARD={
+ 'de':dict(title='{} im Tarot: Bedeutung der Karte',about='{} im Tarot: {} Mit Bild, Deutung und Katzenspruch.',detail='Bedeutung',question='Frage an dich',major='Große Arkana, Karte {}',minor='Kleine Arkana, Farbe {}',share='Karte teilen',own=('Deine Katze auf den Karten','Wähle Fell, Muster, Alter, Augen und Namen. Danach spielt sie die Hauptrolle.','Katze gestalten'),all='Alle Karten',nav='Weitere Karten',alt='Tarotkarte {}'),
+ 'en':dict(title='{} tarot card meaning',about='{} in the tarot: {} With picture, meaning and a word from the cat.',detail='Meaning',question='A question for you',major='Major Arcana, card {}',minor='Minor Arcana, suit of {}',share='Share card',own=('Your cat on the cards','Choose its coat, pattern, age, eyes and name. It will then play the leading role.','Create your cat'),all='All cards',nav='More cards',alt='Tarot card {}'),
+}
+
+# Drei Karten ziehen. Die Zusammenfassung richtet sich danach, welche Gruppe überwiegt.
+SPREAD={
+ 'de':dict(dir='drei-karten',title='Drei Karten ziehen: Tarot-Legung mit Katzen',about='Zieh drei Tarotkarten für Vergangenheit, Gegenwart und Zukunft. Kostenlos, ohne Anmeldung und mit Katzen.',h='Drei Karten ziehen',lead='Dreh die Karten um. In welcher Reihenfolge, entscheidest du.',modes=('Legung','Eine Karte','Drei Karten'),noscript='Zum Kartenziehen braucht diese Seite JavaScript.',
+  spots=(('Vergangenheit','Was hinter dir liegt'),('Gegenwart','Was gerade wichtig ist'),('Zukunft','Wohin es gehen kann')),turn='{}: Karte umdrehen',more='Mehr zu dieser Karte',sum='Alle drei zusammen',share='Karten teilen',again='Neu mischen',
+  together=dict(major='Die großen Arkana überwiegen. Es geht um ein größeres Thema in deinem Leben, nicht nur um den heutigen Tag.',staebe='Die Stäbe überwiegen. Energie und Ideen sind genug da. Such dir eine aus und fang damit an.',kelche='Die Kelche überwiegen. Im Mittelpunkt stehen Gefühle und die Menschen, die dir nah sind.',schwerter='Die Schwerter überwiegen. Vieles spielt sich gerade im Kopf ab. Ein offenes Gespräch bringt mehr als weiteres Grübeln.',muenzen='Die Münzen überwiegen. Es geht um Alltag, Arbeit und Besitz. Kleine, praktische Schritte helfen am meisten.',mixed='Drei verschiedene Bereiche, und keiner überwiegt. Fang mit der Karte an, die dich am meisten anspricht.')),
+ 'en':dict(dir='en/three-cards',title='Draw three cards: tarot spread with cats',about='Draw three tarot cards for past, present and future. Free, no sign-up, and with cats.',h='Draw three cards',lead='Turn the cards over. The order is up to you.',modes=('Spread','One card','Three cards'),noscript='This page needs JavaScript to draw cards.',
+  spots=(('Past','What brought you here'),('Present','What matters right now'),('Future','Where it may lead')),turn='{}: turn over the card',more='More about this card',sum='All three together',share='Share cards',again='Shuffle again',
+  together=dict(major='The Major Arcana dominate. This is about a bigger theme in your life, not just about today.',staebe='The Wands dominate. There is plenty of energy and no shortage of ideas. Pick one and start.',kelche='The Cups dominate. Feelings and the people close to you are at the centre.',schwerter='The Swords dominate. A lot is going on in your head. An open conversation will do more than further brooding.',muenzen='The Pentacles dominate. This is about daily life, work and possessions. Small, practical steps help most.',mixed='Three different areas, and none of them dominates. Start with the card that speaks to you most.')),
+}
+
+# Sammelalbum über der Übersicht. Das Programm blendet es ein und trägt den Stand ein.
+ALBUM={
+ 'de':dict(h='Dein Album',empty='Noch ist es leer. Jeden Tag kommt deine Karte des Tages dazu, und keine wiederholt sich. Nach 78 Karten ist es voll.',progress='Gesammelte Karten',start='Karte des Tages ziehen',praise='Erfolg teilen',yes='Album übernehmen',no='Nicht übernehmen',close='Schließen',
+  summary='Album sichern oder übertragen',about='Dein Album liegt nur in diesem Browser. Manche Browser löschen es, wenn du länger nicht hier warst. Mit dem Sicherungslink holst du es zurück oder nimmst es auf ein anderes Gerät mit. Er enthält deine Karten und ihr Datum.',save='Sicherungslink teilen',paste='Sicherungslink einfügen',open='Album übernehmen',erase='Album löschen',sure='Wirklich löschen? Ohne Sicherungslink lässt sich dein Album nicht zurückholen.',erase_yes='Endgültig löschen',erase_no='Behalten'),
+ 'en':dict(h='Your album',empty='It is still empty. Your card of the day is added every day, and none is repeated. After 78 cards it is full.',progress='Cards collected',start='Draw the card of the day',praise='Share your success',yes='Add album',no='Don’t add',close='Close',
+  summary='Back up or move your album',about='Your album is kept in this browser only. Some browsers delete it if you have not been here for a while. The backup link lets you restore it or take it to another device. It contains your cards and their dates.',save='Share backup link',paste='Paste backup link',open='Add album',erase='Delete album',sure='Really delete it? Without a backup link your album cannot be restored.',erase_yes='Delete for good',erase_no='Keep it'),
+}
+
+# Editor für die eigene Katze
+EDITOR={
+ 'de':{'dir':'meine-katze','title':'Deine Katze als Tarotkarte: Katzentarot','h':'Deine Katze im Tarot','lead':'Stell deine Katze zusammen. Danach spielt sie auf den Karten die Hauptrolle.','noscript':'Für die eigene Katze braucht diese Seite JavaScript.','preview':'Vorschau deiner Katze',
+  'coat':'Fell','coats':dict(ginger='Rot',cream='Creme',brown='Braun',grey='Grau',black='Schwarz',white='Weiß'),
+  'pattern':'Muster','patterns':dict(plain='Einfarbig',bib='Weiße Brust',tabby='Getigert',tabbybib='Getigert mit Weiß',spotted='Getupft',marbled='Gestromt',patches='Gescheckt',calico='Dreifarbig',tortie='Schildpatt',mask='Dunkles Gesicht'),
+  'hair':'Felllänge','hairs':dict(short='Kurzhaar',long='Langhaar'),'age':'Alter','ages':dict(adult='Erwachsen',kitten='Kätzchen'),
+  'eyes':'Augen','eye':dict(green='Grün',yellow='Gelb',copper='Kupfer',blue='Blau',odd='Zwei Farben'),
+  'name':'Name','draw':'Karte ziehen','draw-named':'Mit {name} ziehen','clear':'Katze löschen','cleared':'Deine Katze ist gelöscht.','blocked':'Dein Browser erlaubt das Speichern nicht. Deine Katze kann deshalb nicht auf die Karten.','failed':'Die Vorschau lädt gerade nicht. Prüf deine Internetverbindung und wähle noch einmal.','hint':'Deine Katze wird nur in diesem Browser gespeichert. Wenn du eine Karte teilst, stehen Aussehen und Name im Link.'},
+ 'en':{'dir':'en/my-cat','title':'Your cat as a tarot card: Cat Tarot','h':'Your cat in the tarot','lead':'Put your cat together. It will then play the leading role on the cards.','noscript':'This page needs JavaScript to create your cat.','preview':'Preview of your cat',
+  'coat':'Coat','coats':dict(ginger='Ginger',cream='Cream',brown='Brown',grey='Grey',black='Black',white='White'),
+  'pattern':'Pattern','patterns':dict(plain='Plain',bib='White chest',tabby='Tabby',tabbybib='Tabby and white',spotted='Spotted',marbled='Marbled',patches='Patches',calico='Calico',tortie='Tortoise&shy;shell',mask='Dark face'),
+  'hair':'Coat length','hairs':dict(short='Short',long='Long'),'age':'Age','ages':dict(adult='Adult',kitten='Kitten'),
+  'eyes':'Eyes','eye':dict(green='Green',yellow='Yellow',copper='Copper',blue='Blue',odd='Two colours'),
+  'name':'Name','draw':'Draw a card','draw-named':'Draw with {name}','clear':'Delete cat','cleared':'Your cat has been deleted.','blocked':'Your browser does not allow saving, so your cat cannot appear on the cards.','failed':'The preview is not loading. Check your internet connection and choose again.','hint':'Your cat is stored in this browser only. If you share a card, its looks and name are part of the link.'},
+}
+
+for texts in (T,HOME,CARD,SPREAD,ALBUM,EDITOR): assert texts['de'].keys()==texts['en'].keys(), texts['de'].keys()^texts['en'].keys()

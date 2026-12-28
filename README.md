@@ -9,13 +9,29 @@ Adresse: https://schwarzf.github.io/katzentarot/ (Englisch: `/en/`)
 - `site/`: die fertige Website. Jeder Push auf `main` veröffentlicht diesen Ordner über GitHub Pages.
 - `data/cards.tsv`: Namen und Texte aller 78 Karten in beiden Sprachen (Tabulator-getrennt): Katzenspruch, Kurzdeutung, ausführliche Deutung und eine Frage.
 - `tools/`: zeichnet die Karten. `kit.py` enthält Posen, Fellfarben, Symbole und Kulissen, `majors.py` die großen und `minors.py` die kleinen Arkana.
+- `tools/build.py` baut alles. `pictures.py` schreibt die Bilder, `pages.py` die Seiten, `deck.py` verbindet Texte und Zeichnungen.
+- `tools/texts.py`: alle Texte der Seiten in beiden Sprachen. Kurze Texte, die erst im Browser erscheinen, stehen als `LABELS` im jeweiligen Skript.
 - `tools/legal.py`: Impressum und Datenschutzerklärung. Die Angaben des Betreibers stehen in `data/operator.json`. Neue Funktionen, die Daten speichern oder übertragen, gehören auch dort hinein.
-- `site/assets/app.js`: Karten ziehen, teilen und Hell-Dunkel-Umschalter.
-- `site/assets/cat.js`: die eigene Katze (Farben, Muster, Speicher, Link). Sie färbt die Vorlagen aus `site/cards/own/` im Browser ein. Welche Katze einer Karte ersetzt wird, steht unter `MAIN` in `majors.py` und `minors.py`. Muster, Langhaar und runde Kätzchenaugen sind Ebenen (`class="l-…"`) aus `tools/kit.py`, die `cat.js` ein- und ausblendet. Auf den Karten in `FREE` (`tools/build.py`) ist ein Kätzchen im Ganzen kleiner.
-- `site/assets/editor.js`: die Seite „Meine Katze“. Ihre Texte stehen unter `EDITOR` in `tools/build.py`.
+- `site/assets/`: Gestaltung und Programm, siehe unten.
 - `tests/`: Prüfungen ohne Browser (`unit`) und im Browser (`browser`).
 
-Erzeugt und nicht von Hand zu ändern: `site/cards/`, `site/assets/deck.js`, `site/assets/letters.json`, `site/meine-katze/`, `site/en/my-cat/`, `site/drei-karten/`, `site/en/three-cards/`, `site/sitemap.xml`, `site/karten/` und `site/en/cards/` (Übersicht und eine Seite je Karte) sowie Impressum und Datenschutzerklärung in beiden Sprachen. Nach einer Änderung an `data/`, `tools/` oder `site/assets/` neu bauen (der Bau setzt auch den Stempel `?v=…`, damit Browser keine alten Dateien verwenden) und mit einchecken:
+### Programm
+
+Jede Seite lädt nur, was sie braucht. Welche Skripte das sind, steht in `tools/pages.py`. Die Skripte teilen sich nur, was sie an `window` hängen.
+
+| Datei | Aufgabe | bietet |
+|---|---|---|
+| `page.js` | auf jeder Seite: Hell und Dunkel, Teilen, Feld der eigenen Katze | `Page` |
+| `deck.js` | Kartentexte, erzeugt | `DECK` |
+| `cat.js` | eigene Katze: Farben, Muster, Speicher, Link | `OwnCat` |
+| `days.js` | Karte des Tages, Album und Sicherungslink im Speicher | `Days` |
+| `sound.js` | Miauen abspielen | `Meow` |
+| `draw.js` | Gemeinsames beim Ziehen: Karte zeigen, Tonschalter, frühes Tippen | `Draw` |
+| `home.js`, `spread.js`, `album.js`, `card.js`, `editor.js` | je eine Seite: Startseite, drei Karten, Übersicht mit Album, einzelne Karte, „Meine Katze“ | |
+
+`cat.js`: Die eigene Katze (Farben, Muster, Speicher, Link). Sie färbt die Vorlagen aus `site/cards/own/` im Browser ein. Welche Katze einer Karte ersetzt wird, steht unter `MAIN` in `majors.py` und `minors.py`. Muster, Langhaar und runde Kätzchenaugen sind Ebenen (`class="l-…"`) aus `tools/kit.py`, die `cat.js` ein- und ausblendet. Auf den Karten in `FREE` (`tools/pictures.py`) ist ein Kätzchen im Ganzen kleiner.
+
+Erzeugt und nicht von Hand zu ändern: alles in `site/` außer `site/assets/`, und dort `deck.js`, `letters.json`, `favicon.svg` und `own-cat.svg`. Nach einer Änderung an `data/`, `tools/` oder `site/assets/` neu bauen (der Bau setzt auch den Stempel `?v=…`, damit Browser keine alten Dateien verwenden) und mit einchecken:
 
 ```bash
 pip install -r tools/requirements.txt
@@ -43,7 +59,7 @@ npm ci
 npm test
 ```
 
-Die Browsertests laufen bei jedem Push in Chromium und in WebKit (Safari), lokal nur in Chromium. Mit `BROWSER=webkit` lässt sich der andere wählen. Fehlt der Browser dafür, einmalig `npx playwright install chromium` ausführen.
+Die Browsertests laufen bei jedem Push in Chromium, WebKit (Safari) und Firefox, lokal nur in Chromium. Mit `BROWSER=webkit` oder `BROWSER=firefox` lässt sich ein anderer wählen. Fehlt der Browser dafür, einmalig `npx playwright install chromium` ausführen oder mit `BROWSER_PATH` einen schon installierten angeben. Jede Datei in `tests/browser/` gehört zu einem Thema, Gemeinsames steht in `helpers.js`.
 
 ## Stand
 
@@ -55,7 +71,7 @@ Die erste Karte, die man an einem Tag auf der Startseite umdreht, ist die Karte 
 
 Alle Karten des Tages kommen ins Sammelalbum über der Kartenübersicht. Nach 78 verschiedenen Karten ist es voll, dann beginnt eine neue Runde. Ein Sicherungslink bringt es auf ein anderes Gerät. Sein Aufbau steht in `site/assets/days.js` und muss lesbar bleiben, weil Leute alte Links aufheben. Weitere Ideen stehen in `BACKLOG.md`.
 
-Auf `/drei-karten/` und `/en/three-cards/` liegen drei Karten für Vergangenheit, Gegenwart und Zukunft (Texte unter `SPREAD` in `tools/build.py`). Beim Umdrehen miaut es leise, wenn man den Ton einschaltet, abgespielt von `site/assets/sound.js`.
+Auf `/drei-karten/` und `/en/three-cards/` liegen drei Karten für Vergangenheit, Gegenwart und Zukunft (Texte unter `SPREAD` in `tools/texts.py`). Beim Umdrehen miaut es leise, wenn man den Ton einschaltet, abgespielt von `site/assets/sound.js`.
 
 Es gibt 26 Töne in `site/assets/meows/`: einen für jede große Karte und einen je Farbe. `python3 tools/sounds.py [Name …]` mischt sie neu (braucht numpy und ffmpeg), nur `02-hohepriesterin.mp3` ist fertig abgelegt. Die Aufnahmen in `data/meows/` stammen von Wikimedia Commons und sind frei nutzbar (CC0 oder gemeinfrei):
 

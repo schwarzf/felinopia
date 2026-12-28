@@ -3,11 +3,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import vm from 'node:vm';
 
 const HOME = 'https://schwarzf.github.io/katzentarot/';
 const site = new URL('../../site/', import.meta.url);
 const pages = readdirSync(site, { recursive: true }).map((file) => file.replaceAll('\\', '/')).filter((file) => file.endsWith('index.html')).map((file) => file.slice(0, -'index.html'.length));
 const html = Object.fromEntries(pages.map((page) => [page, readFileSync(new URL(`${page}index.html`, site), 'utf8')]));
+const code = Object.fromEntries(readdirSync(new URL('assets/', site)).filter((file) => file.endsWith('.js')).map((file) => [file, readFileSync(new URL(`assets/${file}`, site), 'utf8')]));
 const language = (page) => (page.startsWith('en/') ? 'en' : 'de');
 
 test('Alle Seiten sind da und stehen in der Sitemap', () => {
@@ -44,6 +46,42 @@ test('Alle Seiten laden Programm und Gestaltung mit dem Stempel des aktuellen In
     for (const asset of assets) assert.ok(asset.endsWith(`?v=${version}`), `${page}: ${asset}`);
     assert.ok(html[page].includes(`data-version="${version}"`), `${page}: data-version`);
   }
+});
+
+// Die Skripte bauen aufeinander auf. Fehlt eines oder kommt es zu spät, bleibt die Seite stehen.
+test('Jede Seite lädt ihre Skripte vollständig und in der richtigen Reihenfolge', () => {
+  const offers = { DECK: 'deck.js', OwnCat: 'cat.js', Days: 'days.js', Meow: 'sound.js', Page: 'page.js', Draw: 'draw.js' };
+  const used = new Set();
+  for (const page of pages) {
+    const scripts = [...html[page].matchAll(/<script src="[^"]*assets\/([\w-]+\.js)/g)].map((match) => match[1]);
+    assert.ok(scripts.includes('page.js'), page);
+    assert.equal(new Set(scripts).size, scripts.length, `${page}: doppelt`);
+    scripts.forEach((script, index) => {
+      used.add(script);
+      // page.js braucht die eigene Katze nur auf Seiten mit dem Feld dafür.
+      const needs = Object.entries(offers).filter(([name, file]) => file !== script && new RegExp(`window\\.${name}\\b`).test(code[script])
+        && !(script === 'page.js' && name === 'OwnCat' && !html[page].includes('class="own"')));
+      for (const [, file] of needs) assert.ok(scripts.slice(0, index).includes(file), `${page}: ${script} braucht ${file}`);
+    });
+  }
+  assert.deepEqual([...used].sort(), Object.keys(code).sort(), 'jedes Skript wird gebraucht');
+});
+
+test('Alle Texte im Programm gibt es in beiden Sprachen, mit denselben Platzhaltern', () => {
+  let checked = 0;
+  for (const [file, text] of Object.entries(code)) {
+    const [, labels] = /const LABELS = (\{.*?\n {2}\})\[lang\];/s.exec(text) ?? [];
+    if (!labels) continue;
+    const { de, en } = vm.runInNewContext(`(${labels})`);
+    assert.deepEqual(Object.keys(de), Object.keys(en), file);
+    const marks = (label) => [label].flat().map((one) => (one.match(/\{\w+\}/g) ?? []).sort().join());
+    for (const key of Object.keys(de)) {
+      assert.deepEqual(marks(de[key]), marks(en[key]), `${file}: ${key}`);
+      assert.match(text, new RegExp(`LABELS\\.${key}\\b`), `${file}: ${key} wird nicht gebraucht`);
+      checked += 1;
+    }
+  }
+  assert.ok(checked > 30, `${checked} Texte geprüft`);
 });
 
 test('Keine Seite beschreibt das Bild in Worten', () => {
