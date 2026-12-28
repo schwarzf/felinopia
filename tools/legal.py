@@ -1,0 +1,108 @@
+"""Impressum und Datenschutzerklärung auf Deutsch und Englisch. Angaben stehen in data/operator.json."""
+import html,json
+from basis import ROOT
+
+O={k:html.escape(v.strip()) for k,v in json.loads((ROOT/'data/operator.json').read_text(encoding='utf-8')).items()}
+assert all(O.get(k) for k in ('name','street','city','email')), 'data/operator.json ist unvollständig'
+MAIL=f'<a href="mailto:{O["email"]}">{O["email"]}</a>'
+def address(country): return f'<address>{O["name"]}<br>{O["street"]}<br>{O["city"]}<br>{country}</address>'
+
+IMPRINT_DE=f'''<h1>Impressum</h1>
+<h2>Angaben gemäß § 5 DDG</h2>
+{address('Deutschland')}
+<p>E-Mail: {MAIL}</p>
+<h2>Verantwortlich für den Inhalt gemäß § 18 Abs. 2 MStV</h2>
+<p>{O['name']}, Anschrift wie oben</p>
+<h2>Zur Unterhaltung</h2>
+<p>Das Katzentarot ist ein Spiel. Die Karten sagen nicht die Zukunft voraus und ersetzen keinen Rat von Fachleuten, etwa bei Fragen zu Gesundheit, Recht oder Geld.</p>
+<h2>Schrift</h2>
+<p>Die Schrift Federo stammt von Cyreal und steht unter der <a href="../assets/federo-LICENSE.txt">SIL Open Font License 1.1</a>.</p>
+<p>Stand: 28. Dezember 2026</p>'''
+
+IMPRINT_EN=f'''<h1>Legal notice</h1>
+<h2>Information according to § 5 DDG (German law)</h2>
+{address('Germany')}
+<p>Email: {MAIL}</p>
+<h2>Responsible for the content according to § 18 (2) MStV</h2>
+<p>{O['name']}, address as above</p>
+<h2>For entertainment</h2>
+<p>Cat Tarot is a game. The cards do not predict the future and are no substitute for professional advice, for example on health, legal or financial questions.</p>
+<h2>Typeface</h2>
+<p>The typeface Federo is by Cyreal and is licensed under the <a href="../../assets/federo-LICENSE.txt">SIL Open Font License 1.1</a>.</p>
+<p>This is a translation. The <a href="../../impressum/" hreflang="de">German version</a> is the binding one.</p>
+<p>Last updated: 28 December 2026</p>'''
+
+PRIVACY_DE=f'''<h1>Datenschutzerklärung</h1>
+<p>Kurz gesagt: Das Katzentarot läuft in deinem Browser. Welche Karten du ziehst, erfahre ich nicht. Es gibt keine Cookies, keine Besucherzählung und keine Werbung. Beim Aufruf der Seite speichert der Hoster GitHub deine IP-Adresse.</p>
+<h2>Verantwortlich</h2>
+{address('Deutschland')}
+<p>E-Mail: {MAIL}</p>
+<h2>Aufruf der Seite</h2>
+<p>Diese Website liegt bei GitHub Pages. Anbieter ist GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Niederlande, zusammen mit GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA.</p>
+<p>Wenn du eine Seite aufrufst, überträgt dein Browser technisch notwendige Daten an GitHub. Dazu gehören deine IP-Adresse, die aufgerufene Adresse, der Zeitpunkt und Angaben zu deinem Browser. Ohne diese Daten lässt sich die Seite nicht anzeigen. GitHub speichert die IP-Adresse nach <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">eigenen Angaben</a> aus Sicherheitsgründen. Ich habe keinen Zugriff auf diese Protokolle.</p>
+<p>Rechtsgrundlage ist Artikel 6 Absatz 1 Buchstabe f der Datenschutz-Grundverordnung (DSGVO). Mein berechtigtes Interesse ist, die Website sicher und zuverlässig anzubieten.</p>
+<p>Eine feste Speicherdauer für diese Protokolle nennt GitHub nicht. Mehr dazu steht in der <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>.</p>
+<h2>Übertragung in die USA</h2>
+<p>GitHub verarbeitet Daten auch in den USA. Nach eigenen Angaben ist GitHub nach dem Datenschutzrahmen zwischen der EU und den USA (EU-U.S. Data Privacy Framework) zertifiziert und nutzt außerdem die Standardvertragsklauseln der EU-Kommission.</p>
+<h2>Gezogene Karten</h2>
+<p>Dein Browser mischt und zieht die Karten auf deinem Gerät. Die gezogene Karte steht in der Adresszeile hinter dem Zeichen #. Diesen Teil der Adresse überträgt der Browser nicht an den Server. Er lädt aber das Bild der Karte von GitHub, und dieser Abruf kann dort zusammen mit deiner IP-Adresse protokolliert werden. Die Karte kann außerdem im Verlauf deines Browsers stehen. Wenn du den Link verschickst, sehen die Empfänger die Karte.</p>
+<h2>Heller und dunkler Modus</h2>
+<p>Wenn du oben zwischen hell und dunkel umschaltest, speichert dein Browser diese Wahl auf deinem Gerät (Local Storage, Eintrag „theme“ mit dem Wert „light“ oder „dark“). Der Eintrag wird nicht übertragen und bleibt, bis du die Websitedaten in deinem Browser löschst. Schaltest du nicht um, wird nichts gespeichert. Die Speicherung ist nötig, um die von dir gewünschte Einstellung zu behalten (§ 25 Absatz 2 Nummer 2 TDDDG).</p>
+<h2>Cookies und Besucherzählung</h2>
+<p>Ich setze keine Cookies und zähle keine Besuche. Schriften und Bilder liegen auf dieser Website, es werden keine Inhalte anderer Anbieter geladen.</p>
+<h2>Wenn du mir eine E-Mail schreibst</h2>
+<p>Wenn du mir schreibst, verarbeite ich deine E-Mail-Adresse und deine Nachricht, um zu antworten. Rechtsgrundlage ist Artikel 6 Absatz 1 Buchstabe f DSGVO. Mein berechtigtes Interesse ist die Beantwortung deiner Anfrage. Ich lösche die Nachricht, sobald sie erledigt ist und keine gesetzliche Pflicht zur Aufbewahrung besteht.</p>
+<p>Das Postfach liegt bei Gmail. Anbieter ist Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Dabei können Daten auch in die USA gelangen. Näheres steht in der <a href="https://policies.google.com/privacy?hl=de">Datenschutzerklärung von Google</a>.</p>
+<h2>Deine Rechte</h2>
+<ul>
+<li>Auskunft über deine Daten (Artikel 15 DSGVO)</li>
+<li>Berichtigung (Artikel 16) und Löschung (Artikel 17)</li>
+<li>Einschränkung der Verarbeitung (Artikel 18)</li>
+<li>Übertragbarkeit deiner Daten (Artikel 20), soweit die Voraussetzungen vorliegen</li>
+</ul>
+<p>Du kannst dich außerdem bei einer Datenschutzbehörde beschweren (Artikel 77 DSGVO). Für mich zuständig ist das Bayerische Landesamt für Datenschutzaufsicht, Promenade 18, 91522 Ansbach, <a href="https://www.lda.bayern.de/">www.lda.bayern.de</a>.</p>
+<h2>Dein Widerspruchsrecht</h2>
+<p><strong>Du kannst aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit der Verarbeitung widersprechen, die sich auf Artikel 6 Absatz 1 Buchstabe f DSGVO stützt (Artikel 21 DSGVO). Eine E-Mail genügt.</strong></p>
+<h2>Automatisierte Entscheidungen</h2>
+<p>Es gibt keine automatisierten Entscheidungen über dich und kein Profiling.</p>
+<p>Stand: 28. Dezember 2026</p>'''
+
+PRIVACY_EN=f'''<h1>Privacy policy</h1>
+<p>In short: Cat Tarot runs in your browser. I do not learn which cards you draw. There are no cookies, no visitor statistics and no advertising. When you open the site, the host GitHub stores your IP address.</p>
+<h2>Controller</h2>
+{address('Germany')}
+<p>Email: {MAIL}</p>
+<h2>Visiting the site</h2>
+<p>This website is hosted on GitHub Pages. The provider is GitHub B.V., Prins Bernhardplein 200, 1097 JB Amsterdam, Netherlands, together with GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA.</p>
+<p>When you open a page, your browser sends technically necessary data to GitHub. This includes your IP address, the address requested, the time and details about your browser. The page cannot be displayed without this data. GitHub stores the IP address for security purposes, <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">according to its own information</a>. I have no access to these logs.</p>
+<p>The legal basis is Article 6(1)(f) of the General Data Protection Regulation (GDPR). My legitimate interest is to provide the website securely and reliably.</p>
+<p>GitHub does not state a fixed retention period for these logs. You can find more in the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.</p>
+<h2>Transfer to the USA</h2>
+<p>GitHub also processes data in the USA. According to its own information, GitHub is certified under the EU-U.S. Data Privacy Framework and also uses the standard contractual clauses of the European Commission.</p>
+<h2>Cards you draw</h2>
+<p>Your browser shuffles and draws the cards on your device. The card you draw appears in the address bar after the # sign. The browser does not send this part of the address to the server. It does load the picture of the card from GitHub, and that request may be logged there together with your IP address. The card may also appear in your browser history. If you share the link, the recipients will see the card.</p>
+<h2>Light and dark mode</h2>
+<p>If you switch between light and dark at the top of the page, your browser stores this choice on your device (local storage, entry “theme” with the value “light” or “dark”). The entry is not transmitted and remains until you delete the site data in your browser. If you do not switch, nothing is stored. Storing it is necessary to keep the setting you asked for (§ 25(2) no. 2 of the German TDDDG).</p>
+<h2>Cookies and visitor statistics</h2>
+<p>I do not set cookies and do not count visits. Fonts and pictures are hosted on this website; no content from other providers is loaded.</p>
+<h2>If you send me an email</h2>
+<p>If you write to me, I process your email address and your message in order to reply. The legal basis is Article 6(1)(f) GDPR. My legitimate interest is answering your enquiry. I delete the message once it has been dealt with, unless the law requires me to keep it.</p>
+<p>The mailbox is hosted by Gmail. The provider is Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland. Data may also reach the USA. Details can be found in the <a href="https://policies.google.com/privacy?hl=en">Google privacy policy</a>.</p>
+<h2>Your rights</h2>
+<ul>
+<li>Access to your data (Article 15 GDPR)</li>
+<li>Rectification (Article 16) and erasure (Article 17)</li>
+<li>Restriction of processing (Article 18)</li>
+<li>Data portability (Article 20), where the conditions are met</li>
+</ul>
+<p>You can also lodge a complaint with a data protection authority (Article 77 GDPR). The authority responsible for me is the Bayerisches Landesamt für Datenschutzaufsicht, Promenade 18, 91522 Ansbach, Germany, <a href="https://www.lda.bayern.de/">www.lda.bayern.de</a>.</p>
+<h2>Your right to object</h2>
+<p><strong>You can object at any time, on grounds relating to your particular situation, to processing based on Article 6(1)(f) GDPR (Article 21 GDPR). An email is enough.</strong></p>
+<h2>Automated decisions</h2>
+<p>There are no automated decisions about you and no profiling.</p>
+<p>This is a translation. The <a href="../../datenschutz/" hreflang="de">German version</a> is the binding one.</p>
+<p>Last updated: 28 December 2026</p>'''
+
+# Ordner, Text, Ordner der anderen Sprache
+PAGES={'de':(('impressum',IMPRINT_DE,'en/legal-notice'),('datenschutz',PRIVACY_DE,'en/privacy')),
+       'en':(('en/legal-notice',IMPRINT_EN,'impressum'),('en/privacy',PRIVACY_EN,'datenschutz'))}

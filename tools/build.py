@@ -1,8 +1,9 @@
-"""Baut Kartenbilder, Kartendaten und die beiden Übersichtsseiten. Aufruf: python3 tools/build.py"""
+"""Baut Kartenbilder, Kartendaten und alle Unterseiten. Aufruf: python3 tools/build.py"""
 import csv,html,json
 from basis import ROOT,card,rueckseite,face_icon
 from majors import MAJORS
 from minors import MINORS
+from legal import PAGES
 
 SITE=ROOT/'site'
 rows=list(csv.DictReader((ROOT/'data/cards.tsv').open(encoding='utf-8'),delimiter='\t',quoting=csv.QUOTE_NONE))
@@ -19,11 +20,45 @@ deck=[{'id':r['id'],**{l:[r[f'{l}_{k}'] for k in ('name','quote','meaning')] for
 (SITE/'assets/deck.js').write_text('// Erzeugt aus data/cards.tsv, nicht von Hand ändern.\nwindow.DECK = '+json.dumps(deck,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf-8')
 
 T={
- 'de':dict(dir='karten',base='../',home='../',other='../en/cards/',other_lang='en',other_name='English',title='Alle 78 Karten: Katzentarot',h='Alle Karten',lead='78 Katzen, jede mit eigener Meinung. Tippe eine an, um zu hören, was sie sagt.',draw='Karte ziehen',foot='Nur zur Unterhaltung. Die Katze übernimmt keine Verantwortung.',
+ 'de':dict(dir='karten',base='../',home='../',other_dir='en/cards',site='Katzentarot',imprint='Impressum',privacy='Datenschutz',other_lang='en',other_name='English',title='Alle 78 Karten: Katzentarot',h='Alle Karten',lead='78 Katzen, jede mit eigener Meinung. Tippe eine an, um zu hören, was sie sagt.',draw='Karte ziehen',foot='Nur zur Unterhaltung. Die Katze übernimmt keine Verantwortung.',
   groups=(('Große Arkana','Die großen Themen des Lebens.'),('Stäbe','Tatendrang, Ideen und nächtliches Rennen. Der Stab ist eine Federangel.'),('Kelche','Gefühle, Nähe und volle Milchschalen.'),('Schwerter','Gedanken, Streit und klare Worte.'),('Münzen','Alltag, Arbeit und Besitz. Vor allem Besitz.'))),
- 'en':dict(dir='en/cards',base='../../',home='../',other='../../karten/',other_lang='de',other_name='Deutsch',title='All 78 cards: Cat Tarot',h='All cards',lead='78 cats, each with an opinion of its own. Tap one to hear what it says.',draw='Draw a card',foot='For entertainment only. The cat accepts no responsibility.',
+ 'en':dict(dir='en/cards',base='../../',home='../',other_dir='karten',site='Cat Tarot',imprint='Legal notice',privacy='Privacy',other_lang='de',other_name='Deutsch',title='All 78 cards: Cat Tarot',h='All cards',lead='78 cats, each with an opinion of its own. Tap one to hear what it says.',draw='Draw a card',foot='For entertainment only. The cat accepts no responsibility.',
   groups=(('Major Arcana','The big themes of life.'),('Wands','Drive, ideas and running about at night. The wand is a feather toy.'),('Cups','Feelings, closeness and full bowls of milk.'),('Swords','Thoughts, arguments and plain speaking.'),('Pentacles','Daily life, work and possessions. Mostly possessions.'))),
 }
+def write(lang,folder,other,title,description,main):
+    """Schreibt eine Unterseite mit gemeinsamem Kopf und Fuß."""
+    t=T[lang]; base='../'*(folder.count('/')+1); home=base+('en/' if lang=='en' else '')
+    de,en=(folder,other) if lang=='de' else (other,folder)
+    out=SITE/folder; out.mkdir(parents=True,exist_ok=True)
+    (out/'index.html').write_text(f'''<!doctype html>
+<html lang="{lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content="{description}">
+  <meta name="robots" content="noindex">
+  <link rel="alternate" hreflang="de" href="https://schwarzf.github.io/katzentarot/{de}/">
+  <link rel="alternate" hreflang="en" href="https://schwarzf.github.io/katzentarot/{en}/">
+  <link rel="icon" href="{base}assets/favicon.svg" type="image/svg+xml">
+  <script>try{{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}}catch(e){{}}</script>
+  <link rel="stylesheet" href="{base}assets/style.css">
+  <script src="{base}assets/app.js" defer></script>
+</head>
+<body data-base="{base}">
+  <header>
+    <a class="nav" href="{home}">{t['draw']}</a>
+    <a href="{base}{other}/" lang="{t['other_lang']}" hreflang="{t['other_lang']}">{t['other_name']}</a>
+    <button id="theme" type="button" hidden></button>
+  </header>
+  <main>
+{main}
+  </main>
+  <footer><p>{t['foot']}</p><p><a href="{base}{PAGES[lang][0][0]}/">{t['imprint']}</a> <a href="{base}{PAGES[lang][1][0]}/">{t['privacy']}</a></p></footer>
+</body>
+</html>
+''',encoding='utf-8')
+
 KEYS=(None,'staebe','kelche','schwerter','muenzen')
 for lang,t in T.items():
     sections=''
@@ -37,34 +72,9 @@ for lang,t in T.items():
       <ul class="cards">{items}
       </ul>
     </section>'''
-    out=SITE/t['dir']; out.mkdir(parents=True,exist_ok=True)
-    (out/'index.html').write_text(f'''<!doctype html>
-<html lang="{lang}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{t['title']}</title>
-  <meta name="description" content="{t['lead']}">
-  <meta name="robots" content="noindex">
-  <link rel="alternate" hreflang="de" href="https://schwarzf.github.io/katzentarot/karten/">
-  <link rel="alternate" hreflang="en" href="https://schwarzf.github.io/katzentarot/en/cards/">
-  <link rel="icon" href="{t['base']}assets/favicon.svg" type="image/svg+xml">
-  <script>try{{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}}catch(e){{}}</script>
-  <link rel="stylesheet" href="{t['base']}assets/style.css">
-  <script src="{t['base']}assets/app.js" defer></script>
-</head>
-<body data-base="{t['base']}">
-  <header>
-    <a class="nav" href="{t['home']}">{t['draw']}</a>
-    <a href="{t['other']}" lang="{t['other_lang']}" hreflang="{t['other_lang']}">{t['other_name']}</a>
-    <button id="theme" type="button" hidden></button>
-  </header>
-  <main>
-    <h1>{t['h']}</h1>
-    <p class="lead">{t['lead']}</p>{sections}
-  </main>
-  <footer><p>{t['foot']}</p></footer>
-</body>
-</html>
-''',encoding='utf-8')
+    write(lang,t['dir'],t['other_dir'],t['title'],t['lead'],f"""    <h1>{t['h']}</h1>
+    <p class="lead">{t['lead']}</p>{sections}""")
+    for folder,body,other in PAGES[lang]:
+        name=body[4:body.index('</h1>')]
+        write(lang,folder,other,f"{name}: {t['site']}",f"{name}: {t['site']}",f'    <article class="prose">\n{body}\n    </article>')
 print(f'{len(rows)} Karten in 2 Sprachen gebaut')
