@@ -1,23 +1,27 @@
 'use strict';
 
-// Miauen beim Umdrehen: Aufnahme einer echten Katze mit etwas Hall und einer leisen Klangschale.
+// Miauen beim Umdrehen: echte Katzen mit etwas Hall und einem Klang, der zur Karte passt.
+// Jede große Karte hat ihren eigenen Ton, die kleinen teilen sich einen je Farbe (tools/sounds.py).
 window.Meow = (() => {
   const LOUDNESS = 0.3;
   const KITTEN = 1.3; // schneller abgespielt klingt sie höher und jünger
-  const file = document.currentScript.src.replace('sound.js', 'meow.mp3');
+  const { src } = document.currentScript;
+  const nameOf = (id) => (/^\d/.test(id) ? id : id.split('-')[0]);
 
-  let bytes = null;
-  const load = () => {
-    bytes ??= fetch(file).then((response) => {
-      if (!response.ok) throw new Error(`Aufnahme nicht geladen: ${response.status}`);
-      return response.arrayBuffer();
-    }).catch((error) => { bytes = null; throw error; });
-    return bytes;
+  const recordings = new Map();
+  const load = (name) => {
+    if (!recordings.has(name)) {
+      recordings.set(name, fetch(src.replace('sound.js', `meows/${name}.mp3`)).then((response) => {
+        if (!response.ok) throw new Error(`Ton nicht geladen: ${response.status}`);
+        return response.arrayBuffer();
+      }).catch((error) => { recordings.delete(name); throw error; }));
+    }
+    return recordings.get(name);
   };
 
   // Jedes Miauen klingt ein wenig anders.
-  const sing = async (context, young) => {
-    const recording = await context.decodeAudioData((await load()).slice(0));
+  const sing = async (context, name, young) => {
+    const recording = await context.decodeAudioData((await load(name)).slice(0));
     const source = context.createBufferSource();
     const volume = context.createGain();
     source.buffer = recording;
@@ -36,18 +40,21 @@ window.Meow = (() => {
     on = value;
     try { if (on) localStorage.setItem('sound', 'on'); else localStorage.removeItem('sound'); } catch { /* Wahl gilt nur für diese Seite */ }
   };
-  // Schon beim Öffnen der Seite laden, damit das erste Miauen nicht zu spät kommt.
-  if (available && on) load().catch(() => { /* beim Umdrehen folgt ein neuer Versuch */ });
+  // Töne der ausliegenden Karten vorab laden, damit das Miauen nicht zu spät kommt.
+  const prepare = (ids) => {
+    if (!available || !on) return;
+    for (const id of ids) load(nameOf(id)).catch(() => { /* beim Umdrehen folgt ein neuer Versuch */ });
+  };
 
   // Direkt beim Tippen aufrufen, sonst bleibt der Ton in Safari stumm.
-  const play = (young) => {
+  const play = (id, young) => {
     if (!available || !on) return;
     try {
       context ??= new AudioContext();
       if (context.state !== 'running') context.resume().catch(() => {});
-      sing(context, young).catch(() => { /* Aufnahme fehlt: Die Karte dreht sich trotzdem um. */ });
+      sing(context, nameOf(id), young).catch(() => { /* Aufnahme fehlt: Die Karte dreht sich trotzdem um. */ });
     } catch { /* Kein Ton möglich: Die Karte dreht sich trotzdem um. */ }
   };
 
-  return { sing, play, isOn, turn, available };
+  return { nameOf, sing, prepare, play, isOn, turn, available };
 })();

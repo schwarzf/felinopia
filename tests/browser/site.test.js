@@ -300,7 +300,7 @@ const turned = (page, count) => page.waitForFunction((n) => document.querySelect
 test('Umdrehen bleibt still, bis man das Miauen einschaltet', async (t) => {
   const { page, problems } = await open(t, '');
   const loads = [];
-  page.on('request', (request) => { if (request.url().includes('meow.mp3')) loads.push(request.url()); });
+  page.on('request', (request) => { if (request.url().includes('.mp3')) loads.push(request.url()); });
   await countMeows(page);
   await page.reload();
   const label = () => page.locator('#sound').innerText();
@@ -308,11 +308,11 @@ test('Umdrehen bleibt still, bis man das Miauen einschaltet', async (t) => {
   await page.locator('.pick').first().click();
   await opened(page);
   assert.equal(await meows(page), 0, 'anfangs ist der Ton aus');
-  assert.deepEqual(loads, [], 'ohne Ton wird die Aufnahme nicht geladen');
+  assert.deepEqual(loads, [], 'ohne Ton wird keine Aufnahme geladen');
   await page.click('#sound');
   assert.equal(await label(), 'Miauen ausschalten');
   await meowed(page, 1); // Einschalten gibt eine Hörprobe
-  assert.match(loads[0], /meow\.mp3\?v=\w+$/, 'neue Fassungen kommen an alten Kopien vorbei');
+  assert.match(loads[0], /\/meows\/[\w-]+\.mp3\?v=\w+$/, 'neue Fassungen kommen an alten Kopien vorbei');
   await page.goto(`${home}drei-karten/`);
   assert.equal(await label(), 'Miauen ausschalten', 'gilt auch auf anderen Seiten');
   assert.equal(await meows(page), 0, 'beim Laden bleibt es still');
@@ -327,23 +327,75 @@ test('Umdrehen bleibt still, bis man das Miauen einschaltet', async (t) => {
   assert.deepEqual(problems, []);
 });
 
-test('Das Miauen ist leise, klingt aus und ist bei Kätzchen höher', async (t) => {
+// Merkt sich, welchen Ton die Seite für welche Karte verlangt.
+const recordPlays = (page) => page.evaluate(() => {
+  window.played = [];
+  const { play } = window.Meow;
+  window.Meow.play = (id, young) => { window.played.push(id); play(id, young); };
+});
+
+test('Jede Karte miaut mit ihrem eigenen Ton', async (t) => {
+  const { page, problems } = await open(t, '');
+  const names = await page.evaluate(() => window.DECK.map(({ id }) => [id, window.Meow.nameOf(id)]));
+  assert.equal(new Set(names.map(([, name]) => name)).size, 26, '22 große Karten und vier Farben');
+  for (const [id, name] of names) assert.equal(name, /^\d/.test(id) ? id : id.split('-')[0]);
+
+  await recordPlays(page);
+  await page.click('#sound');
+  await page.locator('.pick').nth(2).click();
+  await opened(page);
+  const shown = () => page.evaluate(() => location.hash.slice(1).split('&')[0]);
+  assert.equal((await page.evaluate(() => window.played)).at(-1), await shown());
+  await page.click('#sound');
+  await page.click('#sound');
+  assert.equal((await page.evaluate(() => window.played)).at(-1), await shown(), 'die Hörprobe passt zur offenen Karte');
+
+  await page.goto(`${home}drei-karten/`);
+  await recordPlays(page);
+  for (const index of [1, 0, 2]) {
+    await page.locator('.spot').nth(index).locator('.pick').click();
+    await page.locator('.spot').nth(index).locator('.front').waitFor();
+  }
+  const [first, second, third] = (await shown()).split(',');
+  assert.deepEqual(await page.evaluate(() => window.played), [second, first, third]);
+  assert.deepEqual(problems, []);
+});
+
+test('Bei eingeschaltetem Ton sind die Töne der ausliegenden Karten schon geladen', async (t) => {
   const { page } = await open(t, '');
-  const measure = (young) => page.evaluate(async (value) => {
-    const context = new OfflineAudioContext(2, 44100 * 3, 44100);
-    await window.Meow.sing(context, value);
-    const wave = (await context.startRendering()).getChannelData(0);
-    const peak = (from, to) => wave.slice(from * 44100, to * 44100).reduce((most, v) => Math.max(most, Math.abs(v)), 0);
-    return { peak: peak(0, 3), early: peak(0, 0.5), rest: peak(2.4, 3) };
-  }, young);
-  for (const sound of [await measure(false), await measure(true)]) {
-    assert.ok(sound.peak > 0.05 && sound.peak < 0.25, `Lautstärke ${sound.peak}`);
-    assert.ok(sound.early > 0.05, `das Miauen beginnt sofort: ${sound.early}`);
-    assert.ok(sound.rest < 0.001, `Nachhall ${sound.rest}`);
+  await page.evaluate(() => localStorage.setItem('sound', 'on'));
+  const loads = new Set();
+  page.on('requestfinished', (request) => { if (request.url().includes('.mp3')) loads.add(request.url().match(/([\w-]+)\.mp3/)[1]); });
+  await page.goto(`${home}drei-karten/`);
+  await page.waitForLoadState('networkidle');
+  const early = [...loads].sort();
+  assert.ok(early.length >= 1 && early.length <= 3, `${early}`);
+  for (let i = 1; i <= 3; i += 1) { await page.locator('.pick').first().click(); await turned(page, i); }
+  const needed = await page.evaluate(() => [...new Set(location.hash.slice(1).split('&')[0].split(',').map(window.Meow.nameOf))].sort());
+  assert.deepEqual(early, needed);
+});
+
+test('Alle 26 Töne sind leise, setzen gleich ein und klingen aus', async (t) => {
+  const { page } = await open(t, '');
+  const sounds = await page.evaluate(async () => {
+    const names = [...new Set(window.DECK.map(({ id }) => window.Meow.nameOf(id)))];
+    return Promise.all(names.map(async (name) => {
+      const context = new OfflineAudioContext(2, 44100 * 3.2, 44100);
+      await window.Meow.sing(context, name, false);
+      const wave = (await context.startRendering()).getChannelData(0);
+      const peak = (from, to) => wave.slice(from * 44100, to * 44100).reduce((most, v) => Math.max(most, Math.abs(v)), 0);
+      return { name, peak: peak(0, 3.2), early: peak(0, 0.7), rest: peak(3, 3.2) };
+    }));
+  });
+  assert.equal(sounds.length, 26);
+  for (const { name, peak, early, rest } of sounds) {
+    assert.ok(peak > 0.08 && peak < 0.27, `${name}: Lautstärke ${peak}`);
+    assert.ok(early > 0.05, `${name}: beginnt zu spät, ${early}`);
+    assert.ok(rest < 0.001, `${name}: Nachhall ${rest}`);
   }
   await countMeows(page);
   await page.reload();
-  await page.evaluate(() => { window.Meow.turn(true); window.Meow.play(false); window.Meow.play(true); });
+  await page.evaluate(() => { window.Meow.turn(true); window.Meow.play('19-sonne', false); window.Meow.play('19-sonne', true); });
   await meowed(page, 2);
   const [adult, kitten] = await page.evaluate(() => window.meows.sort());
   assert.ok(kitten > adult * 1.15, 'Kätzchen klingt höher');
@@ -353,7 +405,7 @@ test('Fehlt die Aufnahme, funktioniert das Ziehen weiter', async (t) => {
   const { page } = await open(t, '');
   const crashes = [];
   page.on('pageerror', (error) => crashes.push(error.message));
-  await page.route('**/meow.mp3*', (route) => route.abort());
+  await page.route('**/*.mp3*', (route) => route.abort());
   await page.click('#sound');
   await page.locator('.pick').first().click();
   await opened(page);

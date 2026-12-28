@@ -51,6 +51,18 @@ Alle 78 Karten sind da. Impressum und Datenschutzerklärung sind online. Seit de
 
 Besucher können ihre eigene Katze zusammenstellen, sie ersetzt dann auf jeder Karte die Hauptkatze.
 
-Auf `/drei-karten/` und `/en/three-cards/` liegen drei Karten für Vergangenheit, Gegenwart und Zukunft (Texte unter `SPREAD` in `tools/build.py`). Beim Umdrehen miaut es leise, wenn man den Ton einschaltet, abgespielt von `site/assets/sound.js`. Die Aufnahme `site/assets/meow.mp3` beruht auf [Maullido de gata hembra](https://commons.wikimedia.org/wiki/File:Maullido_de_gata_hembra.ogg) von George Miquilena (CC0), entrauscht und mit Hall und einer Klangschale ergänzt.
+Auf `/drei-karten/` und `/en/three-cards/` liegen drei Karten für Vergangenheit, Gegenwart und Zukunft (Texte unter `SPREAD` in `tools/build.py`). Beim Umdrehen miaut es leise, wenn man den Ton einschaltet, abgespielt von `site/assets/sound.js`.
+
+Es gibt 26 Töne in `site/assets/meows/`: einen für jede große Karte und einen je Farbe. `python3 tools/sounds.py [Name …]` mischt sie neu (braucht numpy und ffmpeg), nur `02-hohepriesterin.mp3` ist fertig abgelegt. Die Aufnahmen in `data/meows/` stammen von Wikimedia Commons und sind frei nutzbar (CC0 oder gemeinfrei):
+
+| Datei | Aufnahme |
+|---|---|
+| `kaetzin` | [Maullido de gata hembra](https://commons.wikimedia.org/wiki/File:Maullido_de_gata_hembra.ogg), George Miquilena, CC0 |
+| `siam` | [Meow of a Siamese cat](https://commons.wikimedia.org/wiki/File:Meow_of_a_Siamese_cat_-_freemaster2.wav), freemaster2, CC0 |
+| `griechin` | [νιαούρισμα](https://commons.wikimedia.org/wiki/File:2015-11-24.%CE%BD%CE%B9%CE%B1%CE%BF%CF%8D%CF%81%CE%B9%CF%83%CE%BC%CE%B1.%CE%9D%CE%B9%CE%AC%CE%BF%CF%85.noise_reduced.flac), Tsester, CC0 |
+| `frage`, `gruss`, `murmeln`, `ruf` | [NoTrip](https://commons.wikimedia.org/wiki/File:NoTrip.ogg), Heismark, gemeinfrei |
+| `klage`, `lang` | [GettingOutImpatient](https://commons.wikimedia.org/wiki/File:GettingOutImpatient.ogg), Heismark, gemeinfrei |
+| `bitte`, `hoch` | [Meow of a pleading cat](https://commons.wikimedia.org/wiki/File:Meow_of_a_pleading_cat.oga), Heismark, gemeinfrei |
+| `schnurren` | [Whiskers' purr](https://commons.wikimedia.org/wiki/File:Whiskers%27_purr_edit.ogg), gemeinfrei |
 
 Gespeichert werden nur die Wahl zwischen hell und dunkel, ein eingeschaltetes Miauen und die eigene Katze, und zwar im Browser. Beim Teilen stehen Karte und Katze im Link hinter dem `#`. Die Schrift Federo steht unter der SIL Open Font License und wird mitgeliefert.

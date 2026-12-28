@@ -31,7 +31,8 @@ test('Interne Links und Dateien gibt es', () => {
 // GitHub Pages lässt Browser Dateien zehn Minuten lang behalten. Ohne Stempel trifft eine neue Seite auf altes Programm.
 test('Alle Seiten laden Programm und Gestaltung mit dem Stempel des aktuellen Inhalts', () => {
   const files = [
-    ...readdirSync(new URL('assets/', site)).filter((file) => /\.(css|js|json|mp3)$/.test(file)).map((file) => `assets/${file}`),
+    ...readdirSync(new URL('assets/', site)).filter((file) => /\.(css|js|json)$/.test(file)).map((file) => `assets/${file}`),
+    ...readdirSync(new URL('assets/meows/', site)).map((file) => `assets/meows/${file}`),
     ...readdirSync(new URL('cards/own/', site)).map((file) => `cards/own/${file}`),
   ].sort();
   const hash = createHash('sha256');

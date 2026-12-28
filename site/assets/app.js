@@ -85,14 +85,22 @@ if (cardPage) {
 }
 
 // Miauen beim Umdrehen
+let upcoming = []; // Karten, die gerade verdeckt ausliegen
+const expect = (cards) => {
+  upcoming = cards.map(({ id }) => id);
+  window.Meow.prepare(upcoming);
+};
 const soundButton = document.getElementById('sound');
 if (soundButton && window.Meow.available) {
-  const { isOn, turn, play } = window.Meow;
+  const { isOn, turn, play, prepare } = window.Meow;
   const label = () => { soundButton.textContent = isOn() ? LABELS.mute : LABELS.unmute; };
   soundButton.addEventListener('click', () => {
     turn(!isOn());
     label();
-    play(window.OwnCat.load()?.age === 'kitten');
+    // Hörprobe: der Ton der offenen Karte, sonst der ruhige der Hohepriesterin
+    const [id] = window.OwnCat.fromHash(location.hash).id.split(',');
+    play(findCard(id) ? id : '02-hohepriesterin', window.OwnCat.load()?.age === 'kitten');
+    prepare(upcoming);
   });
   label();
   soundButton.hidden = false;
@@ -148,6 +156,7 @@ if (deck) {
   const showDeck = () => {
     latest += 1;
     drawn = drawCards(picks.length);
+    expect(drawn);
     reading.hidden = true;
     deck.hidden = false;
     history.replaceState(null, '', location.pathname);
@@ -163,7 +172,7 @@ if (deck) {
 
   picks.forEach((button, index) => button.addEventListener('click', async () => {
     const cat = load();
-    window.Meow.play(cat?.age === 'kitten');
+    window.Meow.play(drawn[index].id, cat?.age === 'kitten');
     await show(drawn[index], cat);
     reading.querySelector('h2').focus({ preventScroll: true });
     if (reading.getBoundingClientRect().top < 0) reading.scrollIntoView();
@@ -244,6 +253,7 @@ if (spread) {
     reset();
     cat = load();
     drawn = drawCards(spots.length);
+    expect(drawn);
     history.replaceState(null, '', location.pathname);
     languageLink.href = languageUrl;
   };
@@ -260,7 +270,7 @@ if (spread) {
   };
 
   facedown.forEach((button, index) => button.addEventListener('click', async () => {
-    window.Meow.play(cat?.age === 'kitten');
+    window.Meow.play(drawn[index].id, cat?.age === 'kitten');
     await turn(index);
     const next = facedown.find((other) => other.isConnected);
     (next ?? texts[0].querySelector('h2')).focus({ preventScroll: true });
