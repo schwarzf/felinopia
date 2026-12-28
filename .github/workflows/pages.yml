@@ -35,13 +35,13 @@ jobs:
         with:
           path: site
 
-  # WebKit ist die Technik hinter Safari auf iPad und iPhone.
+  # WebKit ist die Technik hinter Safari auf iPad und iPhone, Chromium steckt in Chrome, Edge und den meisten Android-Browsern.
   browser:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, webkit]
+        browser: [chromium, webkit, firefox]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
@@ -50,6 +50,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
+      # Der Server hat keine Tonausgabe. Ein stummes Ausgabegerät lässt Töne trotzdem wirklich ablaufen.
+      - run: sudo apt-get install -y pulseaudio && pulseaudio --start --exit-idle-time=-1
       - run: npm run test:browser
         env:
           BROWSER: ${{ matrix.browser }}

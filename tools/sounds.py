@@ -7,6 +7,7 @@ import pathlib,subprocess,sys
 import numpy as np
 ROOT=pathlib.Path(__file__).parent.parent; OUT=ROOT/'site/assets/meows'; SR=44100
 CAT,ROOM,MOTIF=1.0,.75,.3   # Lautstärken: Katze, Hall, Motiv im Verhältnis zur Katze
+LEVEL=.075   # Pegel der fertigen Töne: iPhone und iPad regeln die Lautstärke nur am Gerät
 
 def seconds(n): return np.arange(int(n*SR))/SR
 def read(name): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',ROOT/f'data/meows/{name}.flac','-f','s16le','-'],check=True,capture_output=True).stdout,'<i2')/32768
@@ -120,10 +121,10 @@ def render(name):
     for k in (0,1):
         source=dry[:,k]*ROOM+back[:,k]*1.2; w=convolve(source,hall[k])[:n]; wet[:,k]=w*.16*ROOM/max(loud(convolve(dry[:,k],hall[k])[:n]),1e-6)*.5
     x=(CAT*dry+back+wet)[:int(length*SR)]; fade=int(.7*SR); x[-fade:]*=(np.cos(np.linspace(0,np.pi,fade))[:,None]+1)/2
-    x*=.14/loud(x.mean(1)); peak=abs(x).max()
-    if peak>.85: x*=.85/peak
+    x*=LEVEL/loud(x.mean(1)); peak=abs(x).max()
+    if peak>.42: x*=.42/peak
     subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-map_metadata','-1','-b:a','80k',OUT/f'{name}.mp3'],input=x.astype('<f4').tobytes(),check=True)
-    dl=loud(dry.mean(1)); print(f'{name:18} Ton {f:4.0f} Hz  {length:.1f} s  Spitze {min(peak,.85):.2f}  Motiv {20*np.log10(loud(back.mean(1))/dl):4.0f} dB  Hall {20*np.log10(loud(wet.mean(1))/dl):4.0f} dB  Sprung {abs(np.diff(x,axis=0)).max():.2f}  Ende {abs(x[-50:]).max():.4f}')
+    dl=loud(dry.mean(1)); print(f'{name:18} Ton {f:4.0f} Hz  {length:.1f} s  Spitze {min(peak,.42):.2f}  Motiv {20*np.log10(loud(back.mean(1))/dl):4.0f} dB  Hall {20*np.log10(loud(wet.mean(1))/dl):4.0f} dB  Sprung {abs(np.diff(x,axis=0)).max():.2f}  Ende {abs(x[-50:]).max():.4f}')
 
 if __name__=='__main__':
     OUT.mkdir(exist_ok=True)

@@ -7,7 +7,8 @@ import { createRequire } from 'node:module';
 import { extname } from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { [process.env.BROWSER ?? 'chromium']: engine } = require('playwright'); // chromium oder webkit (Safari)
+const ENGINE = process.env.BROWSER ?? 'chromium'; // chromium (Chrome, Edge, Android), webkit (Safari) oder firefox
+const { [ENGINE]: engine, devices } = require('playwright');
 const axe = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
 const BASE = '/katzentarot/';
@@ -31,7 +32,12 @@ before(async () => {
       const file = path.slice(BASE.length) + (path.endsWith('/') ? 'index.html' : '');
       const old = outdated && /\.(css|js)$/.test(file);
       const body = old ? '/* Stand von gestern */' : readFileSync(new URL(file, site));
-      response.writeHead(200, { 'content-type': types[extname(file)], 'cache-control': 'max-age=600' }).end(body);
+      const headers = { 'content-type': types[extname(file)], 'cache-control': 'max-age=600', 'accept-ranges': 'bytes' };
+      // Safari holt Töne wie auf GitHub Pages in Teilen.
+      const [, from, to] = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? '') ?? [];
+      if (from === undefined) { response.writeHead(200, headers).end(body); return; }
+      const last = to ? Math.min(Number(to), body.length - 1) : body.length - 1;
+      response.writeHead(206, { ...headers, 'content-range': `bytes ${from}-${last}/${body.length}` }).end(body.subarray(Number(from), last + 1));
     } catch {
       response.writeHead(404).end();
     }
@@ -55,7 +61,7 @@ async function open(t, path, options = {}) {
   page.on('response', (response) => { if (response.status() >= 400) problems.push(`${response.status()} ${response.url()}`); });
   page.on('request', (request) => {
     const url = request.url();
-    if (url.startsWith('data:')) return;
+    if (/^(data|blob):/.test(url)) return;
     if (!url.startsWith(home)) problems.push(`fremder Server: ${url}`);
     if (/minka/i.test(url.split('#')[0])) problems.push(`Name übertragen: ${url}`);
   });
@@ -288,17 +294,24 @@ for (const [width, height] of [[320, 568], [390, 844], [844, 390], [820, 1180]])
   });
 }
 
-// Zählt Miau-Laute: Jeder Laut startet einmal die Aufnahme.
+// Merkt sich jedes Miauen: Tempo und ob die Wiedergabe wirklich vorankommt.
 const countMeows = (page) => page.addInitScript(() => {
   window.meows = [];
-  const start = AudioBufferSourceNode.prototype.start;
-  AudioBufferSourceNode.prototype.start = function count(...args) {
-    window.meows.push(this.playbackRate.value);
-    return start.apply(this, args);
+  const { play } = HTMLMediaElement.prototype;
+  HTMLMediaElement.prototype.play = function count() {
+    let meow = window.meows.find(({ player }) => player === this);
+    if (!meow) {
+      meow = { player: this, asked: performance.now(), rate: this.playbackRate, heard: false };
+      window.meows.push(meow);
+      this.addEventListener('timeupdate', () => {
+        if (this.currentTime > 0 && !this.muted && this.volume > 0 && !meow.heard) Object.assign(meow, { heard: true, delay: performance.now() - meow.asked });
+      });
+    }
+    return play.call(this);
   };
 });
 const meows = (page) => page.evaluate(() => window.meows.length);
-const meowed = (page, count) => page.waitForFunction((n) => window.meows.length === n, count);
+const meowed = (page, count) => page.waitForFunction((n) => window.meows.length === n && window.meows.every(({ heard }) => heard), count);
 const TRIO = '#19-sonne,kelche-01,staebe-02';
 const turned = (page, count) => page.waitForFunction((n) => document.querySelectorAll('#spread .readings section:not([hidden])').length === n, count);
 
@@ -387,30 +400,115 @@ test('Bei eingeschaltetem Ton sind die Töne der ausliegenden Karten schon gelad
   assert.deepEqual(early, needed);
 });
 
-test('Alle 26 Töne sind leise, setzen gleich ein und klingen aus', async (t) => {
+test('Alle 26 Töne sind gleich laut, setzen sofort ein und klingen aus', async (t) => {
   const { page } = await open(t, '');
   const sounds = await page.evaluate(async () => {
     const names = [...new Set(window.DECK.map(({ id }) => window.Meow.nameOf(id)))];
     return Promise.all(names.map(async (name) => {
-      const context = new OfflineAudioContext(2, 44100 * 3.2, 44100);
-      await window.Meow.sing(context, name, false);
-      const wave = (await context.startRendering()).getChannelData(0);
+      const bytes = await (await fetch(`assets/meows/${name}.mp3`)).arrayBuffer();
+      const recording = await new OfflineAudioContext(2, 1, 44100).decodeAudioData(bytes);
+      const wave = recording.getChannelData(0);
       const peak = (from, to) => wave.slice(from * 44100, to * 44100).reduce((most, v) => Math.max(most, Math.abs(v)), 0);
-      return { name, peak: peak(0, 3.2), early: peak(0, 0.7), rest: peak(3, 3.2) };
+      return { name, length: recording.duration, peak: peak(0, 4), early: peak(0, 0.7), rest: peak(recording.duration - 0.05, 4) };
     }));
   });
   assert.equal(sounds.length, 26);
-  for (const { name, peak, early, rest } of sounds) {
-    assert.ok(peak > 0.08 && peak < 0.27, `${name}: Lautstärke ${peak}`);
-    assert.ok(early > 0.05, `${name}: beginnt zu spät, ${early}`);
-    assert.ok(rest < 0.001, `${name}: Nachhall ${rest}`);
+  for (const { name, length, peak, early, rest } of sounds) {
+    assert.ok(length > 1.5 && length < 3, `${name}: Dauer ${length}`);
+    assert.ok(peak > 0.2 && peak < 0.5, `${name}: Lautstärke ${peak}`); // iPhone und iPad regeln die Lautstärke nur am Gerät
+    assert.ok(early > 0.1, `${name}: beginnt zu spät, ${early}`);
+    assert.ok(rest < 0.003, `${name}: Nachhall ${rest}`);
   }
+});
+
+test('Kätzchen klingen höher', async (t) => {
+  const { page } = await open(t, '');
   await countMeows(page);
   await page.reload();
-  await page.evaluate(() => { window.Meow.turn(true); window.Meow.play('19-sonne', false); window.Meow.play('19-sonne', true); });
+  await page.evaluate(() => { document.body.addEventListener('click', () => { window.Meow.turn(true); window.Meow.play('19-sonne', false); window.Meow.play('19-sonne', true); }, { once: true }); });
+  await page.click('h1');
   await meowed(page, 2);
-  const [adult, kitten] = await page.evaluate(() => window.meows.sort());
-  assert.ok(kitten > adult * 1.15, 'Kätzchen klingt höher');
+  const [adult, kitten] = await page.evaluate(() => window.meows.map(({ player, rate }) => { if (player.preservesPitch) throw new Error('Tonhöhe bleibt gleich'); return rate; }));
+  assert.ok(kitten > adult * 1.15);
+});
+
+// Geräteprofile mit Touch-Bedienung, je nach Browser
+const TOUCH = {
+  chromium: ['Pixel 7', 'Galaxy S9+', 'Galaxy Tab S4', 'Galaxy Tab S4 landscape'],
+  webkit: ['iPhone SE', 'iPhone 15', 'iPhone 15 landscape', 'iPad (gen 7)', 'iPad Pro 11 landscape'],
+  firefox: [], // Firefox ahmt keine Handys nach, deshalb unten nur ein kleines Fenster mit Touch
+}[ENGINE].map((name) => [name, { ...devices[name], defaultBrowserType: undefined }]);
+for (const [name, device] of [...TOUCH, ['Fenster in Handygröße', { viewport: { width: 390, height: 780 }, hasTouch: true }]]) {
+  test(`Ton auf Tippen: ${name}`, async (t) => {
+    const { page, problems } = await open(t, '', device);
+    await countMeows(page);
+    await page.reload();
+    await page.locator('#sound').tap();
+    await meowed(page, 1);
+    await page.locator('.pick').nth(1).tap();
+    await meowed(page, 2);
+    await opened(page);
+    await page.locator('#again').tap();
+    await page.locator('.pick').nth(3).tap();
+    await meowed(page, 3);
+    // Drei Karten schnell hintereinander: Jede ist zu hören, auch gleich nach dem Seitenwechsel.
+    await page.goto(`${home}drei-karten/`);
+    for (const index of [0, 1, 2]) await page.locator('.spot').nth(index).locator('.pick').tap();
+    await meowed(page, 3);
+    const delays = await page.evaluate(() => window.meows.map(({ delay }) => Math.round(delay)));
+    assert.ok(Math.max(...delays) < 1500, `Verzögerung ${delays} ms`);
+    assert.deepEqual(problems, []);
+  });
+}
+
+test('Der Ton kommt auch nach App-Wechsel, Sperrbildschirm und ohne Web Audio', async (t) => {
+  const { page } = await open(t, '');
+  await countMeows(page);
+  // Safari lässt Web Audio nach Unterbrechungen stumm, deshalb darf nichts davon abhängen.
+  await page.addInitScript(() => { delete window.AudioContext; delete window.webkitAudioContext; });
+  await page.reload();
+  await page.click('#sound');
+  await meowed(page, 1);
+  await page.evaluate(() => {
+    let hidden = true;
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+    document.dispatchEvent(new Event('visibilitychange'));
+    window.meows[0].player.pause(); // hält das System beim Sperren an
+    hidden = false;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.locator('.pick').first().click();
+  await meowed(page, 2);
+});
+
+test('Ausschalten beendet einen laufenden Ton', async (t) => {
+  const { page } = await open(t, '');
+  await countMeows(page);
+  await page.reload();
+  await page.click('#sound');
+  await meowed(page, 1);
+  await page.click('#sound');
+  assert.equal(await page.evaluate(() => window.meows[0].player.paused), true);
+  assert.equal(await meows(page), 1);
+});
+
+test('Ein Aussetzer beim Laden macht die Karte nicht stumm', async (t) => {
+  for (const mishap of ['Abbruch', 'Müll statt Ton']) {
+    const { page } = await open(t, '');
+    await page.evaluate(() => localStorage.setItem('sound', 'on'));
+    await countMeows(page);
+    const tried = new Set();
+    await page.route('**/*.mp3*', (route) => {
+      const url = route.request().url();
+      if (tried.has(url)) return route.continue();
+      tried.add(url);
+      return mishap === 'Abbruch' ? route.abort() : route.fulfill({ status: 200, contentType: 'audio/mpeg', body: 'kaputt' });
+    });
+    await page.reload();
+    await page.waitForLoadState('networkidle');
+    await page.locator('.pick').first().click();
+    await meowed(page, 1);
+  }
 });
 
 test('Fehlt die Aufnahme, funktioniert das Ziehen weiter', async (t) => {
@@ -426,7 +524,7 @@ test('Fehlt die Aufnahme, funktioniert das Ziehen weiter', async (t) => {
 
 test('Ohne Tonausgabe funktioniert das Ziehen weiter', async (t) => {
   const { page, problems } = await open(t, '');
-  await page.addInitScript(() => { delete window.AudioContext; });
+  await page.addInitScript(() => { delete window.Audio; });
   await page.reload();
   assert.equal(await page.locator('#sound').isVisible(), false);
   await page.locator('.pick').first().click();

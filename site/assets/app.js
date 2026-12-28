@@ -5,8 +5,8 @@ const lang = root.lang === 'en' ? 'en' : 'de';
 const base = document.body.dataset.base;
 
 const LABELS = {
-  de: { toDark: 'Dunkler Modus', toLight: 'Heller Modus', open: '„', close: '“', as: '{name} als „{card}“', copied: 'Link kopiert', link: 'Link zur Karte', starring: '{name} spielt die Hauptrolle', unnamed: 'Deine Katze', note: 'Du siehst sie auf jeder Karte, die du ziehst.', change: 'Katze ändern', mute: 'Miauen ausschalten', unmute: 'Miauen einschalten', day: 'Karte des Tages, {date}', free: 'Frei ziehen', shuffle: 'Neu mischen', mine: 'Eigene Karte des Tages ziehen', pickDay: 'Such dir deine Karte des Tages aus.', pickFree: 'Zieh, so oft du magst.' },
-  en: { toDark: 'Dark mode', toLight: 'Light mode', open: '“', close: '”', as: '{name} as {card}', copied: 'Link copied', link: 'Link to the card', starring: '{name} is playing the leading role', unnamed: 'Your cat', note: 'You will see it on every card you draw.', change: 'Change cat', mute: 'Turn meowing off', unmute: 'Turn meowing on', day: 'Card of the day, {date}', free: 'Draw freely', shuffle: 'Shuffle again', mine: 'Draw your own card of the day', pickDay: 'Choose your card of the day.', pickFree: 'Draw as often as you like.' },
+  de: { toDark: 'Dunkler Modus', toLight: 'Heller Modus', open: '„', close: '“', as: '{name} als „{card}“', copied: 'Link kopiert', link: 'Link zur Karte', starring: '{name} spielt die Hauptrolle', unnamed: 'Deine Katze', note: 'Du siehst sie auf jeder Karte, die du ziehst.', change: 'Katze ändern', mute: 'Miauen ausschalten', unmute: 'Miauen einschalten', quiet: 'Nichts zu hören? Mach dein Gerät lauter.', day: 'Karte des Tages, {date}', free: 'Frei ziehen', shuffle: 'Neu mischen', mine: 'Eigene Karte des Tages ziehen', pickDay: 'Such dir deine Karte des Tages aus.', pickFree: 'Zieh, so oft du magst.' },
+  en: { toDark: 'Dark mode', toLight: 'Light mode', open: '“', close: '”', as: '{name} as {card}', copied: 'Link copied', link: 'Link to the card', starring: '{name} is playing the leading role', unnamed: 'Your cat', note: 'You will see it on every card you draw.', change: 'Change cat', mute: 'Turn meowing off', unmute: 'Turn meowing on', quiet: 'Can’t hear anything? Turn up your device.', day: 'Card of the day, {date}', free: 'Draw freely', shuffle: 'Shuffle again', mine: 'Draw your own card of the day', pickDay: 'Choose your card of the day.', pickFree: 'Draw as often as you like.' },
 }[lang];
 
 // Hell und dunkel: Ohne eigene Wahl gilt die Einstellung des Geräts.
@@ -95,9 +95,12 @@ const soundButton = document.getElementById('sound');
 if (soundButton && window.Meow.available) {
   const { isOn, turn, prepare } = window.Meow;
   const label = () => { soundButton.textContent = isOn() ? LABELS.mute : LABELS.unmute; };
+  const help = Object.assign(document.createElement('span'), { className: 'help', textContent: LABELS.quiet, hidden: true });
+  soundButton.after(help);
   soundButton.addEventListener('click', () => {
     turn(!isOn());
     label();
+    help.hidden = !isOn();
     // Hörprobe: der Ton der offenen Karte, sonst der ruhige der Hohepriesterin
     const id = openCard ?? window.OwnCat.fromHash(location.hash).id.split(',')[0];
     window.Meow.play(findCard(id) ? id : '02-hohepriesterin', window.OwnCat.load()?.age === 'kitten');
