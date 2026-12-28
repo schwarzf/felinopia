@@ -55,6 +55,7 @@ jobs:
       - run: npm run test:browser
         env:
           BROWSER: ${{ matrix.browser }}
+          PULSE_LATENCY_MSEC: 60 # sonst puffert das stumme Ausgabegerät bis zu zwei Sekunden
 
   # Läuft nur, wenn alle Tests bestanden sind.
   deploy:

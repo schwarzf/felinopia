@@ -303,6 +303,7 @@ const countMeows = (page) => page.addInitScript(() => {
     if (!meow) {
       meow = { player: this, asked: performance.now(), rate: this.playbackRate, heard: false };
       window.meows.push(meow);
+      this.addEventListener('playing', () => { meow.started ??= performance.now() - meow.asked; });
       this.addEventListener('timeupdate', () => {
         if (this.currentTime > 0 && !this.muted && this.volume > 0 && !meow.heard) Object.assign(meow, { heard: true, delay: performance.now() - meow.asked });
       });
@@ -455,8 +456,9 @@ for (const [name, device] of [...TOUCH, ['Fenster in Handygröße', { viewport: 
     await page.goto(`${home}drei-karten/`);
     for (const index of [0, 1, 2]) await page.locator('.spot').nth(index).locator('.pick').tap();
     await meowed(page, 3);
-    const delays = await page.evaluate(() => window.meows.map(({ delay }) => Math.round(delay)));
-    assert.ok(Math.max(...delays) < 1500, `Verzögerung ${delays} ms`);
+    const delays = await page.evaluate(() => window.meows.map(({ started, delay }) => [Math.round(started), Math.round(delay)]));
+    t.diagnostic(`Tippen bis Start und bis zum ersten Ton in ms: ${delays.join(' | ')}`);
+    for (const [started, delay] of delays) assert.ok(started < 1000 && delay < 1500, `Verzögerung ${delays.join(' | ')} ms`);
     assert.deepEqual(problems, []);
   });
 }
