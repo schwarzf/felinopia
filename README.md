@@ -11,6 +11,7 @@ Adresse: https://schwarzf.github.io/katzentarot/ (Englisch: `/en/`)
 - `tools/`: zeichnet die Karten. `kit.py` enthält Posen, Fellfarben, Symbole und Kulissen, `majors.py` die großen und `minors.py` die kleinen Arkana.
 - `tools/build.py` baut alles. `pictures.py` schreibt die Bilder, `pages.py` die Seiten, `deck.py` verbindet Texte und Zeichnungen.
 - `tools/texts.py`: alle Texte der Seiten in beiden Sprachen. Kurze Texte, die erst im Browser erscheinen, stehen als `LABELS` im jeweiligen Skript.
+- `tools/app.py`: App auf dem Startbildschirm und Kalenderdateien für die tägliche Erinnerung. Die Symbole zeichnet `node tools/icons.js` aus `favicon.svg`, das ist nur nach einer Änderung am Gesicht nötig.
 - `tools/legal.py`: Impressum und Datenschutzerklärung. Die Angaben des Betreibers stehen in `data/operator.json`. Neue Funktionen, die Daten speichern oder übertragen, gehören auch dort hinein.
 - `site/assets/`: Gestaltung und Programm, siehe unten.
 - `tests/`: Prüfungen ohne Browser (`unit`) und im Browser (`browser`).
@@ -27,11 +28,11 @@ Jede Seite lädt nur, was sie braucht. Welche Skripte das sind, steht in `tools/
 | `days.js` | Karte des Tages, Album und Sicherungslink im Speicher | `Days` |
 | `sound.js` | Miauen abspielen | `Meow` |
 | `draw.js` | Gemeinsames beim Ziehen: Karte zeigen, Tonschalter, frühes Tippen | `Draw` |
-| `home.js`, `spread.js`, `album.js`, `card.js`, `editor.js` | je eine Seite: Startseite, drei Karten, Übersicht mit Album, einzelne Karte, „Meine Katze“ | |
+| `home.js`, `spread.js`, `album.js`, `card.js`, `editor.js`, `app.js` | je eine Seite: Startseite, drei Karten, Übersicht mit Album, einzelne Karte, „Meine Katze“, App und Erinnerung | |
 
 `cat.js`: Die eigene Katze (Farben, Muster, Speicher, Link). Sie färbt die Vorlagen aus `site/cards/own/` im Browser ein. Welche Katze einer Karte ersetzt wird, steht unter `MAIN` in `majors.py` und `minors.py`. Muster, Langhaar und runde Kätzchenaugen sind Ebenen (`class="l-…"`) aus `tools/kit.py`, die `cat.js` ein- und ausblendet. Auf den Karten in `FREE` (`tools/pictures.py`) ist ein Kätzchen im Ganzen kleiner.
 
-Erzeugt und nicht von Hand zu ändern: alles in `site/` außer `site/assets/`, und dort `deck.js`, `letters.json`, `favicon.svg` und `own-cat.svg`. Nach einer Änderung an `data/`, `tools/` oder `site/assets/` neu bauen (der Bau setzt auch den Stempel `?v=…`, damit Browser keine alten Dateien verwenden) und mit einchecken:
+Erzeugt und nicht von Hand zu ändern: alles in `site/` außer `site/assets/`, und dort `deck.js`, `letters.json`, `favicon.svg`, `own-cat.svg`, die beiden `.webmanifest`-Dateien und `icons/`. Nach einer Änderung an `data/`, `tools/` oder `site/assets/` neu bauen (der Bau setzt auch den Stempel `?v=…`, damit Browser keine alten Dateien verwenden) und mit einchecken:
 
 ```bash
 pip install -r tools/requirements.txt

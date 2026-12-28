@@ -13,7 +13,7 @@ const code = Object.fromEntries(readdirSync(new URL('assets/', site)).filter((fi
 const language = (page) => (page.startsWith('en/') ? 'en' : 'de');
 
 test('Alle Seiten sind da und stehen in der Sitemap', () => {
-  assert.equal(pages.length, 12 + 2 * 78);
+  assert.equal(pages.length, 14 + 2 * 78);
   const listed = [...readFileSync(new URL('sitemap.xml', site), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].replace(HOME, ''));
   assert.deepEqual(listed.sort(), [...pages].sort());
 });

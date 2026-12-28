@@ -1,12 +1,8 @@
 // Sammelalbum und Sicherungslink.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { album, axeClean, calls, drawFirst, eyebrow, fakeShare, heading, home, open, openAt, opened, overflow, saveMinka } from './helpers.js';
+import { IDS, album, axeClean, calls, collect, drawFirst, eyebrow, fakeShare, heading, home, open, openAt, opened, overflow, saveMinka } from './helpers.js';
 
-const IDS = readFileSync(new URL('../../data/cards.tsv', import.meta.url), 'utf8').trim().split('\n').slice(1).map((line) => line.split('\t')[0]);
-const dayAfter = (start, days) => new Date(Date.parse(`${start}T12:00Z`) + days * 864e5).toISOString().slice(0, 10);
-const collect = (page, ids, start = '2027-01-05') => page.evaluate((entries) => localStorage.setItem('katzentarot-album', JSON.stringify(entries)), ids.map((id, i) => ({ date: dayAfter(start, i), id })));
 const albumText = (page) => page.locator('#album').innerText();
 
 test('Ein leeres Album erklärt, wie es sich füllt', async (t) => {

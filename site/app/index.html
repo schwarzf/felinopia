@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Katzentarot als App mit täglicher Erinnerung</title>
+  <meta name="description" content="So kommt das Katzentarot auf den Startbildschirm von iPhone, iPad und Android, mit einer täglichen Erinnerung im Kalender. Kostenlos und ohne App-Store.">
+  <link rel="alternate" hreflang="de" href="https://schwarzf.github.io/katzentarot/app/">
+  <link rel="alternate" hreflang="en" href="https://schwarzf.github.io/katzentarot/en/app/">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="../assets/app-de.webmanifest">
+  <meta name="theme-color" content="#f1e8d4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1222" media="(prefers-color-scheme: dark)">
+  <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=ffef3cf69f">
+  <script src="../assets/deck.js?v=ffef3cf69f" defer></script>
+  <script src="../assets/days.js?v=ffef3cf69f" defer></script>
+  <script src="../assets/page.js?v=ffef3cf69f" defer></script>
+  <script src="../assets/app.js?v=ffef3cf69f" defer></script>
+</head>
+<body data-base="../" data-version="ffef3cf69f">
+  <header>
+    <a class="nav" href="../">Karte ziehen</a>
+    <a href="../en/app/" lang="en" hreflang="en">English</a>
+    <button id="theme" type="button" hidden></button>
+  </header>
+  <main>
+    <article class="prose guide">
+      <h1>App und Erinnerung</h1>
+      <p>So ist deine Karte des Tages morgens nur einen Tipp entfernt. Kostenlos, ohne App-Store und ohne Anmeldung.</p>
+      <p id="inside" hidden>Du bist schon in der App. Hier kannst du dir noch eine Erinnerung einrichten.</p>
+      <section id="setup">
+        <h2>Auf den Startbildschirm</h2>
+        <p id="install" class="actions" hidden><button type="button">App installieren</button></p>
+        <h3>iPhone und iPad</h3>
+        <ol>
+          <li class="filled" hidden>Kopiere zuerst den Link zu deinem Album. Die App hat einen eigenen Speicher und beginnt sonst mit einem leeren Album.<p class="actions"><button id="take" type="button" data-label="Album-Link kopieren">Album-Link kopieren</button></p></li>
+          <li>Öffne diese Seite in Safari und tippe auf „Teilen“, je nach Ansicht liegt das hinter den drei Punkten. Wähle „Zum Home-Bildschirm“. „Als Web-App öffnen“ bleibt eingeschaltet.</li>
+          <li class="filled" hidden>Öffne das neue Symbol. Unter „Alle Karten“ fügst du den kopierten Link bei „Album sichern oder übertragen“ ein.</li>
+        </ol>
+        <p>Eine eigene Katze stellst du in der App einmal neu zusammen.</p>
+        <h3>Android</h3>
+        <ol>
+          <li>Öffne diese Seite in Chrome und tippe auf die drei Punkte oben rechts.</li>
+          <li>Wähle „Zum Startbildschirm hinzufügen“ und dann „Installieren“.</li>
+        </ol>
+        <p>Dein Album und deine Katze sind in der App schon da.</p>
+      </section>
+      <section>
+        <h2>Tägliche Erinnerung</h2>
+        <p>Ein täglicher Eintrag in deinem Kalender erinnert dich an deine Karte. Du brauchst dafür kein Konto und bekommst keine E-Mails.</p>
+        <p class="when" hidden><label for="time">Uhrzeit</label> <select id="time"><option value="0600">6:00 Uhr</option><option value="0630">6:30 Uhr</option><option value="0700">7:00 Uhr</option><option value="0730">7:30 Uhr</option><option value="0800" selected>8:00 Uhr</option><option value="0830">8:30 Uhr</option><option value="0900">9:00 Uhr</option><option value="0930">9:30 Uhr</option><option value="1000">10:00 Uhr</option><option value="1030">10:30 Uhr</option><option value="1100">11:00 Uhr</option><option value="1130">11:30 Uhr</option><option value="1200">12:00 Uhr</option><option value="1230">12:30 Uhr</option><option value="1300">13:00 Uhr</option><option value="1330">13:30 Uhr</option><option value="1400">14:00 Uhr</option><option value="1430">14:30 Uhr</option><option value="1500">15:00 Uhr</option><option value="1530">15:30 Uhr</option><option value="1600">16:00 Uhr</option><option value="1630">16:30 Uhr</option><option value="1700">17:00 Uhr</option><option value="1730">17:30 Uhr</option><option value="1800">18:00 Uhr</option><option value="1830">18:30 Uhr</option><option value="1900">19:00 Uhr</option><option value="1930">19:30 Uhr</option><option value="2000">20:00 Uhr</option><option value="2030">20:30 Uhr</option><option value="2100">21:00 Uhr</option><option value="2130">21:30 Uhr</option><option value="2200">22:00 Uhr</option></select></p>
+        <p class="actions"><a id="remind" href="erinnerung/0800.ics">In den Kalender eintragen</a></p>
+        <p>Dein Gerät fragt dich, ob es den Eintrag übernehmen soll. Lädt es stattdessen eine Datei herunter, öffne sie. Tut sich in der App auf dem iPhone nichts, ruf diese Seite in Safari auf. Zum Abbestellen löschst du die Terminserie im Kalender.</p>
+      </section>
+    </article>
+  </main>
+  <footer><p>Nur zur Unterhaltung. Die Katze übernimmt keine Verantwortung.</p><p><a href="../impressum/">Impressum</a> <a href="../datenschutz/">Datenschutz</a></p></footer>
+</body>
+</html>

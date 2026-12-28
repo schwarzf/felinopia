@@ -2,7 +2,7 @@
 
 // Sammelalbum in der Übersicht: alle Karten bleiben sichtbar, die fehlenden nur blasser.
 (() => {
-  const { lang, fill, enableShare, hideLink } = window.Page;
+  const { lang, fill, enableShare, hideLink, isApp } = window.Page;
   const LABELS = {
     de: {
       collected: '{n} von {total} gesammelt',
@@ -58,7 +58,7 @@
   const count = ([one, many], n) => (n === 1 ? one : fill(many, { n }));
 
   const render = () => {
-    const { owned, total, isFull, finished, since } = album();
+    const { owned, total, isFull, finished, isRegular, since } = album();
     const isEmpty = owned.size === 0;
     albumBox.hidden = !isUsable();
     if (albumBox.hidden) return;
@@ -77,6 +77,7 @@
     bar.max = total;
     bar.value = owned.size;
     find('.empty').hidden = !isEmpty;
+    find('.invite').hidden = !isRegular;
     find('.start').hidden = today() !== null;
     praise.hidden = !isFull;
     for (const part of albumBox.querySelectorAll('.filled')) part.hidden = isEmpty;
@@ -157,5 +158,7 @@
   addEventListener('hashchange', readBackup);
   render();
   readBackup();
+  // In der neuen App ist das Album leer. Wer eines mitbringt, findet das Feld dafür sofort.
+  if (isApp && album().owned.size === 0) find('#backup').open = true;
   if (location.hash === '#album') albumBox.scrollIntoView();
 })();

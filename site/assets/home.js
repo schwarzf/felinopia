@@ -72,7 +72,8 @@
     shownDay = isToday ? dateOf(now) : null;
     for (const part of ['.day', '.asleep', '.collected']) reading.querySelector(part).hidden = !isToday;
     reading.querySelector('.day').textContent = fill(LABELS.day, { date: longDate.format(now) });
-    const { owned, total, isFull } = album();
+    const { owned, total, isFull, isRegular } = album();
+    reading.querySelector('.invite').hidden = !isToday || !isRegular;
     reading.querySelector('.collected span').textContent = fill(isFull ? LABELS.allCards : isNew ? LABELS.newCard : LABELS.oldCard, { n: owned.size, total });
     const hasToday = today() !== null;
     for (const button of toToday) button.hidden = isToday || !hasToday;

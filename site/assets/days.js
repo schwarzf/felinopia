@@ -53,13 +53,14 @@ window.Days = (() => {
     return Array.from({ length: count }, (_, i) => pool[i % pool.length]);
   };
 
-  // Stand des Albums. Ein volles bleibt stehen, bis die nächste Tageskarte eine neue Runde beginnt.
+  // Stand des Albums. Wer regelmäßig kommt (ab drei Karten), dem bietet die Seite App und Erinnerung an.
+  // Ein volles bleibt stehen, bis die nächste Tageskarte eine neue Runde beginnt.
   const album = () => {
     const { dates, least } = datesOf(load());
     const isFull = least > 0 && [...dates.values()].every((list) => list.length === least);
     const round = isFull ? least - 1 : least;
     const owned = new Map([...dates].filter(([, list]) => list.length > round).map(([id, list]) => [id, list[round]]));
-    return { owned, total: ids.length, isFull, finished: least, since: [...owned.values()].sort()[0] ?? null };
+    return { owned, total: ids.length, isFull, finished: least, isRegular: least > 0 || owned.size >= 3, since: [...owned.values()].sort()[0] ?? null };
   };
 
   // Sicherungslink: #album=<Fassung>-<Prüfzahl>-<Karten>. Jede Karte ist eine Zahl aus

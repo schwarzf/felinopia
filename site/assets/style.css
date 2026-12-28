@@ -132,8 +132,9 @@ blockquote { margin: 1rem 0; color: var(--accent); font-size: 1.4rem; font-style
 .day { margin: 0 0 .3rem; color: var(--soft); font-size: 1rem; }
 .asleep { margin: 1rem 0 0; color: var(--soft); }
 .collected { margin: .4rem 0 0; }
-.collected a { display: inline-block; padding-block: .6rem; color: var(--ink); text-decoration-color: var(--line); text-underline-offset: .3em; }
-.collected a:hover { color: var(--accent); }
+.invite { margin: 0; }
+.collected a, .invite a { display: inline-block; padding-block: .6rem; color: var(--ink); text-decoration-color: var(--line); text-underline-offset: .3em; }
+.collected a:hover, .invite a:hover { color: var(--accent); }
 .meaning { margin: 0 0 1.75rem; }
 .text h3, article .text h2 { margin: 2rem 0 .4rem; font-size: 1.4rem; }
 .text h3 + p, article .text h2 + p { margin: 0; }
@@ -216,7 +217,13 @@ footer a:hover, .prose a:hover { color: var(--accent); }
 .prose h1 { font-size: clamp(2rem, 7.5vw, 3.25rem); text-align: left; }
 .prose h2 { margin-top: 2.25rem; font-size: 1.5rem; }
 .prose address { font-style: normal; }
-.prose p, .prose ul, .prose address { margin-block: .75rem; }
+.prose h3 { margin: 1.5rem 0 0; font-size: 1.25rem; }
+.prose li { margin-block: .6rem; padding-left: .3rem; }
+.guide .actions a { text-decoration: none; }
+.guide .actions a:hover { color: var(--ground); }
+.when { display: flex; align-items: center; gap: .75rem; }
+select { min-height: 2.75rem; padding: .4rem .9rem; border: 1.5px solid var(--line); border-radius: .5rem; background: var(--ground); color: var(--ink); font: 1.125rem/1.3 Georgia, "Times New Roman", serif; }
+.prose p, .prose ul, .prose ol, .prose address { margin-block: .75rem; }
 
 @media (max-width: 44rem) {
   #deck, .trio { gap: .6rem; }

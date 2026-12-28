@@ -56,4 +56,30 @@ EDITOR={
   'name':'Name','draw':'Draw a card','draw-named':'Draw with {name}','clear':'Delete cat','cleared':'Your cat has been deleted.','blocked':'Your browser does not allow saving, so your cat cannot appear on the cards.','failed':'The preview is not loading. Check your internet connection and choose again.','hint':'Your cat is stored in this browser only. If you share a card, its looks and name are part of the link.'},
 }
 
-for texts in (T,HOME,CARD,SPREAD,ALBUM,EDITOR): assert texts['de'].keys()==texts['en'].keys(), texts['de'].keys()^texts['en'].keys()
+# App auf dem Startbildschirm und tägliche Erinnerung
+APP={
+ 'de':dict(dir='app',reminders='erinnerung',short='Katzentarot',title='Katzentarot als App mit täglicher Erinnerung',about='So kommt das Katzentarot auf den Startbildschirm von iPhone, iPad und Android, mit einer täglichen Erinnerung im Kalender. Kostenlos und ohne App-Store.',
+  h='App und Erinnerung',lead='So ist deine Karte des Tages morgens nur einen Tipp entfernt. Kostenlos, ohne App-Store und ohne Anmeldung.',invite='Als App nutzen und täglich erinnern lassen',
+  setup='Auf den Startbildschirm',install='App installieren',apple='iPhone und iPad',
+  take='Kopiere zuerst den Link zu deinem Album. Die App hat einen eigenen Speicher und beginnt sonst mit einem leeren Album.',take_button='Album-Link kopieren',
+  add='Öffne diese Seite in Safari und tippe auf „Teilen“, je nach Ansicht liegt das hinter den drei Punkten. Wähle „Zum Home-Bildschirm“. „Als Web-App öffnen“ bleibt eingeschaltet.',
+  paste='Öffne das neue Symbol. Unter „Alle Karten“ fügst du den kopierten Link bei „Album sichern oder übertragen“ ein.',cat='Eine eigene Katze stellst du in der App einmal neu zusammen.',
+  android='Android',menu='Öffne diese Seite in Chrome und tippe auf die drei Punkte oben rechts.',choose='Wähle „Zum Startbildschirm hinzufügen“ und dann „Installieren“.',kept='Dein Album und deine Katze sind in der App schon da.',
+  inside='Du bist schon in der App. Hier kannst du dir noch eine Erinnerung einrichten.',
+  remind='Tägliche Erinnerung',why='Ein täglicher Eintrag in deinem Kalender erinnert dich an deine Karte. Du brauchst dafür kein Konto und bekommst keine E-Mails.',time='Uhrzeit',clock='{} Uhr',remind_button='In den Kalender eintragen',
+  how='Dein Gerät fragt dich, ob es den Eintrag übernehmen soll. Lädt es stattdessen eine Datei herunter, öffne sie. Tut sich in der App auf dem iPhone nichts, ruf diese Seite in Safari auf. Zum Abbestellen löschst du die Terminserie im Kalender.',
+  event='Katzentarot: Karte des Tages',note='Deine Karte des Tages wartet. Öffne das Katzentarot auf deinem Startbildschirm oder im Browser: {}'),
+ 'en':dict(dir='en/app',reminders='reminder',short='Cat Tarot',title='Cat Tarot as an app with a daily reminder',about='How to put Cat Tarot on the home screen of your iPhone, iPad or Android device, with a daily reminder in your calendar. Free and without an app store.',
+  h='App and reminder',lead='Keep your card of the day just one tap away. Free, with no app store and no sign-up.',invite='Use it as an app with a daily reminder',
+  setup='Add it to your home screen',install='Install app',apple='iPhone and iPad',
+  take='First copy the link to your album. The app has its own storage and would otherwise start with an empty album.',take_button='Copy album link',
+  add='Open this page in Safari and tap “Share”, which may be behind the three dots. Choose “Add to Home Screen”. Leave “Open as Web App” switched on.',
+  paste='Open the new icon. Go to “All cards” and paste the copied link under “Back up or move your album”.',cat='If you have created your own cat, you need to put it together once more in the app.',
+  android='Android',menu='Open this page in Chrome and tap the three dots at the top right.',choose='Choose “Add to Home screen”, then “Install”.',kept='Your album and your cat are already there in the app.',
+  inside='You are already in the app. You can still set up a reminder here.',
+  remind='Daily reminder',why='A daily entry in your calendar reminds you of your card. You do not need an account and will not receive any emails.',time='Time',clock='{}',remind_button='Add to calendar',
+  how='Your device asks whether to add the entry. If it downloads a file instead, open that file. If nothing happens in the app on an iPhone, open this page in Safari. To stop the reminder, delete the repeating event from your calendar.',
+  event='Cat Tarot: card of the day',note='Your card of the day is waiting. Open Cat Tarot from your home screen or in your browser: {}'),
+}
+
+for texts in (T,HOME,CARD,SPREAD,ALBUM,EDITOR,APP): assert texts['de'].keys()==texts['en'].keys(), texts['de'].keys()^texts['en'].keys()

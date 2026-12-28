@@ -1,8 +1,9 @@
 """Vorlagen aller Seiten. Die Texte dazu stehen in texts.py und legal.py."""
 import hashlib,html,re,shutil
+import app
 from deck import SITE,LANGS,rows,art
 from legal import PAGES
-from texts import T,HOME,CARD,SPREAD,ALBUM,EDITOR
+from texts import T,HOME,CARD,SPREAD,ALBUM,EDITOR,APP
 
 HOME_URL='https://schwarzf.github.io/katzentarot/'
 OTHER={'de':'en','en':'de'}
@@ -25,6 +26,10 @@ def write(lang,path,other,title,description,main,scripts=('page.js',),data='',na
   <link rel="alternate" hreflang="de" href="{HOME_URL}{de}">
   <link rel="alternate" hreflang="en" href="{HOME_URL}{en}">
   <link rel="icon" href="{base}assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{base}assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="{base}assets/app-{lang}.webmanifest">
+  <meta name="theme-color" content="#f1e8d4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1222" media="(prefers-color-scheme: dark)">
   <script>try{{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}}catch(e){{}}</script>
   <link rel="stylesheet" href="{base}assets/style.css">
 {scripts}</head>
@@ -54,6 +59,7 @@ def modes(x,one,three,current):
 # Merkt sich Karten, die jemand antippt, bevor das Programm geladen ist (siehe draw.js).
 EARLY="""<script>var early=[];function keepEarly(e){var p=e.target.closest('.pick');if(p&&early.indexOf(p)<0)early.push(p)}addEventListener('click',keepEarly)</script>"""
 SOUND='<p class="sound"><button id="sound" type="button" hidden></button></p>'
+def invite(base,lang): return f'''<p class="invite" hidden><a href="{base}{APP[lang]['dir']}/">{APP[lang]['invite']}</a></p>'''
 def own_panel(base,lang):
     h,about,link=CARD[lang]['own']
     return f"""    <aside class="own">
@@ -88,6 +94,7 @@ def home_page(lang):
         <p class="actions"><button id="share" type="button" data-label="{x['share']}">{x['share']}</button> <button id="again" type="button">{x['again']}</button> <button class="today" type="button" hidden>{x['today']}</button></p>
         <p class="asleep" hidden>{x['asleep']}</p>
         <p class="collected" hidden><span></span> <a href="{cards_dir}#album">{x['album']}</a></p>
+        {invite(base,lang)}
         <h3>{x['detail']}</h3>
         <p class="detail"></p>
         <h3>{x['question']}</h3>
@@ -174,6 +181,7 @@ def album_box(lang):
       <p class="since" hidden></p>
       <p class="finished" hidden></p>
       <p class="actions"><a class="start" href="{T[lang]['home']}">{a['start']}</a> <button id="praise" type="button" data-label="{a['praise']}" hidden>{a['praise']}</button></p>
+      {invite(up(T[lang]['dir']+'/'),lang)}
       <details id="backup">
         <summary>{a['summary']}</summary>
         <p>{a['about']}</p>
@@ -242,8 +250,41 @@ def editor_page(lang):
       </form>
     </div>''',('cat.js','page.js','editor.js'),data)
 
+def app_page(lang):
+    a=APP[lang]; path=a['dir']+'/'
+    times=''.join(f'<option value="{t}"{" selected" if t=="0800" else ""}>{a["clock"].format(f"{int(t[:2])}:{t[2:]}")}</option>' for t in app.TIMES)
+    write(lang,path,APP[OTHER[lang]]['dir']+'/',f"{a['title']} | {T[lang]['site']}" if T[lang]['site'] not in a['title'] else a['title'],a['about'],f'''    <article class="prose guide">
+      <h1>{a['h']}</h1>
+      <p>{a['lead']}</p>
+      <p id="inside" hidden>{a['inside']}</p>
+      <section id="setup">
+        <h2>{a['setup']}</h2>
+        <p id="install" class="actions" hidden><button type="button">{a['install']}</button></p>
+        <h3>{a['apple']}</h3>
+        <ol>
+          <li class="filled" hidden>{a['take']}<p class="actions"><button id="take" type="button" data-label="{a['take_button']}">{a['take_button']}</button></p></li>
+          <li>{a['add']}</li>
+          <li class="filled" hidden>{a['paste']}</li>
+        </ol>
+        <p>{a['cat']}</p>
+        <h3>{a['android']}</h3>
+        <ol>
+          <li>{a['menu']}</li>
+          <li>{a['choose']}</li>
+        </ol>
+        <p>{a['kept']}</p>
+      </section>
+      <section>
+        <h2>{a['remind']}</h2>
+        <p>{a['why']}</p>
+        <p class="when" hidden><label for="time">{a['time']}</label> <select id="time">{times}</select></p>
+        <p class="actions"><a id="remind" href="{a['reminders']}/0800.ics">{a['remind_button']}</a></p>
+        <p>{a['how']}</p>
+      </section>
+    </article>''',('deck.js','days.js','page.js','app.js'))
+
 def sitemap():
-    urls=['','en/']+[url for l in LANGS for url in (*(f'{d}/' for d in (SPREAD[l]['dir'],EDITOR[l]['dir'],T[l]['dir'],*(p[0] for p in PAGES[l]))),*(folder(r,l) for r in rows))]
+    urls=['','en/']+[url for l in LANGS for url in (*(f'{d}/' for d in (SPREAD[l]['dir'],EDITOR[l]['dir'],APP[l]['dir'],T[l]['dir'],*(p[0] for p in PAGES[l]))),*(folder(r,l) for r in rows))]
     (SITE/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{HOME_URL}{u}</loc></url>\n' for u in urls)+'</urlset>\n',encoding='utf-8')
 
 def stamp():
@@ -264,6 +305,9 @@ def build():
         overview_page(lang)
         for i in range(len(rows)): card_page(i,lang)
         editor_page(lang)
+        app_page(lang)
+        app.manifest(lang)
+        app.reminders(lang,HOME_URL+('en/' if lang=='en' else ''))
         legal_pages(lang)
     sitemap()
     stamp()

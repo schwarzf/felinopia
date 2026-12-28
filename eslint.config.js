@@ -18,5 +18,5 @@ export default [
   // Skripte teilen sich nur, was sie ausdrücklich an window hängen.
   { files: ['site/assets/*.js'], languageOptions: { sourceType: 'script', globals: globals.browser }, rules: { ...rules, 'no-implicit-globals': ['error', { lexicalBindings: true }] } },
   // Browsertests führen Teile ihres Codes in der Seite aus und brauchen deshalb beide Umgebungen.
-  { files: ['*.js', 'tests/**/*.js'], languageOptions: { sourceType: 'module', globals: { ...globals.node, ...globals.browser } }, rules },
+  { files: ['*.js', 'tests/**/*.js', 'tools/*.js'], languageOptions: { sourceType: 'module', globals: { ...globals.node, ...globals.browser } }, rules },
 ];

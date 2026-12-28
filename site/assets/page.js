@@ -36,8 +36,13 @@ window.Page = (() => {
   // Hell und dunkel: Ohne eigene Wahl gilt die Einstellung des Geräts.
   const themeButton = document.getElementById('theme');
   const systemDark = matchMedia('(prefers-color-scheme: dark)');
+  const metas = document.querySelectorAll('meta[name=theme-color]');
   const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : systemDark.matches);
-  const labelTheme = () => { themeButton.textContent = isDark() ? LABELS.toLight : LABELS.toDark; };
+  const labelTheme = () => {
+    themeButton.textContent = isDark() ? LABELS.toLight : LABELS.toDark;
+    // Die Leiste des Browsers richtet sich sonst nur nach dem Gerät.
+    if (root.dataset.theme) for (const meta of metas) meta.content = getComputedStyle(root).getPropertyValue('--ground').trim();
+  };
   themeButton.addEventListener('click', () => {
     root.dataset.theme = isDark() ? 'light' : 'dark';
     try { localStorage.setItem('theme', root.dataset.theme); } catch { /* Speicher gesperrt: Wahl gilt nur für diese Seite */ }
@@ -57,6 +62,10 @@ window.Page = (() => {
     if (navigator.share) {
       try { await navigator.share(data); return; } catch (error) { if (error.name === 'AbortError') return; }
     }
+    await copyLink(button, data);
+  });
+  const copyLink = async (button, data) => {
+    hideLink(button);
     try {
       await navigator.clipboard.writeText(data.text ? `${data.text} ${data.url}` : data.url);
       button.textContent = LABELS.copied;
@@ -67,7 +76,7 @@ window.Page = (() => {
       field.focus();
       field.select();
     }
-  });
+  };
   const hideLink = (button) => {
     button.textContent = button.dataset.label;
     if (button.parentElement.nextElementSibling?.matches('.link')) button.parentElement.nextElementSibling.remove();
@@ -85,5 +94,8 @@ window.Page = (() => {
   };
   if (own) describeCat();
 
-  return { lang, base, fill, titleWithCat, enableShare, hideLink };
+  // Als App auf dem Startbildschirm geöffnet? Safari meldet das auf iPhone und iPad auf eigene Art.
+  const isApp = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+
+  return { lang, base, fill, titleWithCat, enableShare, copyLink, hideLink, isApp };
 })();

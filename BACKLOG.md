@@ -1,6 +1,6 @@
 # Backlog
 
-Ideen, damit Besucher regelmäßig wiederkommen. Umgesetzt sind bisher die Punkte 1 bis 3. Die Reihenfolge ist die vorgeschlagene Reihenfolge der Umsetzung.
+Ideen, damit Besucher regelmäßig wiederkommen. Umgesetzt sind bisher die Punkte 1 bis 4. Die Reihenfolge ist die vorgeschlagene Reihenfolge der Umsetzung.
 
 ## Ausgangslage
 
@@ -79,6 +79,8 @@ Dabei gilt:
 - Eine eigene Domain wäre für den Browser eine neue Website. Vor einem Umzug braucht es einen Weg, Album und Katze mitzunehmen.
 
 ## 4. App auf dem Startbildschirm und Erinnerung
+
+**Umgesetzt am 28. Dezember 2026** unter `/app/` und `/en/app/` (`tools/app.py`, `site/assets/app.js`). Die Kalenderdateien liegen fertig auf der Website, weil das iPhone im Browser erzeugte Dateien nicht zuverlässig öffnet.
 
 **Ziel:** Die Seite ist morgens einen Tipp entfernt.
 
