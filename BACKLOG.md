@@ -83,7 +83,36 @@ Dabei gilt:
 - Ein täglicher Kalendereintrag zum Herunterladen (`.ics`) mit wählbarer Uhrzeit. Er erinnert ohne Konto und ohne Server.
 - Beides erst anbieten, wenn jemand etwa drei Karten gesammelt hat, und nie als Fenster über der Karte.
 
-## 5. Tagebuch
+## 5. Karten in sozialen Medien teilen
+
+**Ziel:** Gezogene Karten bringen neue Besucher, und die Tageskarte wird zum täglichen Beitrag. Unabhängig von den Punkten 2 bis 4, lässt sich also vorziehen.
+
+Heute teilt der Knopf nur einen Link ohne Bild. In sozialen Medien zählt aber das Bild.
+
+- **Bild zum Teilen:** Der Browser macht aus der Karte ein Bild mit Karte, Katzenspruch und Adresse der Website. Es gibt ein Hochformat für Storys und ein Format für Beiträge. Die eigene Katze ist mit drauf.
+- **Alle Legungen:** Das gilt für die Tageskarte, frei gezogene Karten, einzelne Kartenseiten und die drei Karten. Drei Karten kommen gemeinsam auf ein Bild, mit Vergangenheit, Gegenwart und Zukunft.
+- **Am Handy:** „Bild teilen“ öffnet das Teilen-Menü des Geräts. Darüber sind die installierten Apps erreichbar, zum Beispiel WhatsApp, Instagram oder TikTok.
+- **Am Computer:** „Bild speichern“ und „Link kopieren“, dazu Knöpfe für einzelne Plattformen.
+- **Vorschau im Link:** Jede Seite bekommt Vorschautitel und Vorschaubild (Open Graph), jede Kartenseite das Bild ihrer Karte.
+
+**Fertig, wenn**
+
+- Bild und Text auf Deutsch und Englisch stimmen, auch mit eigener Katze und langem Namen,
+- das Teilen auf iPhone, Android und am Computer ausprobiert ist,
+- überall „Bild speichern“ bleibt, wo der Browser keine Bilder teilen kann,
+- vor dem Teilen zu sehen ist, ob der Name der Katze mit auf dem Bild und im Link steht, und man ihn weglassen kann.
+
+**Zu beachten**
+
+- Der Teil hinter dem `#` geht nicht an den Server. Die Vorschau eines Links kann deshalb weder die gezogene Karte noch die eigene Katze kennen. Bei einer einzelnen Karte hilft ein Link auf ihre Kartenseite, für die eigene Katze und drei Karten nur das geteilte Bild.
+- Die Karten sind SVG-Dateien. Für Vorschaubilder braucht es PNG oder JPEG, erzeugt beim Bauen.
+- Die Knöpfe sind einfache Links. Skripte oder Zählpixel der Plattformen werden nicht eingebunden, Daten gehen erst nach dem Antippen dorthin. Das gehört auch in die Datenschutzerklärung.
+- Notizen aus dem Tagebuch kommen nie auf das Bild.
+- Die Adressen der Teilen-Links vor der Umsetzung in den offiziellen Anleitungen der Plattformen prüfen.
+
+**Offene Entscheidung:** Welche Plattformen bekommen am Computer einen eigenen Knopf? Vorschlag: WhatsApp, Facebook und Pinterest, weitere erst bei Bedarf.
+
+## 6. Tagebuch
 
 **Ziel:** Das Album wird persönlich.
 
@@ -93,7 +122,7 @@ Dabei gilt:
 
 **Zu beachten:** Notizen können sehr persönlich sein. Sie gehören nie in einen Link zum Teilen, auch nicht in den Sicherungslink. Für sie braucht es eine Datei zum Herunterladen.
 
-## 6. Belohnungen für die eigene Katze
+## 7. Belohnungen für die eigene Katze
 
 **Ziel:** Etwas, auf das man hinsammelt.
 
@@ -101,7 +130,7 @@ Dabei gilt:
 - Die Stücke wählt man auf der Seite „Meine Katze“ aus. Noch fehlende sind dort zu sehen, mit der Zahl der nötigen Karten.
 - Aufwendig, weil jedes Stück zu allen Posen, Mustern und zum Kätzchen passen muss.
 
-## 7. Besondere Tage
+## 8. Besondere Tage
 
 **Ziel:** Abwechslung über das Jahr und Anlässe zum Teilen.
 
