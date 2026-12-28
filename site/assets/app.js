@@ -166,6 +166,7 @@ if (deck) {
     for (const [part, text] of Object.entries({ meaning, detail, question })) reading.querySelector(`.${part}`).textContent = text;
     hideLink(share);
     openCard = card.id;
+    expect([]);
     shownDay = isToday ? dateOf(now) : null;
     for (const part of ['.day', '.asleep']) reading.querySelector(part).hidden = !isToday;
     reading.querySelector('.day').textContent = LABELS.day.replace('{date}', longDate.format(now));

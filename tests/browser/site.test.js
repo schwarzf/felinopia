@@ -301,18 +301,29 @@ const countMeows = (page) => page.addInitScript(() => {
   HTMLMediaElement.prototype.play = function count() {
     let meow = window.meows.find(({ player }) => player === this);
     if (!meow) {
-      meow = { player: this, asked: performance.now(), rate: this.playbackRate, heard: false };
+      meow = { player: this, asked: performance.now(), rate: this.playbackRate, heard: false, log: [] };
+      const seen = (what) => meow.log.push(`${Math.round(performance.now() - meow.asked)} ${what}`);
+      for (const type of ['loadstart', 'loadedmetadata', 'canplay', 'canplaythrough', 'playing', 'pause', 'waiting', 'stalled', 'suspend', 'emptied', 'abort', 'error', 'ended']) this.addEventListener(type, () => seen(type));
       window.meows.push(meow);
       this.addEventListener('playing', () => { meow.started ??= performance.now() - meow.asked; });
       this.addEventListener('timeupdate', () => {
         if (this.currentTime > 0 && !this.muted && this.volume > 0 && !meow.heard) Object.assign(meow, { heard: true, delay: performance.now() - meow.asked });
       });
     }
-    return play.call(this);
+    const attempt = play.call(this);
+    attempt.then(() => meow.log.push('gestartet'), (error) => meow.log.push(error.name));
+    return attempt;
   };
 });
 const meows = (page) => page.evaluate(() => window.meows.length);
-const meowed = (page, count) => page.waitForFunction((n) => window.meows.length === n && window.meows.every(({ heard }) => heard), count);
+const meowed = async (page, count) => {
+  try {
+    await page.waitForFunction((n) => window.meows.length === n && window.meows.every(({ heard }) => heard), count);
+  } catch {
+    const state = await page.evaluate(() => window.meows.map(({ player: p, heard, log }) => `${heard ? 'zu hören' : 'STUMM'} ${p.currentSrc} Zeit ${p.currentTime} von ${p.duration}, bereit ${p.readyState}, Netz ${p.networkState}, ${p.paused ? 'angehalten' : 'läuft'}: ${log.join(', ')}`));
+    assert.fail(`${count} Töne erwartet:\n${state.join('\n')}`);
+  }
+};
 const TRIO = '#19-sonne,kelche-01,staebe-02';
 const turned = (page, count) => page.waitForFunction((n) => document.querySelectorAll('#spread .readings section:not([hidden])').length === n, count);
 
@@ -482,6 +493,21 @@ test('Der Ton kommt auch nach App-Wechsel, Sperrbildschirm und ohne Web Audio', 
   });
   await page.locator('.pick').first().click();
   await meowed(page, 2);
+});
+
+test('Der erste Ton kommt bei zehn frischen Besuchen zehnmal', async (t) => {
+  for (let visit = 0; visit < 10; visit += 1) {
+    const { page } = await open(t, visit % 2 ? 'drei-karten/' : '');
+    const loads = [];
+    page.on('request', (request) => { if (request.url().includes('.mp3')) loads.push(request.url()); });
+    await countMeows(page);
+    await page.reload();
+    if (visit % 4 === 0) await drawFirst(page);
+    await page.click('#sound');
+    await meowed(page, 1);
+    if (visit % 4 === 0) assert.equal(new Set(loads).size, 1, 'zur offenen Karte gehört nur ein Ton');
+    await page.context().close();
+  }
 });
 
 test('Ausschalten beendet einen laufenden Ton', async (t) => {
