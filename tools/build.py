@@ -191,6 +191,51 @@ def spread_page(lang):
 {own_panel(base,lang)}''',('deck.js','cat.js','sound.js'),nav=(f"{base}{T[lang]['dir']}/",T[lang]['h']))
 for lang in T: spread_page(lang)
 
+# Sammelalbum über der Übersicht. Das Programm blendet es ein und trägt den Stand ein.
+ALBUM={
+ 'de':dict(h='Dein Album',empty='Noch ist es leer. Jeden Tag kommt deine Karte des Tages dazu, und keine wiederholt sich. Nach 78 Karten ist es voll.',progress='Gesammelte Karten',start='Karte des Tages ziehen',praise='Erfolg teilen',yes='Album übernehmen',no='Nicht übernehmen',close='Schließen',
+  summary='Album sichern oder übertragen',about='Dein Album liegt nur in diesem Browser. Manche Browser löschen es, wenn du länger nicht hier warst. Mit dem Sicherungslink holst du es zurück oder nimmst es auf ein anderes Gerät mit. Er enthält deine Karten und ihr Datum.',save='Sicherungslink teilen',paste='Sicherungslink einfügen',open='Album übernehmen',erase='Album löschen',sure='Wirklich löschen? Ohne Sicherungslink lässt sich dein Album nicht zurückholen.',erase_yes='Endgültig löschen',erase_no='Behalten'),
+ 'en':dict(h='Your album',empty='It is still empty. Your card of the day is added every day, and none is repeated. After 78 cards it is full.',progress='Cards collected',start='Draw the card of the day',praise='Share your success',yes='Add album',no='Don’t add',close='Close',
+  summary='Back up or move your album',about='Your album is kept in this browser only. Some browsers delete it if you have not been here for a while. The backup link lets you restore it or take it to another device. It contains your cards and their dates.',save='Share backup link',paste='Paste backup link',open='Add album',erase='Delete album',sure='Really delete it? Without a backup link your album cannot be restored.',erase_yes='Delete for good',erase_no='Keep it'),
+}
+def album_box(lang):
+    a=ALBUM[lang]
+    return f'''
+    <section id="album" aria-labelledby="album-title" hidden>
+      <h2 id="album-title" tabindex="-1">{a['h']}</h2>
+      <div id="restore" role="group" aria-labelledby="restore-text" hidden>
+        <p id="restore-text" role="status"></p>
+        <p class="actions"><button class="yes" type="button">{a['yes']}</button> <button class="no" type="button" data-no="{a['no']}" data-close="{a['close']}">{a['no']}</button></p>
+      </div>
+      <p class="empty">{a['empty']}</p>
+      <p class="count" hidden></p>
+      <progress aria-label="{a['progress']}" value="0" max="78" hidden></progress>
+      <p class="full" hidden></p>
+      <p class="since" hidden></p>
+      <p class="finished" hidden></p>
+      <p class="actions"><a class="start" href="{T[lang]['home']}">{a['start']}</a> <button id="praise" type="button" data-label="{a['praise']}" hidden>{a['praise']}</button></p>
+      <details id="backup">
+        <summary>{a['summary']}</summary>
+        <p>{a['about']}</p>
+        <div class="filled">
+          <p class="actions"><button id="save" type="button" data-label="{a['save']}">{a['save']}</button></p>
+        </div>
+        <form id="open">
+          <label for="paste">{a['paste']}</label>
+          <input type="text" id="paste" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <p class="actions"><button type="submit">{a['open']}</button></p>
+        </form>
+        <p class="hint" role="status"></p>
+        <div class="filled">
+          <p class="actions"><button id="erase" type="button">{a['erase']}</button></p>
+          <div id="sure" hidden>
+            <p>{a['sure']}</p>
+            <p class="actions"><button id="erase-no" type="button">{a['erase_no']}</button> <button id="erase-yes" type="button">{a['erase_yes']}</button></p>
+          </div>
+        </div>
+      </details>
+    </section>'''
+
 KEYS=(None,'staebe','kelche','schwerter','muenzen')
 for lang,t in T.items():
     shutil.rmtree(SITE/t['dir'],ignore_errors=True) # Seiten umbenannter Karten nicht liegen lassen
@@ -198,7 +243,7 @@ for lang,t in T.items():
     sections=''
     for key,(name,about) in zip(KEYS,t['groups']):
         items=''.join(f'''
-        <li><a href="{slug(r[lang+'_name'])}/"><img src="{t['base']}cards/{lang}/{r['id']}.svg" alt="" width="700" height="1200" loading="lazy"><span>{html.escape(r[lang+'_name'])}</span></a></li>''' for r in rows if (r['id'].split('-')[0] if not r['id'][0].isdigit() else None)==key)
+        <li data-id="{r['id']}"><a href="{slug(r[lang+'_name'])}/"><img src="{t['base']}cards/{lang}/{r['id']}.svg" alt="" width="700" height="1200" loading="lazy"><span>{html.escape(r[lang+'_name'])}</span></a></li>''' for r in rows if (r['id'].split('-')[0] if not r['id'][0].isdigit() else None)==key)
         sections+=f'''
     <section class="suit">
       <h2>{name}</h2>
@@ -207,7 +252,7 @@ for lang,t in T.items():
       </ul>
     </section>'''
     write(lang,t['dir'],t['other_dir'],t['title'],t['lead'],f"""    <h1>{t['h']}</h1>
-    <p class="lead">{t['lead']}</p>{sections}""")
+    <p class="lead">{t['lead']}</p>{album_box(lang)}{sections}""",('deck.js','days.js'))
     for path,body,other in PAGES[lang]:
         name=body[4:body.index('</h1>')]
         write(lang,path,other,f"{name}: {t['site']}",f"{name}: {t['site']}",f'    <article class="prose">\n{body}\n    </article>')

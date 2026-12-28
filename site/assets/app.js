@@ -5,9 +5,11 @@ const lang = root.lang === 'en' ? 'en' : 'de';
 const base = document.body.dataset.base;
 
 const LABELS = {
-  de: { toDark: 'Dunkler Modus', toLight: 'Heller Modus', open: '„', close: '“', as: '{name} als „{card}“', copied: 'Link kopiert', link: 'Link zur Karte', starring: '{name} spielt die Hauptrolle', unnamed: 'Deine Katze', note: 'Du siehst sie auf jeder Karte, die du ziehst.', change: 'Katze ändern', mute: 'Miauen ausschalten', unmute: 'Miauen einschalten', quiet: 'Nichts zu hören? Mach dein Gerät lauter.', day: 'Karte des Tages, {date}', free: 'Frei ziehen', shuffle: 'Neu mischen', mine: 'Eigene Karte des Tages ziehen', pickDay: 'Such dir deine Karte des Tages aus.', pickFree: 'Zieh, so oft du magst.' },
-  en: { toDark: 'Dark mode', toLight: 'Light mode', open: '“', close: '”', as: '{name} as {card}', copied: 'Link copied', link: 'Link to the card', starring: '{name} is playing the leading role', unnamed: 'Your cat', note: 'You will see it on every card you draw.', change: 'Change cat', mute: 'Turn meowing off', unmute: 'Turn meowing on', quiet: 'Can’t hear anything? Turn up your device.', day: 'Card of the day, {date}', free: 'Draw freely', shuffle: 'Shuffle again', mine: 'Draw your own card of the day', pickDay: 'Choose your card of the day.', pickFree: 'Draw as often as you like.' },
+  de: { toDark: 'Dunkler Modus', toLight: 'Heller Modus', open: '„', close: '“', as: '{name} als „{card}“', copied: 'Link kopiert', link: 'Link zur Karte', starring: '{name} spielt die Hauptrolle', unnamed: 'Deine Katze', note: 'Du siehst sie auf jeder Karte, die du ziehst.', change: 'Katze ändern', mute: 'Miauen ausschalten', unmute: 'Miauen einschalten', quiet: 'Nichts zu hören? Mach dein Gerät lauter.', day: 'Karte des Tages, {date}', free: 'Frei ziehen', shuffle: 'Neu mischen', mine: 'Eigene Karte des Tages ziehen', pickDay: 'Such dir deine Karte des Tages aus.', pickFree: 'Zieh, so oft du magst.', newCard: 'Neu in deinem Album: {n} von {total}.', oldCard: 'In deinem Album: {n} von {total}.', allCards: 'Geschafft! Alle {total} Katzen sind in deinem Album.', collected: '{n} von {total} gesammelt', since: 'Angefangen am {date}.', full: 'Geschafft! Alle {total} Katzen haben zu dir gefunden. Mit der nächsten Karte des Tages beginnt ein neues Album, dieses bleibt gespeichert.', finished: 'Volle Alben: {n}', on: 'gesammelt am {date}', lacking: 'fehlt noch', ask: ['Dieser Link enthält ein Album mit einer Karte.', 'Dieser Link enthält ein Album mit {n} Karten.'], merge: 'Möchtest du es auf dieses Gerät übernehmen? Was du hier schon gesammelt hast, bleibt erhalten.', broken: 'Der Link ist unvollständig. Kopiere ihn noch einmal ganz und versuch es erneut.', nothing: 'Die Karten aus diesem Link sind schon alle in deinem Album.', added: ['Eine Karte übernommen.', '{n} Karten übernommen.'], blocked: 'Dein Browser erlaubt das Speichern nicht.', erased: 'Dein Album ist gelöscht.', praise: 'Geschafft: In meinem Katzentarot-Album sind alle {total} Katzen!', backup: 'Mein Katzentarot-Album', albumLink: 'Link' },
+  en: { toDark: 'Dark mode', toLight: 'Light mode', open: '“', close: '”', as: '{name} as {card}', copied: 'Link copied', link: 'Link to the card', starring: '{name} is playing the leading role', unnamed: 'Your cat', note: 'You will see it on every card you draw.', change: 'Change cat', mute: 'Turn meowing off', unmute: 'Turn meowing on', quiet: 'Can’t hear anything? Turn up your device.', day: 'Card of the day, {date}', free: 'Draw freely', shuffle: 'Shuffle again', mine: 'Draw your own card of the day', pickDay: 'Choose your card of the day.', pickFree: 'Draw as often as you like.', newCard: 'New in your album: {n} of {total}.', oldCard: 'In your album: {n} of {total}.', allCards: 'You did it! All {total} cats are in your album.', collected: '{n} of {total} collected', since: 'Started on {date}.', full: 'You did it! All {total} cats have found their way to you. Your next card of the day starts a new album, and this one stays saved.', finished: 'Full albums: {n}', on: 'collected on {date}', lacking: 'still missing', ask: ['This link contains an album with one card.', 'This link contains an album with {n} cards.'], merge: 'Would you like to add it to this device? Everything you have collected here will stay.', broken: 'The link is incomplete. Copy the whole link and try again.', nothing: 'All the cards from this link are already in your album.', added: ['One card added.', '{n} cards added.'], blocked: 'Your browser does not allow saving.', erased: 'Your album has been deleted.', praise: 'I did it: all {total} cats are in my Cat Tarot album!', backup: 'My Cat Tarot album', albumLink: 'Link' },
 }[lang];
+
+const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
 
 // Hell und dunkel: Ohne eigene Wahl gilt die Einstellung des Geräts.
 const themeButton = document.getElementById('theme');
@@ -24,7 +26,7 @@ labelTheme();
 themeButton.hidden = false;
 
 const titleWithCat = (cat, name) => (cat?.name
-  ? LABELS.as.replace(/\{(\w+)\}/g, (_, key) => (key === 'name' ? cat.name : name)) : name);
+  ? fill(LABELS.as, { name: cat.name, card: name }) : name);
 
 // Teilen-Menü, sonst Zwischenablage, sonst ein Feld mit dem Link: Eingebettete Browser sperren oft eines davon.
 const enableShare = (button, describe) => button.addEventListener('click', async () => {
@@ -34,11 +36,11 @@ const enableShare = (button, describe) => button.addEventListener('click', async
     try { await navigator.share(data); return; } catch (error) { if (error.name === 'AbortError') return; }
   }
   try {
-    await navigator.clipboard.writeText(data.url);
+    await navigator.clipboard.writeText(data.text ? `${data.text} ${data.url}` : data.url);
     button.textContent = LABELS.copied;
   } catch {
     const field = Object.assign(document.createElement('input'), { className: 'link', type: 'text', readOnly: true, value: data.url });
-    field.setAttribute('aria-label', LABELS.link);
+    field.setAttribute('aria-label', data.label ?? LABELS.link);
     button.parentElement.after(field);
     field.focus();
     field.select();
@@ -130,7 +132,7 @@ const quoted = (quote) => LABELS.open + quote + LABELS.close;
 const deck = document.getElementById('deck');
 if (deck) {
   const { load, toHash, fromHash } = window.OwnCat;
-  const { today, keep, deal, dateOf, isUsable } = window.Days;
+  const { today, keep, deal, dateOf, album, isUsable } = window.Days;
   const reading = document.getElementById('reading');
   const share = document.getElementById('share');
   const again = document.getElementById('again');
@@ -151,7 +153,7 @@ if (deck) {
     languageLink.href = languageUrl + hash;
   };
 
-  const show = async (card, cat, isToday) => {
+  const show = async (card, cat, isToday, isNew = false) => {
     latest += 1;
     const run = latest;
     const now = new Date();
@@ -168,8 +170,10 @@ if (deck) {
     openCard = card.id;
     expect([]);
     shownDay = isToday ? dateOf(now) : null;
-    for (const part of ['.day', '.asleep']) reading.querySelector(part).hidden = !isToday;
+    for (const part of ['.day', '.asleep', '.collected']) reading.querySelector(part).hidden = !isToday;
     reading.querySelector('.day').textContent = LABELS.day.replace('{date}', longDate.format(now));
+    const { owned, total, isFull } = album();
+    reading.querySelector('.collected span').textContent = fill(isFull ? LABELS.allCards : isNew ? LABELS.newCard : LABELS.oldCard, { n: owned.size, total });
     const hasToday = today() !== null;
     for (const button of toToday) button.hidden = isToday || !hasToday;
     if (isToday) again.textContent = LABELS.free;
@@ -221,14 +225,16 @@ if (deck) {
     const cat = load();
     let card = drawn[index];
     let isToday = false;
+    let isNew = false;
     if (forToday) {
       // In einem anderen Tab kann die Tageskarte inzwischen gezogen sein.
       const earlier = findCard(today());
       if (earlier) card = earlier;
-      isToday = Boolean(earlier) || keep(card.id);
+      isNew = !earlier && keep(card.id);
+      isToday = Boolean(earlier) || isNew;
     }
     window.Meow.play(card.id, cat?.age === 'kitten');
-    await show(card, cat, isToday);
+    await show(card, cat, isToday, isNew);
     focusCard();
   }));
   again.addEventListener('click', () => {
@@ -343,6 +349,126 @@ if (spread) {
   enableShare(share, () => ({ title: document.title, url: location.href }));
   addEventListener('hashchange', readLink);
   readLink();
+}
+
+// Sammelalbum in der Übersicht: alle Karten bleiben sichtbar, die fehlenden nur blasser.
+const albumBox = document.getElementById('album');
+if (albumBox) {
+  const { today, album, toLink, fromLink, missing, add, erase, isUsable } = window.Days;
+  const find = (selector) => albumBox.querySelector(selector);
+  const heading = find('h2');
+  const restore = find('#restore');
+  const status = find('#backup [role=status]');
+  const paste = find('#paste');
+  const praise = find('#praise');
+  const saveButton = find('#save');
+  const day = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'de-DE', { day: 'numeric', month: 'long' });
+  const dayAndYear = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+  // Mittags, damit keine Zeitumstellung das Datum verschiebt
+  const write = (format, date) => format.format(new Date(`${date}T12:00:00`));
+  const count = ([one, many], n) => (n === 1 ? one : fill(many, { n }));
+
+  const render = () => {
+    const { owned, total, isFull, finished, since } = album();
+    const isEmpty = owned.size === 0;
+    albumBox.hidden = !isUsable();
+    if (albumBox.hidden) return;
+    const texts = {
+      '.count': !isEmpty && fill(LABELS.collected, { n: owned.size, total }),
+      '.since': !isEmpty && !isFull && fill(LABELS.since, { date: write(dayAndYear, since) }),
+      '.full': isFull && fill(LABELS.full, { total }),
+      '.finished': finished > (isFull ? 1 : 0) && fill(LABELS.finished, { n: finished }),
+    };
+    for (const [selector, text] of Object.entries(texts)) {
+      find(selector).textContent = text || '';
+      find(selector).hidden = !text;
+    }
+    const bar = find('progress');
+    bar.hidden = isEmpty;
+    bar.max = total;
+    bar.value = owned.size;
+    find('.empty').hidden = !isEmpty;
+    find('.start').hidden = today() !== null;
+    praise.hidden = !isFull;
+    for (const part of albumBox.querySelectorAll('.filled')) part.hidden = isEmpty;
+    find('#sure').hidden = true;
+    for (const item of document.querySelectorAll('.cards li')) {
+      const date = owned.get(item.dataset.id);
+      item.classList.toggle('owned', Boolean(date));
+      item.classList.toggle('missing', !isEmpty && !date);
+      item.querySelector('.state')?.remove();
+      if (isEmpty) continue;
+      const state = Object.assign(document.createElement('span'), { className: 'state', textContent: date ? fill(LABELS.on, { date: write(day, date) }) : LABELS.lacking });
+      item.querySelector('a').append(' ', state);
+    }
+  };
+
+  // Link von einem anderen Gerät: erst fragen, dann übernehmen.
+  let offered = null;
+  const readBackup = () => {
+    if (!isUsable() || !location.hash.startsWith('#album=')) { restore.hidden = true; return; }
+    offered = fromLink(location.hash);
+    const isNews = Boolean(offered) && missing(offered).length > 0;
+    restore.querySelector('p').textContent = isNews ? `${count(LABELS.ask, offered.length)} ${LABELS.merge}` : offered ? LABELS.nothing : LABELS.broken;
+    restore.querySelector('.yes').hidden = !isNews;
+    const no = restore.querySelector('.no');
+    no.textContent = isNews ? no.dataset.no : no.dataset.close;
+    restore.hidden = false;
+    albumBox.scrollIntoView();
+  };
+  const closeRestore = () => {
+    history.replaceState(null, '', location.pathname);
+    restore.hidden = true;
+    heading.focus();
+  };
+  restore.querySelector('.yes').addEventListener('click', () => {
+    if (!add(offered)) { restore.querySelector('p').textContent = LABELS.blocked; return; }
+    render();
+    closeRestore();
+  });
+  restore.querySelector('.no').addEventListener('click', closeRestore);
+
+  find('#open').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const entries = fromLink(paste.value);
+    const news = entries ? missing(entries).length : 0;
+    if (!entries) status.textContent = LABELS.broken;
+    else if (news === 0) status.textContent = LABELS.nothing;
+    else status.textContent = add(entries) ? count(LABELS.added, news) : LABELS.blocked;
+    if (news === 0) return;
+    paste.value = '';
+    hideLink(saveButton);
+    render();
+  });
+
+  const sure = find('#sure');
+  find('#erase').addEventListener('click', () => {
+    sure.hidden = false;
+    find('#erase-no').focus();
+  });
+  find('#erase-no').addEventListener('click', () => {
+    sure.hidden = true;
+    find('#erase').focus();
+  });
+  find('#erase-yes').addEventListener('click', () => {
+    erase();
+    hideLink(saveButton);
+    render();
+    status.textContent = LABELS.erased;
+    heading.focus();
+  });
+
+  const here = (hash) => new URL(hash, location.href).href;
+  enableShare(saveButton, () => ({ title: LABELS.backup, url: here(toLink()), label: LABELS.albumLink }));
+  enableShare(praise, () => ({ title: LABELS.backup, text: fill(LABELS.praise, { total: window.DECK.length }), url: here(find('.start').getAttribute('href')), label: LABELS.albumLink }));
+  // Eine neue Karte aus einem anderen Tab oder ein neuer Tag
+  addEventListener('storage', render);
+  addEventListener('pageshow', (event) => { if (event.persisted) render(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+  addEventListener('hashchange', readBackup);
+  render();
+  readBackup();
+  if (location.hash === '#album') albumBox.scrollIntoView();
 }
 
 // Wer schon beim Laden getippt hat (Skript im HTML vor den Karten), bekommt seine Karte jetzt.

@@ -1,6 +1,6 @@
 # Backlog
 
-Ideen, damit Besucher regelmäßig wiederkommen. Umgesetzt ist bisher Punkt 1. Die Reihenfolge ist die vorgeschlagene Reihenfolge der Umsetzung.
+Ideen, damit Besucher regelmäßig wiederkommen. Umgesetzt sind bisher die Punkte 1 bis 3. Die Reihenfolge ist die vorgeschlagene Reihenfolge der Umsetzung.
 
 ## Ausgangslage
 
@@ -44,6 +44,8 @@ Dabei gilt:
 
 ## 2. Sammelalbum
 
+**Umgesetzt am 28. Dezember 2026**, über der Kartenübersicht (`site/assets/days.js`, `site/assets/app.js`).
+
 **Ziel:** Sichtbarer Fortschritt über Wochen.
 
 - „Alle Karten“ zeigt oben „23 von 78 gesammelt“ und markiert die gesammelten Karten.
@@ -58,9 +60,11 @@ Dabei gilt:
 - alle Kartenseiten offen und verlinkt bleiben, auch für Suchmaschinen und ohne JavaScript,
 - man das Album löschen kann.
 
-**Offene Entscheidung:** Fehlende Karten verdeckt oder nur blasser zeigen? Vorschlag: blasser, damit die Übersicht zum Nachschlagen brauchbar bleibt.
+**Entschieden:** Fehlende Karten sind nur blasser, damit die Übersicht zum Nachschlagen brauchbar bleibt. Der Glückwunsch steht im Album selbst statt auf einer eigenen Seite.
 
 ## 3. Album sichern
+
+**Umgesetzt am 28. Dezember 2026.** Der Aufbau des Sicherungslinks steht in `site/assets/days.js`.
 
 **Ziel:** Niemand verliert nach Wochen sein Album. Gehört zeitlich direkt zu Punkt 2.
 

@@ -51,7 +51,9 @@ Alle 78 Karten sind da. Impressum und Datenschutzerklärung sind online. Seit de
 
 Besucher können ihre eigene Katze zusammenstellen, sie ersetzt dann auf jeder Karte die Hauptkatze.
 
-Die erste Karte, die man an einem Tag auf der Startseite umdreht, ist die Karte des Tages (`site/assets/days.js`). Sie gilt bis Mitternacht, danach zieht man frei. Weitere Ideen stehen in `BACKLOG.md`.
+Die erste Karte, die man an einem Tag auf der Startseite umdreht, ist die Karte des Tages (`site/assets/days.js`). Sie gilt bis Mitternacht, danach zieht man frei.
+
+Alle Karten des Tages kommen ins Sammelalbum über der Kartenübersicht. Nach 78 verschiedenen Karten ist es voll, dann beginnt eine neue Runde. Ein Sicherungslink bringt es auf ein anderes Gerät. Sein Aufbau steht in `site/assets/days.js` und muss lesbar bleiben, weil Leute alte Links aufheben. Weitere Ideen stehen in `BACKLOG.md`.
 
 Auf `/drei-karten/` und `/en/three-cards/` liegen drei Karten für Vergangenheit, Gegenwart und Zukunft (Texte unter `SPREAD` in `tools/build.py`). Beim Umdrehen miaut es leise, wenn man den Ton einschaltet, abgespielt von `site/assets/sound.js`.
 
