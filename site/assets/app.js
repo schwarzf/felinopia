@@ -344,3 +344,9 @@ if (spread) {
   addEventListener('hashchange', readLink);
   readLink();
 }
+
+// Wer schon beim Laden getippt hat (Skript im HTML vor den Karten), bekommt seine Karte jetzt.
+if (window.early) {
+  removeEventListener('click', window.keepEarly);
+  for (const pick of window.early) if (!pick.closest('[hidden]')) pick.click();
+}

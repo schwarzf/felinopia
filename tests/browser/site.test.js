@@ -645,6 +645,44 @@ for (const [width, height] of [[320, 568], [390, 844], [820, 1180]]) {
   });
 }
 
+// Im Mobilfunk sieht man die Karten schon, bevor das Programm geladen ist.
+test('Wer schon beim Laden tippt, bekommt seine Karte trotzdem', async (t) => {
+  const slowly = async (path) => {
+    const { page, problems } = await open(t, 'datenschutz/');
+    let release;
+    const wait = new Promise((done) => { release = done; });
+    await page.route('**/app.js*', async (route) => { await wait; await route.continue(); });
+    await page.goto(home + path, { waitUntil: 'commit' });
+    return { page, problems, release };
+  };
+  const one = await slowly('');
+  await one.page.locator('.pick').nth(1).click();
+  one.release();
+  await opened(one.page);
+  assert.equal((await album(one.page)).length, 1);
+  const title = await heading(one.page);
+
+  // Die Karte des Tages gibt es schon: Ein früher Tipp ändert sie nicht.
+  let again;
+  const later = new Promise((done) => { again = done; });
+  await one.page.unroute('**/app.js*');
+  await one.page.route('**/app.js*', async (route) => { await later; await route.continue(); });
+  await one.page.reload({ waitUntil: 'commit' });
+  await one.page.locator('.pick').first().click();
+  again();
+  await opened(one.page);
+  assert.equal(await heading(one.page), title);
+  assert.equal(new URL(one.page.url()).hash, '');
+  assert.deepEqual(one.problems, []);
+
+  const three = await slowly('drei-karten/');
+  for (const index of [2, 0]) await three.page.locator('.spot').nth(index).locator('.pick').click();
+  three.release();
+  await turned(three.page, 2);
+  assert.equal(await three.page.locator('.pick').count(), 1);
+  assert.deepEqual(three.problems, []);
+});
+
 // Karte des Tages: gestellte Uhr, Ortszeit Berlin
 const BERLIN = { timezoneId: 'Europe/Berlin' };
 const album = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('katzentarot-album')));

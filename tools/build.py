@@ -175,6 +175,7 @@ def spread_page(lang):
     <p class="lead">{x['lead']}</p>
     <nav class="modes" aria-label="{label}"><a href="../">{one}</a><a href="./" aria-current="page">{three}</a></nav>
     <noscript><p>{x['noscript']}</p></noscript>
+    <script>var early=[];function keepEarly(e){{var p=e.target.closest('.pick');if(p&&early.indexOf(p)<0)early.push(p)}}addEventListener('click',keepEarly)</script>
     <div id="spread">
       <div class="trio">{spots}
       </div>
