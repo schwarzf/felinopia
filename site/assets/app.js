@@ -103,7 +103,7 @@ if (deck) {
 
   const show = async (card, cat) => {
     const run = ++latest;
-    const [name, quote, meaning, image, detail, question] = card[lang];
+    const [name, quote, meaning, detail, question] = card[lang];
     let src = `${base}cards/${lang}/${card.id}.svg`;
     let shown = cat;
     if (cat) {
@@ -116,7 +116,7 @@ if (deck) {
     front.alt = title;
     reading.querySelector('h2').textContent = title;
     reading.querySelector('blockquote').textContent = LABELS.open + quote + LABELS.close;
-    for (const [part, text] of Object.entries({ meaning, image, detail, question })) reading.querySelector(`.${part}`).textContent = text;
+    for (const [part, text] of Object.entries({ meaning, detail, question })) reading.querySelector(`.${part}`).textContent = text;
     hideLink(share);
     deck.hidden = true;
     reading.hidden = false;

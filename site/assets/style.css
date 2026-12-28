@@ -156,7 +156,7 @@ footer a:hover, .prose a:hover { color: var(--accent); }
 .prose p, .prose ul, .prose address { margin-block: .75rem; }
 
 @media (max-width: 44rem) {
-  #deck { grid-template-columns: repeat(2, minmax(0, 10rem)); justify-content: center; gap: 1.1rem; }
+  #deck { gap: .6rem; }
   .lead { margin-bottom: 1.5rem; }
   .reading { grid-template-columns: minmax(0, 26rem); gap: 1.5rem; }
   .studio { grid-template-columns: minmax(0, 34rem); gap: 1rem; }

@@ -115,7 +115,7 @@ for (const lang of ['de', 'en']) {
         const front = document.querySelector('.front');
         await front.decode().catch(() => missing.push(`${card.id}: Bild`));
         if (!front.src.endsWith(`/cards/${language}/${card.id}.svg`)) missing.push(`${card.id}: falsches Bild`);
-        const shown = ['h2', 'blockquote', '.meaning', '.image', '.detail', '.question'].map((part) => document.querySelector(`#reading ${part}`).textContent);
+        const shown = ['h2', 'blockquote', '.meaning', '.detail', '.question'].map((part) => document.querySelector(`#reading ${part}`).textContent);
         card[language].forEach((text, i) => { if (!shown[i].includes(text)) missing.push(`${card.id}: Text ${i}`); });
       }
       return missing;
@@ -269,6 +269,19 @@ test('Die Katze gilt auch, wenn man den Editor über das Menü verlässt', async
   assert.match(page.url(), /&cat=grey\.tabby\.green$/);
   await ownPicture(page, '.front');
 });
+
+for (const [width, height] of [[320, 568], [390, 844], [844, 390], [820, 1180]]) {
+  test(`Alle verdeckten Karten liegen nebeneinander: ${width} × ${height}`, async (t) => {
+    const { page } = await open(t, '', { viewport: { width, height } });
+    const cards = await page.locator('.pick').evaluateAll((picks) => picks.map((pick) => { const { x, y, right, width: w } = pick.getBoundingClientRect(); return { x, y, right, w }; }));
+    assert.equal(cards.length, 4);
+    assert.equal(new Set(cards.map(({ y }) => Math.round(y))).size, 1, 'eine Reihe');
+    cards.forEach(({ x, right, w }, i) => {
+      assert.ok(w >= 60 && right <= width, `Karte ${i + 1} ist ${w} breit und endet bei ${right}`);
+      if (i) assert.ok(x > cards[i - 1].right, `Karte ${i + 1} überlappt`);
+    });
+  });
+}
 
 test('Beim Umdrehen bleibt kein Schatten stehen', async (t) => {
   const { page } = await open(t, '');

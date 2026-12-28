@@ -138,7 +138,7 @@ window.OwnCat = (() => {
 
   // Nur die Katze, ohne Karte: ganz, das Gesicht oder die Augen.
   const view = (kind, { age, hair }) => {
-    if (kind === 'body') return '-136 -440 364 452';
+    if (kind === 'body') return '-150 -440 378 452';
     const young = age === 'kitten';
     const head = young ? HEAD : 1;
     const size = young ? SIZE : 1;

@@ -8,7 +8,7 @@ const root = new URL('../../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const [head, ...lines] = read('data/cards.tsv').trimEnd().split('\n').map((line) => line.split('\t'));
 const cards = lines.map((line) => Object.fromEntries(head.map((key, i) => [key, line[i]])));
-const FIELDS = ['name', 'quote', 'meaning', 'image', 'detail', 'question'];
+const FIELDS = ['name', 'quote', 'meaning', 'detail', 'question'];
 
 test('78 Karten: 22 große und je 14 in vier Farben', () => {
   assert.equal(cards.length, 78);

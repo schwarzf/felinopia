@@ -45,6 +45,15 @@ test('Alle Seiten laden Programm und Gestaltung mit dem Stempel des aktuellen In
   }
 });
 
+test('Keine Seite beschreibt das Bild in Worten', () => {
+  for (const page of pages) assert.doesNotMatch(html[page], /Im Bild|In the picture/, page);
+});
+
+test('Die Datenschutzerklärung nennt alles, was von der eigenen Katze gespeichert wird', () => {
+  for (const word of ['Fell', 'Muster', 'Felllänge', 'Alter', 'Augenfarbe', 'Namen']) assert.ok(html['datenschutz/'].includes(word), word);
+  for (const word of ['coat', 'pattern', 'coat length', 'age', 'eye colour', 'name']) assert.ok(html['en/privacy/'].includes(word), word);
+});
+
 test('Jede Seite hat Sprache, Titel, Beschreibung und die richtige Übersetzung', () => {
   for (const page of pages) {
     assert.match(html[page], new RegExp(`<html lang="${language(page)}">`), page);

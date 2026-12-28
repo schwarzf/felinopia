@@ -7,7 +7,7 @@ Adresse: https://schwarzf.github.io/katzentarot/ (Englisch: `/en/`)
 ## Aufbau
 
 - `site/`: die fertige Website. Jeder Push auf `main` veröffentlicht diesen Ordner über GitHub Pages.
-- `data/cards.tsv`: Namen und Texte aller 78 Karten in beiden Sprachen (Tabulator-getrennt): Katzenspruch, Kurzdeutung, Bildbeschreibung, ausführliche Deutung und eine Frage.
+- `data/cards.tsv`: Namen und Texte aller 78 Karten in beiden Sprachen (Tabulator-getrennt): Katzenspruch, Kurzdeutung, ausführliche Deutung und eine Frage.
 - `tools/`: zeichnet die Karten. `kit.py` enthält Posen, Fellfarben, Symbole und Kulissen, `majors.py` die großen und `minors.py` die kleinen Arkana.
 - `tools/legal.py`: Impressum und Datenschutzerklärung. Die Angaben des Betreibers stehen in `data/operator.json`. Neue Funktionen, die Daten speichern oder übertragen, gehören auch dort hinein.
 - `site/assets/app.js`: Karten ziehen, teilen und Hell-Dunkel-Umschalter.

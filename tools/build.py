@@ -44,7 +44,7 @@ def outline(c):
 (SITE/'assets/letters.json').write_text(json.dumps({'upm':_upm,'glyphs':{chr(c):outline(c) for c in sorted(_cmap) if c>=32}},ensure_ascii=False,separators=(',',':')),encoding='utf-8')
 (SITE/'cards/back.svg').write_text(rueckseite(),encoding='utf-8')
 (SITE/'assets/favicon.svg').write_text(face_icon(),encoding='utf-8')
-deck=[{'id':r['id'],**{l:[r[f'{l}_{k}'] for k in ('name','quote','meaning','image','detail','question')] for l in ('de','en')}} for r in rows]
+deck=[{'id':r['id'],**{l:[r[f'{l}_{k}'] for k in ('name','quote','meaning','detail','question')] for l in ('de','en')}} for r in rows]
 (SITE/'assets/deck.js').write_text('// Erzeugt aus data/cards.tsv, nicht von Hand ändern.\nwindow.DECK = '+json.dumps(deck,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf-8')
 
 T={
@@ -106,12 +106,12 @@ UMLAUTS=str.maketrans({'ä':'ae','ö':'oe','ü':'ue','ß':'ss'})
 def slug(name): return name.lower().translate(UMLAUTS).replace(' ','-')
 def folder(r,lang): return f"{T[lang]['dir']}/{slug(r[lang+'_name'])}"
 CARD={
- 'de':dict(title='{} im Tarot: Bedeutung der Karte',about='{} im Tarot: {} Mit Bild, Deutung und Katzenspruch.',image='Im Bild',detail='Bedeutung',question='Frage an dich',major='Große Arkana, Karte {}',minor='Kleine Arkana, Farbe {}',share='Karte teilen',own=('Deine Katze auf den Karten','Wähle Fell, Muster, Augen und Namen. Danach spielt sie die Hauptrolle.','Katze gestalten'),all='Alle Karten',nav='Weitere Karten',alt='Tarotkarte {}'),
- 'en':dict(title='{} tarot card meaning',about='{} in the tarot: {} With picture, meaning and a word from the cat.',image='In the picture',detail='Meaning',question='A question for you',major='Major Arcana, card {}',minor='Minor Arcana, suit of {}',share='Share card',own=('Your cat on the cards','Choose its coat, pattern, eyes and name. It will then play the leading role.','Create your cat'),all='All cards',nav='More cards',alt='Tarot card {}'),
+ 'de':dict(title='{} im Tarot: Bedeutung der Karte',about='{} im Tarot: {} Mit Bild, Deutung und Katzenspruch.',detail='Bedeutung',question='Frage an dich',major='Große Arkana, Karte {}',minor='Kleine Arkana, Farbe {}',share='Karte teilen',own=('Deine Katze auf den Karten','Wähle Fell, Muster, Alter, Augen und Namen. Danach spielt sie die Hauptrolle.','Katze gestalten'),all='Alle Karten',nav='Weitere Karten',alt='Tarotkarte {}'),
+ 'en':dict(title='{} tarot card meaning',about='{} in the tarot: {} With picture, meaning and a word from the cat.',detail='Meaning',question='A question for you',major='Major Arcana, card {}',minor='Minor Arcana, suit of {}',share='Share card',own=('Your cat on the cards','Choose its coat, pattern, age, eyes and name. It will then play the leading role.','Create your cat'),all='All cards',nav='More cards',alt='Tarot card {}'),
 }
 def card_page(i,lang):
     r,t,c=rows[i],T[lang],CARD[lang]; other='en' if lang=='de' else 'de'
-    text={k:html.escape(r[f'{lang}_{k}']) for k in ('name','quote','meaning','image','detail','question')}
+    text={k:html.escape(r[f'{lang}_{k}']) for k in ('name','quote','meaning','detail','question')}
     suit=r['id'].split('-')[0]; place=c['major'].format(art[r['id']][0]) if suit.isdigit() else c['minor'].format(t['groups'][KEYS.index(suit)][0])
     before,after=(rows[(i+d)%len(rows)] for d in (-1,1)); opening,closing='„“' if lang=='de' else '“”'
     base='../'*(folder(r,lang).count('/')+1)
@@ -123,8 +123,6 @@ def card_page(i,lang):
         <blockquote>{opening}{text['quote']}{closing}</blockquote>
         <p class="meaning">{text['meaning']}</p>
         <p class="actions"><button id="share" type="button" hidden>{c['share']}</button></p>
-        <h2>{c['image']}</h2>
-        <p>{text['image']}</p>
         <h2>{c['detail']}</h2>
         <p>{text['detail']}</p>
         <h2>{c['question']}</h2>

@@ -31,19 +31,32 @@ jobs:
       - run: npm run build
       - run: test -z "$(git status --porcelain)" || { git status --short; exit 1; }
       - run: npm run test:unit
-      - run: npx playwright install --with-deps chromium webkit
-      - run: npm run test:browser
-      # WebKit ist die Technik hinter Safari auf iPad und iPhone.
-      - run: npm run test:browser
-        env:
-          BROWSER: webkit
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
+  # WebKit ist die Technik hinter Safari auf iPad und iPhone.
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run test:browser
+        env:
+          BROWSER: ${{ matrix.browser }}
+
   # Läuft nur, wenn alle Tests bestanden sind.
   deploy:
-    needs: test
+    needs: [test, browser]
     runs-on: ubuntu-latest
     permissions:
       pages: write
