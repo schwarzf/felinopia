@@ -37,7 +37,6 @@ def write(lang,folder,other,title,description,main):
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
   <meta name="description" content="{description}">
-  <meta name="robots" content="noindex">
   <link rel="alternate" hreflang="de" href="https://schwarzf.github.io/katzentarot/{de}/">
   <link rel="alternate" hreflang="en" href="https://schwarzf.github.io/katzentarot/{en}/">
   <link rel="icon" href="{base}assets/favicon.svg" type="image/svg+xml">
@@ -77,4 +76,6 @@ for lang,t in T.items():
     for folder,body,other in PAGES[lang]:
         name=body[4:body.index('</h1>')]
         write(lang,folder,other,f"{name}: {t['site']}",f"{name}: {t['site']}",f'    <article class="prose">\n{body}\n    </article>')
+urls=['','en/']+[f'{d}/' for l in T for d in (T[l]['dir'],*(p[0] for p in PAGES[l]))]
+(SITE/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>https://schwarzf.github.io/katzentarot/{u}</loc></url>\n' for u in urls)+'</urlset>\n',encoding='utf-8')
 print(f'{len(rows)} Karten in 2 Sprachen gebaut')
