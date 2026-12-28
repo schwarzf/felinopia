@@ -15,7 +15,7 @@ Adresse: https://schwarzf.github.io/katzentarot/ (Englisch: `/en/`)
 - `site/assets/editor.js`: die Seite „Meine Katze“. Ihre Texte stehen unter `EDITOR` in `tools/build.py`.
 - `tests/`: Prüfungen ohne Browser (`unit`) und im Browser (`browser`).
 
-Erzeugt und nicht von Hand zu ändern: `site/cards/`, `site/assets/deck.js`, `site/assets/letters.json`, `site/meine-katze/`, `site/en/my-cat/`, `site/sitemap.xml`, `site/karten/`, `site/en/cards/` sowie Impressum und Datenschutzerklärung in beiden Sprachen. Nach einer Änderung an `data/` oder `tools/` neu bauen und mit einchecken:
+Erzeugt und nicht von Hand zu ändern: `site/cards/`, `site/assets/deck.js`, `site/assets/letters.json`, `site/meine-katze/`, `site/en/my-cat/`, `site/sitemap.xml`, `site/karten/` und `site/en/cards/` (Übersicht und eine Seite je Karte) sowie Impressum und Datenschutzerklärung in beiden Sprachen. Nach einer Änderung an `data/` oder `tools/` neu bauen und mit einchecken:
 
 ```bash
 pip install -r tools/requirements.txt

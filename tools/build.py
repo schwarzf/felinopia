@@ -1,5 +1,5 @@
 """Baut Kartenbilder, Kartendaten und alle Unterseiten. Aufruf: python3 tools/build.py"""
-import csv,html,json
+import csv,html,json,shutil
 from basis import ROOT,card,rueckseite,face_icon
 import majors,minors
 from basis import _font,_glyphs,_cmap,_upm,SVGPathPen
@@ -60,12 +60,12 @@ EDITOR={
   'eyes':'Eyes','eye':dict(green='Green',yellow='Yellow',copper='Copper',blue='Blue',odd='Two colours'),
   'name':'Name','draw':'Draw a card','draw-named':'Draw with {name}','clear':'Delete cat','cleared':'Your cat has been deleted.','blocked':'Your browser does not allow saving, so your cat cannot appear on the cards.','failed':'The preview is not loading. Check your internet connection and choose again.','hint':'Your cat is stored in this browser only. If you share a card, its looks and name are part of the link.'},
 }
-def write(lang,folder,other,title,description,main,scripts=(),data=''):
+def write(lang,path,other,title,description,main,scripts=(),data=''):
     """Schreibt eine Unterseite mit gemeinsamem Kopf und Fuß."""
-    t=T[lang]; base='../'*(folder.count('/')+1); home=base+('en/' if lang=='en' else '')
-    de,en=(folder,other) if lang=='de' else (other,folder)
+    t=T[lang]; base='../'*(path.count('/')+1); home=base+('en/' if lang=='en' else '')
+    de,en=(path,other) if lang=='de' else (other,path)
     scripts=''.join(f'<script src="{base}assets/{s}" defer></script>\n  ' for s in scripts)
-    out=SITE/folder; out.mkdir(parents=True,exist_ok=True)
+    out=SITE/path; out.mkdir(parents=True,exist_ok=True)
     (out/'index.html').write_text(f'''<!doctype html>
 <html lang="{lang}">
 <head>
@@ -94,12 +94,51 @@ def write(lang,folder,other,title,description,main,scripts=(),data=''):
 </html>
 ''',encoding='utf-8')
 
+# Eine Seite je Karte
+UMLAUTS=str.maketrans({'ä':'ae','ö':'oe','ü':'ue','ß':'ss'})
+def slug(name): return name.lower().translate(UMLAUTS).replace(' ','-')
+def folder(r,lang): return f"{T[lang]['dir']}/{slug(r[lang+'_name'])}"
+CARD={
+ 'de':dict(title='{} im Tarot: Bedeutung der Karte',about='{} im Tarot: {} Mit Bild, Deutung und Katzenspruch.',image='Im Bild',detail='Bedeutung',question='Frage an dich',major='Große Arkana, Karte {}',minor='Kleine Arkana, Farbe {}',share='Karte teilen',own='Eigene Katze auf die Karte setzen',all='Alle Karten',nav='Weitere Karten',alt='Tarotkarte {}'),
+ 'en':dict(title='{} tarot card meaning',about='{} in the tarot: {} With picture, meaning and a word from the cat.',image='In the picture',detail='Meaning',question='A question for you',major='Major Arcana, card {}',minor='Minor Arcana, suit of {}',share='Share card',own='Put your own cat on the card',all='All cards',nav='More cards',alt='Tarot card {}'),
+}
+def card_page(i,lang):
+    r,t,c=rows[i],T[lang],CARD[lang]; other='en' if lang=='de' else 'de'
+    text={k:html.escape(r[f'{lang}_{k}']) for k in ('name','quote','meaning','image','detail','question')}
+    suit=r['id'].split('-')[0]; place=c['major'].format(art[r['id']][0]) if suit.isdigit() else c['minor'].format(t['groups'][KEYS.index(suit)][0])
+    before,after=(rows[(i+d)%len(rows)] for d in (-1,1)); opening,closing='„“' if lang=='de' else '“”'
+    base='../'*(folder(r,lang).count('/')+1)
+    write(lang,folder(r,lang),folder(r,other),f"{c['title'].format(text['name'])} | {t['site']}",c['about'].format(text['name'],text['meaning']),f'''    <article class="reading" data-card="{r['id']}" data-name="{text['name']}">
+      <div class="card"><img src="{base}cards/{lang}/{r['id']}.svg" alt="{c['alt'].format(text['name'])}" width="700" height="1200"></div>
+      <div class="text">
+        <h1>{text['name']}</h1>
+        <p class="place">{place}</p>
+        <blockquote>{opening}{text['quote']}{closing}</blockquote>
+        <p class="meaning">{text['meaning']}</p>
+        <p class="actions"><button id="share" type="button" hidden>{c['share']}</button></p>
+        <h2>{c['image']}</h2>
+        <p>{text['image']}</p>
+        <h2>{c['detail']}</h2>
+        <p>{text['detail']}</p>
+        <h2>{c['question']}</h2>
+        <p>{text['question']}</p>
+      </div>
+    </article>
+    <p class="own"><a href="{base}{EDITOR[lang]['dir']}/">{c['own']}</a></p>
+    <nav class="pages" aria-label="{c['nav']}">
+      <a href="../{slug(before[lang+'_name'])}/" rel="prev">{html.escape(before[lang+'_name'])}</a>
+      <a href="../">{c['all']}</a>
+      <a href="../{slug(after[lang+'_name'])}/" rel="next">{html.escape(after[lang+'_name'])}</a>
+    </nav>''',('cat.js',))
+
 KEYS=(None,'staebe','kelche','schwerter','muenzen')
 for lang,t in T.items():
+    shutil.rmtree(SITE/t['dir'],ignore_errors=True) # Seiten umbenannter Karten nicht liegen lassen
+    for i in range(len(rows)): card_page(i,lang)
     sections=''
     for key,(name,about) in zip(KEYS,t['groups']):
         items=''.join(f'''
-        <li><a href="{t['home']}#{r['id']}"><img src="{t['base']}cards/{lang}/{r['id']}.svg" alt="" width="700" height="1200" loading="lazy"><span>{html.escape(r[lang+'_name'])}</span></a></li>''' for r in rows if (r['id'].split('-')[0] if not r['id'][0].isdigit() else None)==key)
+        <li><a href="{slug(r[lang+'_name'])}/"><img src="{t['base']}cards/{lang}/{r['id']}.svg" alt="" width="700" height="1200" loading="lazy"><span>{html.escape(r[lang+'_name'])}</span></a></li>''' for r in rows if (r['id'].split('-')[0] if not r['id'][0].isdigit() else None)==key)
         sections+=f'''
     <section class="suit">
       <h2>{name}</h2>
@@ -109,9 +148,9 @@ for lang,t in T.items():
     </section>'''
     write(lang,t['dir'],t['other_dir'],t['title'],t['lead'],f"""    <h1>{t['h']}</h1>
     <p class="lead">{t['lead']}</p>{sections}""")
-    for folder,body,other in PAGES[lang]:
+    for path,body,other in PAGES[lang]:
         name=body[4:body.index('</h1>')]
-        write(lang,folder,other,f"{name}: {t['site']}",f"{name}: {t['site']}",f'    <article class="prose">\n{body}\n    </article>')
+        write(lang,path,other,f"{name}: {t['site']}",f"{name}: {t['site']}",f'    <article class="prose">\n{body}\n    </article>')
     e=EDITOR[lang]; choice=lambda key,options,dots=None: f'''
         <fieldset>
           <legend>{e[key]}</legend>
@@ -133,6 +172,6 @@ for lang,t in T.items():
         <p class="hint">{e['hint']}</p>
       </form>
     </div>''',('cat.js','editor.js'),data)
-urls=['','en/']+[f'{d}/' for l in T for d in (EDITOR[l]['dir'],T[l]['dir'],*(p[0] for p in PAGES[l]))]
+urls=['','en/']+[f'{d}/' for l in T for d in (EDITOR[l]['dir'],T[l]['dir'],*(p[0] for p in PAGES[l]),*(folder(r,l) for r in rows))]
 (SITE/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>https://schwarzf.github.io/katzentarot/{u}</loc></url>\n' for u in urls)+'</urlset>\n',encoding='utf-8')
 print(f'{len(rows)} Karten in 2 Sprachen gebaut')

@@ -9,8 +9,8 @@ const pages = readdirSync(site, { recursive: true }).map((file) => file.replaceA
 const html = Object.fromEntries(pages.map((page) => [page, readFileSync(new URL(`${page}index.html`, site), 'utf8')]));
 const language = (page) => (page.startsWith('en/') ? 'en' : 'de');
 
-test('Alle zehn Seiten sind da und stehen in der Sitemap', () => {
-  assert.equal(pages.length, 10);
+test('Alle Seiten sind da und stehen in der Sitemap', () => {
+  assert.equal(pages.length, 10 + 2 * 78);
   const listed = [...readFileSync(new URL('sitemap.xml', site), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].replace(HOME, ''));
   assert.deepEqual(listed.sort(), [...pages].sort());
 });
@@ -36,6 +36,24 @@ test('Jede Seite hat Sprache, Titel, Beschreibung und die richtige Übersetzung'
     assert.equal(versions[language(page)], page);
     const other = versions[language(page) === 'de' ? 'en' : 'de'];
     assert.ok(html[other].includes(`href="${HOME}${page}"`), `${other} verweist nicht zurück auf ${page}`);
+  }
+});
+
+test('Jede Seite hat einen eigenen Titel und eine eigene Beschreibung', () => {
+  for (const pattern of [/<title>([^<]+)</, /<meta name="description" content="([^"]+)"/]) {
+    assert.equal(new Set(pages.map((page) => html[page].match(pattern)[1])).size, pages.length);
+  }
+});
+
+test('Die Übersicht führt zu jeder Kartenseite', () => {
+  for (const [overview, count] of [['karten/', 78], ['en/cards/', 78]]) {
+    const cardPages = pages.filter((page) => page.startsWith(overview) && page !== overview);
+    assert.equal(cardPages.length, count);
+    for (const page of cardPages) {
+      assert.match(page.slice(overview.length), /^[a-z-]+\/$/);
+      assert.ok(html[overview].includes(`<a href="${page.slice(overview.length)}">`), page);
+      assert.equal(html[page].match(/<h1>/g).length, 1, page);
+    }
   }
 });
 

@@ -23,6 +23,40 @@ systemDark.addEventListener('change', labelTheme);
 labelTheme();
 themeButton.hidden = false;
 
+const titleWithCat = (cat, name) => (cat?.name
+  ? LABELS.as.replace(/\{(\w+)\}/g, (_, key) => (key === 'name' ? cat.name : name)) : name);
+
+const enableShare = (button, describe) => button.addEventListener('click', async () => {
+  const data = describe();
+  try {
+    if (navigator.share) await navigator.share(data);
+    else { await navigator.clipboard.writeText(data.url); button.textContent = LABELS.copied; }
+  } catch { /* Teilen abgebrochen oder nicht erlaubt: Der Link steht in der Adresszeile */ }
+});
+
+// Seite einer einzelnen Karte: Eine gespeicherte eigene Katze übernimmt auch hier die Hauptrolle.
+const cardPage = document.querySelector('[data-card]');
+if (cardPage) {
+  const { load, toHash, render } = window.OwnCat;
+  const { card: id, name } = cardPage.dataset;
+  const title = cardPage.querySelector('h1');
+  const share = document.getElementById('share');
+  const home = new URL(`${base}${lang === 'en' ? 'en/' : ''}`, location.href);
+  let shown = null;
+  const cat = load();
+  if (cat) {
+    render(base, id, cat, name).then((src) => {
+      shown = cat;
+      const picture = cardPage.querySelector('.card img');
+      picture.src = src;
+      title.textContent = titleWithCat(cat, name);
+      picture.alt = title.textContent;
+    }).catch(() => { /* Vorlage nicht geladen: normale Karte bleibt stehen */ });
+  }
+  enableShare(share, () => ({ title: title.textContent, url: shown ? home.href + toHash(id, shown) : location.href }));
+  share.hidden = false;
+}
+
 // Karten ziehen: nur auf der Startseite. Karte und eigene Katze stehen im Link, damit man sie teilen kann.
 const deck = document.getElementById('deck');
 if (deck) {
@@ -55,7 +89,7 @@ if (deck) {
       try { src = await render(base, card.id, cat, name); } catch { shown = null; /* Vorlage nicht geladen: normale Karte zeigen */ }
       if (run !== latest) return;
     }
-    const title = shown?.name ? LABELS.as.replace(/\{(\w+)\}/g, (_, key) => (key === 'name' ? shown.name : name)) : name;
+    const title = titleWithCat(shown, name);
     const front = reading.querySelector('.front');
     front.src = src;
     front.alt = title;
@@ -95,13 +129,7 @@ if (deck) {
     showDeck();
     picks[0].focus({ preventScroll: true });
   });
-  share.addEventListener('click', async () => {
-    const data = { title: reading.querySelector('h2').textContent, url: location.href };
-    try {
-      if (navigator.share) await navigator.share(data);
-      else { await navigator.clipboard.writeText(data.url); share.textContent = LABELS.copied; }
-    } catch { /* Teilen abgebrochen oder nicht erlaubt: Der Link steht in der Adresszeile */ }
-  });
+  enableShare(share, () => ({ title: reading.querySelector('h2').textContent, url: location.href }));
   addEventListener('hashchange', readLink);
   addEventListener('pageshow', describeCat);
   describeCat();

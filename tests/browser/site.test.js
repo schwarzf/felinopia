@@ -13,7 +13,10 @@ const axe = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const BASE = '/katzentarot/';
 const site = new URL('../../site/', import.meta.url);
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
-const paths = readdirSync(site, { recursive: true }).map((file) => file.replaceAll('\\', '/')).filter((file) => file.endsWith('index.html')).map((file) => file.slice(0, -'index.html'.length));
+const all = readdirSync(site, { recursive: true }).map((file) => file.replaceAll('\\', '/')).filter((file) => file.endsWith('index.html')).map((file) => file.slice(0, -'index.html'.length));
+// Die Kartenseiten haben denselben Aufbau, deshalb genügen im Browser einige mit kurzem und langem Namen.
+const samples = ['karten/der-narr/', 'karten/das-rad-des-schicksals/', 'karten/koenigin-der-schwerter/', 'en/cards/the-high-priestess/', 'en/cards/king-of-pentacles/'];
+const paths = [...all.filter((path) => !/^(karten|en\/cards)\/./.test(path)), ...samples];
 const MINKA = '&cat=black.bib.green&name=Minka';
 let server;
 let browser;
@@ -129,12 +132,34 @@ test('Hell und dunkel: Die Wahl bleibt auf anderen Seiten erhalten', async (t) =
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
 });
 
-test('Übersicht zeigt 78 Karten und öffnet die gewählte', async (t) => {
-  const { page } = await open(t, 'karten/');
+test('Übersicht zeigt 78 Karten und öffnet die Seite der gewählten', async (t) => {
+  const { page, problems } = await open(t, 'karten/');
   assert.equal(await page.locator('.cards a').count(), 78);
   await page.locator('.cards a').nth(19).click();
-  await opened(page);
-  assert.equal(await heading(page), 'Die Sonne');
+  await page.waitForURL('**/karten/die-sonne/');
+  assert.equal(await page.locator('h1').innerText(), 'Die Sonne');
+  await page.click('[rel=next]');
+  await page.waitForURL('**/karten/das-gericht/');
+  await page.click('header [hreflang]');
+  await page.waitForURL('**/en/cards/judgement/');
+  assert.deepEqual(problems, []);
+});
+
+test('Kartenseite: Teilen verweist ohne eigene Katze auf die Seite, mit ihr auf die Karte mit Katze', async (t) => {
+  const { page, problems } = await open(t, 'en/cards/the-sun/', { permissions: ['clipboard-read', 'clipboard-write'] });
+  const shared = async () => {
+    await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined }); });
+    await page.click('#share');
+    await page.waitForFunction(() => document.getElementById('share').textContent === 'Link copied');
+    return page.evaluate(() => navigator.clipboard.readText());
+  };
+  assert.equal(await shared(), page.url());
+  await page.evaluate(() => localStorage.setItem('cat', JSON.stringify({ coat: 'black', pattern: 'bib', eyes: 'green', name: 'Minka' })));
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('h1').textContent === 'Minka as The Sun');
+  assert.ok((await page.locator('.card img').getAttribute('src')).startsWith('data:image/svg+xml'));
+  assert.equal(await shared(), `${home}en/#19-sonne${MINKA}`);
+  assert.deepEqual(problems, []);
 });
 
 test('Eigene Katze: gestalten, ziehen, teilen, löschen', async (t) => {
