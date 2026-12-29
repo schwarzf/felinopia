@@ -13,12 +13,14 @@ const openShare = async (page) => {
 };
 const drawn = (page) => page.waitForFunction(() => !document.querySelector('#sharing').hasAttribute('aria-busy') && document.querySelector('#sharing img').complete && document.querySelector('#sharing img').naturalWidth > 0);
 const size = (page) => picture(page).evaluate((img) => [img.naturalWidth, img.naturalHeight]);
-// Grobe Helligkeit in einem Raster, um Bilder zu vergleichen und leere zu erkennen
+// Grobe Helligkeit in einem Raster, um Bilder zu vergleichen und leere zu erkennen.
+// Gelesen wird die fertige Datei, die auch geteilt wird. Die Vorschau zeichnet Safari erst, wenn sie zu sehen ist.
 const look = (page) => picture(page).evaluate(async (img) => {
-  await img.decode();
+  const file = await createImageBitmap(await (await fetch(img.src)).blob());
   const canvas = Object.assign(document.createElement('canvas'), { width: 54, height: 96 });
   const pen = canvas.getContext('2d');
-  pen.drawImage(img, 0, 0, 54, 96);
+  pen.drawImage(file, 0, 0, 54, 96);
+  if (pen.getImageData(27, 48, 1, 1).data[3] === 0) throw new Error('nichts gezeichnet');
   const { data } = pen.getImageData(0, 0, 54, 96);
   return Array.from({ length: data.length / 4 }, (_, i) => data[4 * i] + data[4 * i + 1] + data[4 * i + 2]);
 });
