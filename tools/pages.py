@@ -12,7 +12,7 @@ def home_page(lang):
     picks='\n'.join(f'''        {facedown(base,x['turn'].format(i))}''' for i in range(1,5))
     write(lang,path,'' if lang=='en' else 'en/',x['title'],x['about'],f'''    <h1>{x['h']}</h1>
     <p class="lead">{x['lead']}</p>
-    {modes(x,'./',SPREAD[lang]['dir'].removeprefix(path)+'/',0)}
+    {modes(lang,path)}
     <noscript><p>{x['noscript']}</p></noscript>
     {EARLY}
     <p id="prompt" hidden><span></span> <button class="today" type="button" hidden>{x['today']}</button></p>
@@ -72,26 +72,28 @@ def card_page(i,lang):
       <a href="../{slug(after[lang+'_name'])}/" rel="next">{html.escape(after[lang+'_name'])}</a>
     </nav>''',('cat.js','page.js','picture.js','share.js','card.js'),preview=r['id'])
 
-def spread_page(lang):
-    x=SPREAD[lang]; base=up(x['dir']+'/')
+def spread_page(lang,number):
+    s=SPREAD[lang]; x=s['layouts'][number]; path=x['dir']+'/'; base=up(path)
     spots=''.join(f'''
-        <div class="spot">
+        <div class="spot" data-for="{kind}">
           <p class="spot-name">{name}</p>
-          {facedown(base,x['turn'].format(name))}
-        </div>''' for name,_ in x['spots'])
+          {facedown(base,s['turn'].format(name))}
+        </div>''' for kind,name,_ in x['spots'])
     texts=''.join(f'''
         <section hidden>
-          <p class="place">{name}: {about}</p>
+          <p class="place"><span>{name}</span>: {about}</p>
           <h2 tabindex="-1"></h2>
           <blockquote></blockquote>
-          <p class="detail"></p>
-          <p><a class="more" href="../">{x['more']}</a></p>
-        </section>''' for name,about in x['spots'])
+          <p class="{'cat' if kind=='cat' else 'detail'}"></p>
+          <p><a class="more" href="../">{s['more']}</a></p>
+        </section>''' for kind,name,about in x['spots'])
     data=''.join(f' data-{k}="{html.escape(v)}"' for k,v in x['together'].items())
-    write(lang,x['dir']+'/',SPREAD[OTHER[lang]]['dir']+'/',f"{x['title']} | {T[lang]['site']}",x['about'],f'''    <h1>{x['h']}</h1>
+    vet=f'''
+        <p class="hint">{x['vet']}</p>''' if 'vet' in x else ''
+    write(lang,path,SPREAD[OTHER[lang]]['layouts'][number]['dir']+'/',f"{x['title']} | {T[lang]['site']}",x['about'],f'''    <h1>{x['h']}</h1>
     <p class="lead">{x['lead']}</p>
-    {modes(x,'../','./',1)}
-    <noscript><p>{x['noscript']}</p></noscript>
+    {modes(lang,path)}
+    <noscript><p>{s['noscript']}</p></noscript>
     {EARLY}
     <div id="spread">
       <div class="trio">{spots}
@@ -100,9 +102,9 @@ def spread_page(lang):
       </div>
       <section class="sum"{data} hidden>
         <h2>{x['sum']}</h2>
-        <p></p>
+        <p></p>{vet}
       </section>
-      <p class="actions" hidden><button id="share" type="button" data-label="{x['share']}">{x['share']}</button> <button id="again" type="button">{x['again']}</button></p>{sharing(lang)}
+      <p class="actions" hidden><button id="share" type="button" data-label="{s['share']}">{s['share']}</button> <button id="again" type="button">{s['again']}</button></p>{sharing(lang)}
     </div>
     {SOUND}
 {own_panel(base,lang)}''',drawing('spread.js'),nav=(f"{base}{T[lang]['dir']}/",T[lang]['h']))
@@ -287,7 +289,7 @@ def app_page(lang):
     </article>''',('deck.js','days.js','page.js','app.js'))
 
 def sitemap():
-    urls=['','en/']+[url for l in LANGS for url in (*(f'{d}/' for d in (SPREAD[l]['dir'],YEAR[l]['dir'],EDITOR[l]['dir'],APP[l]['dir'],ALBUM[l]['dir'],T[l]['dir'],*(p[0] for p in PAGES[l]))),*(folder(r,l) for r in rows))]
+    urls=['','en/']+[url for l in LANGS for url in (*(f'{d}/' for d in (*(x['dir'] for x in SPREAD[l]['layouts']),YEAR[l]['dir'],EDITOR[l]['dir'],APP[l]['dir'],ALBUM[l]['dir'],T[l]['dir'],*(p[0] for p in PAGES[l]))),*(folder(r,l) for r in rows))]
     (SITE/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{HOME_URL}{u}</loc></url>\n' for u in urls)+'</urlset>\n',encoding='utf-8')
 
 def stamp():
@@ -304,7 +306,7 @@ def build():
     for lang in LANGS:
         shutil.rmtree(SITE/T[lang]['dir'],ignore_errors=True) # Seiten umbenannter Karten nicht liegen lassen
         home_page(lang)
-        spread_page(lang)
+        for number in range(len(SPREAD[lang]['layouts'])): spread_page(lang,number)
         year_page(lang)
         overview_page(lang)
         album_page(lang)

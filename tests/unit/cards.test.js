@@ -8,7 +8,7 @@ const root = new URL('../../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const [head, ...lines] = read('data/cards.tsv').trimEnd().split('\n').map((line) => line.split('\t'));
 const cards = lines.map((line) => Object.fromEntries(head.map((key, i) => [key, line[i]])));
-const FIELDS = ['name', 'quote', 'meaning', 'detail', 'question'];
+const FIELDS = ['name', 'quote', 'meaning', 'detail', 'question', 'cat'];
 
 test('78 Karten: 22 große und je 14 in vier Farben', () => {
   assert.equal(cards.length, 78);
@@ -27,6 +27,7 @@ test('Jede Karte hat vollständige Texte in beiden Sprachen', () => {
         assert.ok(text && text === text.trim(), `${card.id}: ${lang}_${field} fehlt oder hat Leerraum am Rand`);
       }
       assert.match(card[`${lang}_question`], /\?$/, `${card.id}: Frage ohne Fragezeichen`);
+      assert.ok(card[`${lang}_cat`].startsWith(lang === 'de' ? 'Deine Katze ' : 'Your cat '), `${card.id}: ${lang}_cat`);
       const words = card[`${lang}_detail`].split(' ').length;
       assert.ok(words >= 35 && words <= 100, `${card.id}: ${lang}_detail hat ${words} Wörter`);
     }

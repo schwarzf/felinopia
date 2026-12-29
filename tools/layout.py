@@ -2,7 +2,7 @@
 import html
 from deck import SITE,slug
 from legal import PAGES
-from texts import T,CARD,SHARE,ALBUM,EDITOR,APP
+from texts import T,MODES,CARD,SHARE,ALBUM,EDITOR,APP
 
 HOME_URL='https://schwarzf.github.io/katzentarot/'
 OTHER={'de':'en','en':'de'}
@@ -63,10 +63,10 @@ def drawing(*own):
     """Skripte einer Seite, auf der man Karten zieht. Zuletzt steht das Skript der Seite selbst."""
     *extra,page=own
     return ('deck.js','cat.js','days.js',*extra,'sound.js','page.js','picture.js','share.js','occasions.js','rewards.js','draw.js',page)
-def modes(x,one,three,current):
-    """Umschalter zwischen einer und drei Karten"""
-    label,*names=x['modes']; here=' aria-current="page"'
-    links=''.join(f'<a href="{url}"{here if i==current else ""}>{name}</a>' for i,(url,name) in enumerate(zip((one,three),names)))
+def modes(lang,path):
+    """Umschalter zwischen Startseite und Legungen, path ist die Seite, auf der er steht"""
+    label,pages=MODES[lang]
+    links=''.join(f'<a href="{up(path)+target or "./"}"{' aria-current="page"' if target==path else ''}>{html.escape(name)}</a>' for target,name in pages)
     return f'<nav class="modes" aria-label="{label}">{links}</nav>'
 # Merkt sich Karten, die jemand antippt, bevor das Programm geladen ist (siehe draw.js).
 EARLY="""<script>var early=[];function keepEarly(e){var p=e.target.closest('.pick');if(p&&early.indexOf(p)<0)early.push(p)}addEventListener('click',keepEarly)</script>"""

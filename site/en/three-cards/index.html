@@ -23,20 +23,20 @@
   <meta name="theme-color" content="#f1e8d4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b1222" media="(prefers-color-scheme: dark)">
   <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
-  <link rel="stylesheet" href="../../assets/style.css?v=26e259cee3">
-  <script src="../../assets/deck.js?v=26e259cee3" defer></script>
-  <script src="../../assets/cat.js?v=26e259cee3" defer></script>
-  <script src="../../assets/days.js?v=26e259cee3" defer></script>
-  <script src="../../assets/sound.js?v=26e259cee3" defer></script>
-  <script src="../../assets/page.js?v=26e259cee3" defer></script>
-  <script src="../../assets/picture.js?v=26e259cee3" defer></script>
-  <script src="../../assets/share.js?v=26e259cee3" defer></script>
-  <script src="../../assets/occasions.js?v=26e259cee3" defer></script>
-  <script src="../../assets/rewards.js?v=26e259cee3" defer></script>
-  <script src="../../assets/draw.js?v=26e259cee3" defer></script>
-  <script src="../../assets/spread.js?v=26e259cee3" defer></script>
+  <link rel="stylesheet" href="../../assets/style.css?v=70806a9806">
+  <script src="../../assets/deck.js?v=70806a9806" defer></script>
+  <script src="../../assets/cat.js?v=70806a9806" defer></script>
+  <script src="../../assets/days.js?v=70806a9806" defer></script>
+  <script src="../../assets/sound.js?v=70806a9806" defer></script>
+  <script src="../../assets/page.js?v=70806a9806" defer></script>
+  <script src="../../assets/picture.js?v=70806a9806" defer></script>
+  <script src="../../assets/share.js?v=70806a9806" defer></script>
+  <script src="../../assets/occasions.js?v=70806a9806" defer></script>
+  <script src="../../assets/rewards.js?v=70806a9806" defer></script>
+  <script src="../../assets/draw.js?v=70806a9806" defer></script>
+  <script src="../../assets/spread.js?v=70806a9806" defer></script>
 </head>
-<body data-base="../../" data-version="26e259cee3">
+<body data-base="../../" data-version="70806a9806">
   <header>
     <a class="nav" href="../../en/cards/">All cards</a>
     <a href="../../drei-karten/" lang="de" hreflang="de">Deutsch</a>
@@ -45,41 +45,41 @@
   <main>
     <h1>Draw three cards</h1>
     <p class="lead">Turn the cards over. The order is up to you.</p>
-    <nav class="modes" aria-label="Spread"><a href="../">One card</a><a href="./" aria-current="page">Three cards</a></nav>
+    <nav class="modes" aria-label="Spread"><a href="../../en/">One card</a><a href="../../en/three-cards/" aria-current="page">Three cards</a><a href="../../en/you-and-your-cat/">You &amp; cat</a></nav>
     <noscript><p>This page needs JavaScript to draw cards.</p></noscript>
     <script>var early=[];function keepEarly(e){var p=e.target.closest('.pick');if(p&&early.indexOf(p)<0)early.push(p)}addEventListener('click',keepEarly)</script>
     <div id="spread">
       <div class="trio">
-        <div class="spot">
+        <div class="spot" data-for="own">
           <p class="spot-name">Past</p>
           <button class="pick" type="button" aria-label="Past: turn over the card"><img src="../../cards/back.svg" alt="" width="700" height="1200"></button>
         </div>
-        <div class="spot">
+        <div class="spot" data-for="own">
           <p class="spot-name">Present</p>
           <button class="pick" type="button" aria-label="Present: turn over the card"><img src="../../cards/back.svg" alt="" width="700" height="1200"></button>
         </div>
-        <div class="spot">
+        <div class="spot" data-for="own">
           <p class="spot-name">Future</p>
           <button class="pick" type="button" aria-label="Future: turn over the card"><img src="../../cards/back.svg" alt="" width="700" height="1200"></button>
         </div>
       </div>
       <div class="readings" aria-live="polite">
         <section hidden>
-          <p class="place">Past: What brought you here</p>
+          <p class="place"><span>Past</span>: What brought you here</p>
           <h2 tabindex="-1"></h2>
           <blockquote></blockquote>
           <p class="detail"></p>
           <p><a class="more" href="../">More about this card</a></p>
         </section>
         <section hidden>
-          <p class="place">Present: What matters right now</p>
+          <p class="place"><span>Present</span>: What matters right now</p>
           <h2 tabindex="-1"></h2>
           <blockquote></blockquote>
           <p class="detail"></p>
           <p><a class="more" href="../">More about this card</a></p>
         </section>
         <section hidden>
-          <p class="place">Future: Where it may lead</p>
+          <p class="place"><span>Future</span>: Where it may lead</p>
           <h2 tabindex="-1"></h2>
           <blockquote></blockquote>
           <p class="detail"></p>

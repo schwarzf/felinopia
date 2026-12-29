@@ -7,7 +7,7 @@ Adresse: https://schwarzf.github.io/katzentarot/ (Englisch: `/en/`)
 ## Aufbau
 
 - `site/`: die fertige Website. Jeder Push auf `main` veröffentlicht diesen Ordner über GitHub Pages.
-- `data/cards.tsv`: Namen und Texte aller 78 Karten in beiden Sprachen (Tabulator-getrennt): Katzenspruch, Kurzdeutung, ausführliche Deutung und eine Frage.
+- `data/cards.tsv`: Namen und Texte aller 78 Karten in beiden Sprachen (Tabulator-getrennt): Katzenspruch, Kurzdeutung, ausführliche Deutung, eine Frage und ein Text über die Katze für die Legung „Du und deine Katze“.
 - `tools/`: zeichnet die Karten. `kit.py` enthält Posen, Fellfarben, Symbole und Kulissen, `majors.py` die großen und `minors.py` die kleinen Arkana.
 - `tools/build.py` baut alles. `pictures.py` schreibt die Bilder, `pages.py` die Seiten mit dem Rahmen aus `layout.py`, `deck.py` verbindet Texte und Zeichnungen.
 - `tools/texts.py`: alle Texte der Seiten in beiden Sprachen. Kurze Texte, die erst im Browser erscheinen, stehen als `LABELS` im jeweiligen Skript.
@@ -35,7 +35,7 @@ Jede Seite lädt nur, was sie braucht. Welche Skripte das sind, steht in `tools/
 | `picture.js` | malt aus den Karten ein Bild zum Teilen | `Picture` |
 | `share.js` | Feld zum Teilen: Bild, Link und Plattformen | `Sharing` |
 | `draw.js` | Gemeinsames beim Ziehen: Karte zeigen, Tonschalter, frühes Tippen | `Draw` |
-| `home.js`, `spread.js`, `overview.js`, `album.js` mit `diary.js`, `card.js`, `editor.js`, `year.js`, `app.js` | je eine Seite: Startseite, drei Karten, Übersicht, Album, einzelne Karte, „Meine Katze“, Jahreskarte, App und Erinnerung | |
+| `home.js`, `spread.js`, `overview.js`, `album.js` mit `diary.js`, `card.js`, `editor.js`, `year.js`, `app.js` | je eine Seite: Startseite, Legungen, Übersicht, Album, einzelne Karte, „Meine Katze“, Jahreskarte, App und Erinnerung | |
 
 `cat.js`: Die eigene Katze (Farben, Muster, Speicher, Link). Sie färbt die Vorlagen aus `site/cards/own/` im Browser ein. Welche Katze einer Karte ersetzt wird, steht unter `MAIN` in `majors.py` und `minors.py`. Muster, Langhaar und runde Kätzchenaugen sind Ebenen (`class="l-…"`) aus `tools/kit.py`, die `cat.js` ein- und ausblendet. Auf den Karten in `FREE` (`tools/pictures.py`) ist ein Kätzchen im Ganzen kleiner.
 
@@ -83,7 +83,7 @@ Die erste Karte, die man an einem Tag auf der Startseite umdreht, ist die Karte 
 
 Alle Karten des Tages kommen ins Sammelalbum unter `/album/`. Es zeigt nur gesammelte Karten, die Übersicht unter `/karten/` alle. Alte Links mit `karten/#album` leitet `overview.js` weiter. Nach 78 verschiedenen Karten ist es voll, dann beginnt eine neue Runde. Ein Sicherungslink bringt es auf ein anderes Gerät. Sein Aufbau steht in `site/assets/days.js` und muss lesbar bleiben, weil Leute alte Links aufheben. Dasselbe gilt für die Tagebuch-Datei aus `notes.js`. Weitere Ideen stehen in `BACKLOG.md`.
 
-Auf `/drei-karten/` und `/en/three-cards/` liegen drei Karten für Vergangenheit, Gegenwart und Zukunft (Texte unter `SPREAD` in `tools/texts.py`). Beim Umdrehen miaut es leise, wenn man den Ton einschaltet, abgespielt von `site/assets/sound.js`.
+Es gibt zwei Legungen mit drei Karten: `/drei-karten/` für Vergangenheit, Gegenwart und Zukunft und `/du-und-deine-katze/` für dich, deine Katze und euch beide. Beide laufen mit `site/assets/spread.js`, ihre Plätze und Texte stehen unter `SPREAD` in `tools/texts.py`. Beim Umdrehen miaut es leise, wenn man den Ton einschaltet, abgespielt von `site/assets/sound.js`.
 
 Es gibt 26 Töne in `site/assets/meows/`: einen für jede große Karte und einen je Farbe. `python3 tools/sounds.py [Name …]` mischt sie neu (braucht numpy und ffmpeg), nur `02-hohepriesterin.mp3` ist fertig abgelegt. Die Aufnahmen in `data/meows/` stammen von Wikimedia Commons und sind frei nutzbar (CC0 oder gemeinfrei):
 

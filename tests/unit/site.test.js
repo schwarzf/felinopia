@@ -13,7 +13,7 @@ const code = Object.fromEntries(readdirSync(new URL('assets/', site)).filter((fi
 const language = (page) => (page.startsWith('en/') ? 'en' : 'de');
 
 test('Alle Seiten sind da und stehen in der Sitemap', () => {
-  assert.equal(pages.length, 18 + 2 * 78);
+  assert.equal(pages.length, 20 + 2 * 78);
   const listed = [...readFileSync(new URL('sitemap.xml', site), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].replace(HOME, ''));
   assert.deepEqual(listed.sort(), [...pages].sort());
 });
@@ -90,14 +90,19 @@ test('Keine Seite beschreibt das Bild in Worten', () => {
   for (const page of pages) assert.doesNotMatch(html[page], /Im Bild|In the picture/, page);
 });
 
-test('Startseite und Drei-Karten-Seite verweisen aufeinander', () => {
-  const pairs = [['', 'drei-karten/', 'href="drei-karten/"'], ['en/', 'en/three-cards/', 'href="three-cards/"']];
-  for (const [one, three, link] of pairs) {
-    assert.ok(html[one].includes(link), one);
-    assert.ok(html[three], `${three} fehlt`);
-    assert.match(html[three], /<a href="\.\.\/">/, three);
-    for (const page of [one, three]) assert.equal(html[page].match(/aria-current="page"/g)?.length, 1, page);
+test('Startseite und Legungen verweisen aufeinander', () => {
+  for (const group of [['', 'drei-karten/', 'du-und-deine-katze/'], ['en/', 'en/three-cards/', 'en/you-and-your-cat/']]) {
+    for (const page of group) {
+      const [modes] = /<nav class="modes".*?<\/nav>/s.exec(html[page]);
+      const links = [...modes.matchAll(/<a href="([^"]+)"( aria-current="page")?>/g)].map(([, target, current]) => [new URL(target, HOME + page).href.slice(HOME.length), Boolean(current)]);
+      assert.deepEqual(links, group.map((target) => [target, target === page]), page);
+    }
   }
+});
+
+test('Die Legung für Mensch und Katze verweist bei Krankheit an die Tierarztpraxis', () => {
+  assert.ok(html['du-und-deine-katze/'].includes('Tierarztpraxis'));
+  assert.match(html['en/you-and-your-cat/'], /\bvet\b/);
 });
 
 test('Die Datenschutzerklärung nennt jeden Eintrag im Browserspeicher', () => {

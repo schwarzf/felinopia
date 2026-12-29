@@ -7,7 +7,7 @@ const TRIO = '#19-sonne,kelche-01,staebe-02';
 
 test('Drei Karten: umdrehen, lesen, teilen, neu mischen', async (t) => {
   const { page, problems } = await open(t, '');
-  await page.click('.modes a:not([aria-current])');
+  await page.click('.modes a:nth-of-type(2)');
   await page.waitForURL('**/drei-karten/');
   const picks = page.locator('.pick');
   assert.equal(await picks.count(), 3);

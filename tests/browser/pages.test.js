@@ -41,7 +41,7 @@ for (const lang of ['de', 'en']) {
         await front.decode().catch(() => missing.push(`${card.id}: Bild`));
         if (!front.src.endsWith(`/cards/${language}/${card.id}.svg`)) missing.push(`${card.id}: falsches Bild`);
         const shown = ['h2', 'blockquote', '.meaning', '.detail', '.question'].map((part) => document.querySelector(`#reading ${part}`).textContent);
-        card[language].forEach((text, i) => { if (!shown[i].includes(text)) missing.push(`${card.id}: Text ${i}`); });
+        card[language].slice(0, shown.length).forEach((text, i) => { if (!shown[i].includes(text)) missing.push(`${card.id}: Text ${i}`); });
       }
       return missing;
     }, lang);

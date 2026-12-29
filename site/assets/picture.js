@@ -26,8 +26,8 @@ window.Picture = (() => {
     }
     throw new Error('Karte lässt sich nicht zeichnen');
   };
-  const pictureOf = async ({ id, name }, cat) => {
-    if (cat) {
+  const pictureOf = async ({ id, name, hasCat }, cat) => {
+    if (cat && hasCat) {
       try { return await paintable(await load(await window.OwnCat.render(base, id, cat, name))); } catch { /* Vorlage nicht geladen: normale Karte */ }
     }
     return paintable(await load(`${base}cards/${lang}/${id}.svg`));
@@ -76,10 +76,10 @@ window.Picture = (() => {
     const pen = canvas.getContext('2d');
     drawSky(pen, height);
     pen.textAlign = 'center';
-    const write = (words, x, y, size, color) => {
+    const write = (words, x, y, size, color, maxWidth) => {
       pen.font = `${size}px Federo, Georgia, serif`;
       pen.fillStyle = color;
-      pen.fillText(words, x, y);
+      pen.fillText(words, x, y, maxWidth);
     };
     write(SITE_NAME, WIDTH / 2, top + 58, 68, GOLD);
     write(ADDRESS, WIDTH / 2, bottom, 38, GOLD);
@@ -98,7 +98,7 @@ window.Picture = (() => {
     const left = (WIDTH - cards.length * cardWidth - (cards.length - 1) * gap) / 2;
     pictures.forEach((picture, i) => {
       const x = left + i * (cardWidth + gap);
-      if (labelled) write(cards[i].place, x + cardWidth / 2, start + 36, 38, CREAM);
+      if (labelled) write(cards[i].place, x + cardWidth / 2, start + 36, 38, CREAM, cardWidth);
       pen.save();
       // Den Schatten wirft eine leere Karte: Aus dem Bild selbst berechnet Safari ihn sekundenlang und reagiert so lange nicht.
       Object.assign(pen, { shadowColor: 'rgba(0, 0, 0, .55)', shadowBlur: 36, shadowOffsetY: 14, fillStyle: NIGHT });

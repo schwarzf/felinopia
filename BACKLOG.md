@@ -1,6 +1,6 @@
 # Backlog
 
-Ideen, damit Besucher regelmäßig wiederkommen. Alle acht Punkte sind umgesetzt. Die Reihenfolge ist die vorgeschlagene Reihenfolge der Umsetzung.
+Ideen, damit Besucher regelmäßig wiederkommen. Alle neun Punkte sind umgesetzt. Die Reihenfolge ist die vorgeschlagene Reihenfolge der Umsetzung.
 
 ## Ausgangslage
 
@@ -150,6 +150,16 @@ Heute teilt der Knopf nur einen Link ohne Bild. In sozialen Medien zählt aber d
 
 - Eigene Sprüche oder Kartenrückseiten, zum Beispiel zu Neujahr, Vollmond, Weltkatzentag (8. August) und Halloween.
 - Zum Jahreswechsel eine Jahreskarte, die das ganze Jahr im Album steht.
+
+## 9. Legung „Du und deine Katze“
+
+**Umgesetzt am 29. Dezember 2026** (`site/assets/spread.js`, Texte unter `SPREAD` in `tools/texts.py`, Katzentexte in den Spalten `de_cat` und `en_cat` von `data/cards.tsv`).
+
+**Ziel:** Eine Legung, die es nur hier gibt und die zur eigenen Katze passt.
+
+- Drei Plätze: Du, deine Katze, ihr beide. Der Platz der Katze trägt ihren Namen und einen eigenen Text.
+- Der Tipp am Ende richtet sich nach der gemeinsamen Karte.
+- Bei Krankheit verweist die Seite an die Tierarztpraxis.
 
 ## Gilt für alle Punkte
 
