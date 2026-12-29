@@ -104,3 +104,15 @@ for (const [width, height] of [[320, 568], [390, 844], [820, 1180], [1280, 800]]
     }
   });
 }
+
+test('Keltisches Kreuz: Zweimal in die Mitte tippen öffnet erst die obere, dann die untere Karte', async (t) => {
+  const { page, problems } = await open(t, CROSS, { viewport: { width: 320, height: 640 }, hasTouch: true });
+  await page.locator('.cross').scrollIntoViewIfNeeded();
+  for (const [count, place] of [[1, 1], [2, 0]]) {
+    const [first] = await boxes(page);
+    await page.touchscreen.tap((first.left + first.right) / 2, (first.top + first.bottom) / 2);
+    await turned(page, count);
+    assert.equal(await page.locator('.readings section').nth(place).isVisible(), true);
+  }
+  assert.deepEqual(problems, []);
+});
