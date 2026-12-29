@@ -2,7 +2,7 @@
 
 // Tagebuch im Album: alle Tageskarten nach Monaten, mit Notizen und kurzem Rückblick.
 (() => {
-  const { lang, fill } = window.Page;
+  const { lang, cardUrl, suitOf, dateWriter, fill } = window.Page;
   const { entries, dateOf, isUsable } = window.Days;
   const { LONGEST, get, set, toFile, addFile } = window.Notes;
   const LABELS = {
@@ -41,28 +41,26 @@
   const diary = document.getElementById('diary');
   const list = diary.querySelector('.months');
   const status = document.querySelector('#backup [role=status]');
-  const locale = lang === 'en' ? 'en-GB' : 'de-DE';
-  const format = (options) => { const writer = new Intl.DateTimeFormat(locale, options); return (date) => writer.format(new Date(`${date}T12:00:00`)); };
-  const [monthOf, dayOf, fullDate] = [{ month: 'long', year: 'numeric' }, { day: 'numeric', month: 'long' }, { day: 'numeric', month: 'long', year: 'numeric' }].map(format);
-  const nameOf = (id) => window.DECK.find((card) => card.id === id)[lang][0];
-  const pathOf = (id) => `../${lang === 'en' ? 'cards' : 'karten'}/${window.DECK.find((card) => card.id === id).path[lang]}/`;
+  const [monthOf, dayOf, fullDate] = [{ month: 'long', year: 'numeric' }, { day: 'numeric', month: 'long' }, { day: 'numeric', month: 'long', year: 'numeric' }].map(dateWriter);
+  const cards = new Map(window.DECK.map((card) => [card.id, card]));
+  const nameOf = (id) => cards.get(id)[lang][0];
   const make = (tag, values = {}, ...children) => { const element = Object.assign(document.createElement(tag), values); element.append(...children); return element; };
 
   // Welche Gruppe kam am häufigsten? Bei Gleichstand keine.
   const review = (days) => {
-    const cards = days.length === 1 ? LABELS.cards[0] : fill(LABELS.cards[1], { n: days.length });
+    const count = days.length === 1 ? LABELS.cards[0] : fill(LABELS.cards[1], { n: days.length });
     const counts = new Map();
-    for (const { id } of days) { const group = /^\d/.test(id) ? '' : id.split('-')[0]; counts.set(group, (counts.get(group) ?? 0) + 1); }
+    for (const { id } of days) counts.set(suitOf(id), (counts.get(suitOf(id)) ?? 0) + 1);
     const [first, second] = [...counts].sort((a, b) => b[1] - a[1]);
     const isClear = first[1] > 1 && first[1] > (second?.[1] ?? 0);
     const group = [...document.querySelectorAll('.suit')].find((one) => one.dataset.suit === first[0]).querySelector('h2').textContent;
-    return isClear ? fill(LABELS.most, { cards, group, times: first[1] }) : fill(LABELS.mixed, { cards });
+    return isClear ? fill(LABELS.most, { cards: count, group, times: first[1] }) : fill(LABELS.mixed, { cards: count });
   };
 
   const entry = ({ date, id }) => {
     const note = make('p', { className: 'note' });
     const button = make('button', { type: 'button' });
-    const item = make('li', {}, make('p', {}, make('span', { className: 'when', textContent: dayOf(date) }), ' ', make('a', { href: pathOf(id), textContent: nameOf(id) })), note, button);
+    const item = make('li', {}, make('p', {}, make('span', { className: 'when', textContent: dayOf(date) }), ' ', make('a', { href: cardUrl(cards.get(id)), textContent: nameOf(id) })), note, button);
     const show = () => {
       note.textContent = get(date);
       note.hidden = !note.textContent;

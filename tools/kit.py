@@ -192,7 +192,7 @@ def standing(k,eyes='open',robe=None,trim=G,L=None,R_=None,tail=1,neck=''):
     for sx,h in ((-50,L or (-70,-176)),(50,R_ or (70,-176))): o+=arm(K,sx,-284,h,44 if robe else 32,robe,trim)
     return o+face(k,eyes,0,-384)
 def peeking(k,eyes='open'):
-    K=COATS[k]; ln=ink(K); return body(K,"M-86,60 C-96,-10 -56,-30 0,-30 C56,-30 96,-10 86,60Z")+face(k,eyes,0,-78)
+    K=COATS[k]; return body(K,"M-86,60 C-96,-10 -56,-30 0,-30 C56,-30 96,-10 86,60Z")+face(k,eyes,0,-78)
 def pawsover(k):
     K=COATS[k]; return ''.join(p(f"M{x-24},-14 C{x-26},-32 {x+26},-32 {x+24},-14 V12 C{x+22},28 {x-22},28 {x-24},12Z",toec(K),ink(K))+p(f"M{x-7},22v-10 M{x+7},22v-10",s=ink(K),w=3) for x in(-58,58))
 POSES=dict(sit=sitting,back=behind,sleep=asleep,loaf=loaf,walk=walking,leap=leaping,lie=lying,stand=standing,peek=peeking)

@@ -50,7 +50,7 @@ test('Alle Seiten laden Programm und Gestaltung mit dem Stempel des aktuellen In
 
 // Die Skripte bauen aufeinander auf. Fehlt eines oder kommt es zu spät, bleibt die Seite stehen.
 test('Jede Seite lädt ihre Skripte vollständig und in der richtigen Reihenfolge', () => {
-  const offers = { DECK: 'deck.js', OwnCat: 'cat.js', Days: 'days.js', Notes: 'notes.js', Meow: 'sound.js', Rewards: 'rewards.js', Occasions: 'occasions.js', Years: 'years.js', Page: 'page.js', Draw: 'draw.js' };
+  const offers = { DECK: 'deck.js', OwnCat: 'cat.js', Days: 'days.js', Notes: 'notes.js', Meow: 'sound.js', Rewards: 'rewards.js', Occasions: 'occasions.js', Years: 'years.js', Page: 'page.js', Picture: 'picture.js', Sharing: 'share.js', Draw: 'draw.js' };
   const used = new Set();
   for (const page of pages) {
     const scripts = [...html[page].matchAll(/<script src="[^"]*assets\/([\w-]+\.js)/g)].map((match) => match[1]);

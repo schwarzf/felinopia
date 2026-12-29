@@ -1,0 +1,100 @@
+"""Rahmen und wiederkehrende Bausteine aller Seiten."""
+import html
+from deck import SITE,slug
+from legal import PAGES
+from texts import T,CARD,SHARE,ALBUM,EDITOR,APP
+
+HOME_URL='https://schwarzf.github.io/katzentarot/'
+OTHER={'de':'en','en':'de'}
+KEYS=(None,'staebe','kelche','schwerter','muenzen') # Reihenfolge der Gruppen in T, None steht für die großen Arkana
+def up(path): return '../'*path.count('/')
+
+def write(lang,path,other,title,description,main,scripts=('page.js',),data='',nav=None,preview='katzentarot'):
+    """Schreibt eine Seite mit gemeinsamem Kopf und Fuß. Pfade enden mit /, die deutsche Startseite ist leer."""
+    t=T[lang]; base=up(path); home=base+('en/' if lang=='en' else '')
+    de,en=(path,other) if lang=='de' else (other,path)
+    scripts=''.join(f'  <script src="{base}assets/{s}" defer></script>\n' for s in scripts)
+    out=SITE/path; out.mkdir(parents=True,exist_ok=True)
+    (out/'index.html').write_text(f'''<!doctype html>
+<html lang="{lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content="{description}">
+  <meta property="og:title" content="{title.split(' | ')[0]}">
+  <meta property="og:description" content="{description}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{t['site']}">
+  <meta property="og:locale" content="{'de_DE' if lang=='de' else 'en_GB'}">
+  <meta property="og:url" content="{HOME_URL}{path}">
+  <meta property="og:image" content="{HOME_URL}assets/previews/{lang}/{preview}.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="de" href="{HOME_URL}{de}">
+  <link rel="alternate" hreflang="en" href="{HOME_URL}{en}">
+  <link rel="icon" href="{base}assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{base}assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="{base}assets/app-{lang}.webmanifest">
+  <meta name="theme-color" content="#f1e8d4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1222" media="(prefers-color-scheme: dark)">
+  <script>try{{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}}catch(e){{}}</script>
+  <link rel="stylesheet" href="{base}assets/style.css">
+{scripts}</head>
+<body data-base="{base}"{data}>
+  <header>
+    <a class="nav" href="{nav[0] if nav else home}">{nav[1] if nav else t['draw']}</a>
+    <a href="{base}{other}" lang="{t['other_lang']}" hreflang="{t['other_lang']}">{t['other_name']}</a>
+    <button id="theme" type="button" hidden></button>
+  </header>
+  <main>
+{main}
+  </main>
+  <footer><p>{t['foot']}</p><p><a href="{base}{t['dir']}/">{t['h']}</a> <a href="{base}{ALBUM[lang]['dir']}/">{ALBUM[lang]['nav']}</a></p><p><a href="{base}{PAGES[lang][0][0]}/">{t['imprint']}</a> <a href="{base}{PAGES[lang][1][0]}/">{t['privacy']}</a></p></footer>
+</body>
+</html>
+''',encoding='utf-8')
+
+def folder(r,lang): return f"{T[lang]['dir']}/{slug(r[lang+'_name'])}/"
+def facedown(base,label): return f'<button class="pick" type="button" aria-label="{label}"><img src="{base}cards/back.svg" alt="" width="700" height="1200"></button>'
+def open_card(base): return f'<div class="card"><img class="front" alt="" width="700" height="1200"><img class="back" src="{base}cards/back.svg" alt="" width="700" height="1200"></div>'
+def drawing(*own):
+    """Skripte einer Seite, auf der man Karten zieht. Zuletzt steht das Skript der Seite selbst."""
+    *extra,page=own
+    return ('deck.js','cat.js','days.js',*extra,'sound.js','page.js','picture.js','share.js','occasions.js','rewards.js','draw.js',page)
+def modes(x,one,three,current):
+    """Umschalter zwischen einer und drei Karten"""
+    label,*names=x['modes']; here=' aria-current="page"'
+    links=''.join(f'<a href="{url}"{here if i==current else ""}>{name}</a>' for i,(url,name) in enumerate(zip((one,three),names)))
+    return f'<nav class="modes" aria-label="{label}">{links}</nav>'
+# Merkt sich Karten, die jemand antippt, bevor das Programm geladen ist (siehe draw.js).
+EARLY="""<script>var early=[];function keepEarly(e){var p=e.target.closest('.pick');if(p&&early.indexOf(p)<0)early.push(p)}addEventListener('click',keepEarly)</script>"""
+SOUND='<p class="sound"><button id="sound" type="button" hidden></button></p>'
+def invite(base,lang): return f'''<p class="invite" hidden><a href="{base}{APP[lang]['dir']}/">{APP[lang]['invite']}</a></p>'''
+def sharing(lang):
+    s=SHARE[lang]
+    formats=''.join(f'''<label><input type="radio" name="format" value="{v}"{' checked' if v=='story' else ''}><span>{s[v]}</span></label>''' for v in ('story','post'))
+    links=' '.join(f'<a target="_blank" rel="noopener noreferrer">{name}</a>' for name in ('WhatsApp','Facebook','Pinterest'))
+    return f'''
+      <section id="sharing" aria-label="{s['h']}" hidden>
+        <img alt="" hidden>
+        <div>
+          <fieldset class="format"><legend>{s['format']}</legend>{formats}</fieldset>
+          <label class="name" data-label="{html.escape(s['name'])}" hidden><input type="checkbox" id="with-name" checked> <span></span></label>
+          <p class="actions"><button id="share-image" type="button" hidden>{s['image']}</button> <a id="save-image" hidden>{s['save']}</a> <button id="send-link" type="button" data-label="{s['link']}">{s['link']}</button></p>
+          <p id="platforms">{s['on']}: {links}</p>
+          <p class="hint holding"></p>
+          <p class="hint" role="status"></p>
+        </div>
+      </section>'''
+def own_panel(base,lang):
+    h,about,link=CARD[lang]['own']
+    return f"""    <aside class="own">
+      <img src="{base}assets/own-cat.svg" alt="" width="364" height="452">
+      <div>
+        <h2>{h}</h2>
+        <p>{about}</p>
+        <a href="{base}{EDITOR[lang]['dir']}/">{link}</a>
+      </div>
+    </aside>"""

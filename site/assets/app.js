@@ -2,7 +2,7 @@
 
 // Anleitung für den Startbildschirm und tägliche Erinnerung.
 (() => {
-  const { lang, base, copyLink, isApp } = window.Page;
+  const { home, copyLink, isApp } = window.Page;
   const { album, toLink } = window.Days;
   const find = (selector) => document.querySelector(selector);
 
@@ -14,8 +14,7 @@
   for (const step of document.querySelectorAll('.filled')) step.hidden = !hasAlbum;
   const take = find('#take');
   take.addEventListener('click', () => {
-    const path = lang === 'en' ? 'en/album/' : 'album/';
-    copyLink(take, { url: new URL(`${base}${path}${toLink()}`, location.href).href });
+    copyLink(take, { url: new URL(`${home}album/${toLink()}`, location.href).href });
   });
 
   // Chrome und Edge können die App auf Knopfdruck installieren und melden sich dafür.

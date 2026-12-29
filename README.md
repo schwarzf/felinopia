@@ -9,7 +9,7 @@ Adresse: https://schwarzf.github.io/katzentarot/ (Englisch: `/en/`)
 - `site/`: die fertige Website. Jeder Push auf `main` veröffentlicht diesen Ordner über GitHub Pages.
 - `data/cards.tsv`: Namen und Texte aller 78 Karten in beiden Sprachen (Tabulator-getrennt): Katzenspruch, Kurzdeutung, ausführliche Deutung und eine Frage.
 - `tools/`: zeichnet die Karten. `kit.py` enthält Posen, Fellfarben, Symbole und Kulissen, `majors.py` die großen und `minors.py` die kleinen Arkana.
-- `tools/build.py` baut alles. `pictures.py` schreibt die Bilder, `pages.py` die Seiten, `deck.py` verbindet Texte und Zeichnungen.
+- `tools/build.py` baut alles. `pictures.py` schreibt die Bilder, `pages.py` die Seiten mit dem Rahmen aus `layout.py`, `deck.py` verbindet Texte und Zeichnungen.
 - `tools/texts.py`: alle Texte der Seiten in beiden Sprachen. Kurze Texte, die erst im Browser erscheinen, stehen als `LABELS` im jeweiligen Skript.
 - `tools/previews.js`: malt die Vorschaubilder für Links in sozialen Medien nach `site/assets/previews/`. Nach Änderungen an Kartenbild, Name oder Spruch einmal `node tools/previews.js` starten, ein Test erinnert daran.
 - `tools/app.py`: App auf dem Startbildschirm und Kalenderdateien für die tägliche Erinnerung. Die Symbole zeichnet `node tools/icons.js` aus `favicon.svg`, das ist nur nach einer Änderung am Gesicht nötig.
@@ -23,7 +23,7 @@ Jede Seite lädt nur, was sie braucht. Welche Skripte das sind, steht in `tools/
 
 | Datei | Aufgabe | bietet |
 |---|---|---|
-| `page.js` | auf jeder Seite: Hell und Dunkel, Teilen, Feld der eigenen Katze | `Page` |
+| `page.js` | auf jeder Seite: Hell und Dunkel, Links teilen, Adressen, Datum, Feld der eigenen Katze | `Page` |
 | `deck.js` | Kartentexte, erzeugt | `DECK` |
 | `cat.js` | eigene Katze: Farben, Muster, Speicher, Link | `OwnCat` |
 | `days.js` | Karte des Tages, Album und Sicherungslink im Speicher | `Days` |
@@ -32,7 +32,8 @@ Jede Seite lädt nur, was sie braucht. Welche Skripte das sind, steht in `tools/
 | `occasions.js` | Besondere Tage mit eigenem Spruch und eigener Rückseite, auch Vollmond | `Occasions` |
 | `years.js` | Jahreskarten | `Years` |
 | `sound.js` | Miauen abspielen | `Meow` |
-| `share.js` | Teilen: malt das Bild aus den Karten, Link und Plattformen | `Sharing` |
+| `picture.js` | malt aus den Karten ein Bild zum Teilen | `Picture` |
+| `share.js` | Feld zum Teilen: Bild, Link und Plattformen | `Sharing` |
 | `draw.js` | Gemeinsames beim Ziehen: Karte zeigen, Tonschalter, frühes Tippen | `Draw` |
 | `home.js`, `spread.js`, `overview.js`, `album.js` mit `diary.js`, `card.js`, `editor.js`, `year.js`, `app.js` | je eine Seite: Startseite, drei Karten, Übersicht, Album, einzelne Karte, „Meine Katze“, Jahreskarte, App und Erinnerung | |
 
@@ -56,7 +57,7 @@ python3 -m http.server -d site 8000
 
 ## Tests
 
-ESLint, Tests und ein Abgleich der gebauten Dateien laufen bei jedem Push. Schlägt etwas fehl, wird nicht veröffentlicht. Lokal:
+ESLint, Ruff (für `tools/`), Tests und ein Abgleich der gebauten Dateien laufen bei jedem Push. Schlägt etwas fehl, wird nicht veröffentlicht. Lokal:
 
 ```bash
 npm ci
@@ -64,6 +65,10 @@ npm ci
 
 ```bash
 npm test
+```
+
+```bash
+ruff check tools
 ```
 
 Die Browsertests laufen bei jedem Push in Chromium, WebKit (Safari) und Firefox, lokal nur in Chromium. Mit `BROWSER=webkit` oder `BROWSER=firefox` lässt sich ein anderer wählen. Fehlt der Browser dafür, einmalig `npx playwright install chromium` ausführen oder mit `BROWSER_PATH` einen schon installierten angeben. Jede Datei in `tests/browser/` gehört zu einem Thema, Gemeinsames steht in `helpers.js`.

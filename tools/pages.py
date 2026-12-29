@@ -1,104 +1,15 @@
-"""Vorlagen aller Seiten. Die Texte dazu stehen in texts.py und legal.py."""
+"""Vorlagen aller Seiten. Den Rahmen liefert layout.py, die Texte stehen in texts.py und legal.py."""
 import hashlib,html,re,shutil
 import app
 from deck import SITE,LANGS,rows,art,slug
+from layout import HOME_URL,OTHER,KEYS,EARLY,SOUND,up,write,folder,facedown,open_card,drawing,modes,invite,sharing,own_panel
 from legal import PAGES
-from texts import T,HOME,CARD,SPREAD,SHARE,YEAR,ALBUM,EDITOR,APP
-
-HOME_URL='https://schwarzf.github.io/katzentarot/'
-OTHER={'de':'en','en':'de'}
-KEYS=(None,'staebe','kelche','schwerter','muenzen') # Reihenfolge der Gruppen in T, None steht für die großen Arkana
-def up(path): return '../'*path.count('/')
-
-def write(lang,path,other,title,description,main,scripts=('page.js',),data='',nav=None,preview='katzentarot'):
-    """Schreibt eine Seite mit gemeinsamem Kopf und Fuß. Pfade enden mit /, die deutsche Startseite ist leer."""
-    t=T[lang]; base=up(path); home=base+('en/' if lang=='en' else '')
-    de,en=(path,other) if lang=='de' else (other,path)
-    scripts=''.join(f'  <script src="{base}assets/{s}" defer></script>\n' for s in scripts)
-    out=SITE/path; out.mkdir(parents=True,exist_ok=True)
-    (out/'index.html').write_text(f'''<!doctype html>
-<html lang="{lang}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{title}</title>
-  <meta name="description" content="{description}">
-  <meta property="og:title" content="{title.split(' | ')[0]}">
-  <meta property="og:description" content="{description}">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="{t['site']}">
-  <meta property="og:locale" content="{'de_DE' if lang=='de' else 'en_GB'}">
-  <meta property="og:url" content="{HOME_URL}{path}">
-  <meta property="og:image" content="{HOME_URL}assets/previews/{lang}/{preview}.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="alternate" hreflang="de" href="{HOME_URL}{de}">
-  <link rel="alternate" hreflang="en" href="{HOME_URL}{en}">
-  <link rel="icon" href="{base}assets/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="{base}assets/icons/apple-touch-icon.png">
-  <link rel="manifest" href="{base}assets/app-{lang}.webmanifest">
-  <meta name="theme-color" content="#f1e8d4" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b1222" media="(prefers-color-scheme: dark)">
-  <script>try{{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}}catch(e){{}}</script>
-  <link rel="stylesheet" href="{base}assets/style.css">
-{scripts}</head>
-<body data-base="{base}"{data}>
-  <header>
-    <a class="nav" href="{nav[0] if nav else home}">{nav[1] if nav else t['draw']}</a>
-    <a href="{base}{other}" lang="{t['other_lang']}" hreflang="{t['other_lang']}">{t['other_name']}</a>
-    <button id="theme" type="button" hidden></button>
-  </header>
-  <main>
-{main}
-  </main>
-  <footer><p>{t['foot']}</p><p><a href="{base}{t['dir']}/">{t['h']}</a> <a href="{base}{ALBUM[lang]['dir']}/">{ALBUM[lang]['nav']}</a></p><p><a href="{base}{PAGES[lang][0][0]}/">{t['imprint']}</a> <a href="{base}{PAGES[lang][1][0]}/">{t['privacy']}</a></p></footer>
-</body>
-</html>
-''',encoding='utf-8')
-
-def folder(r,lang): return f"{T[lang]['dir']}/{slug(r[lang+'_name'])}/"
-def back(base): return f'<img src="{base}cards/back.svg" alt="" width="700" height="1200">'
-def modes(x,one,three,current):
-    """Umschalter zwischen einer und drei Karten"""
-    label,*names=x['modes']; here=' aria-current="page"'
-    links=''.join(f'<a href="{url}"{here if i==current else ""}>{name}</a>' for i,(url,name) in enumerate(zip((one,three),names)))
-    return f'<nav class="modes" aria-label="{label}">{links}</nav>'
-# Merkt sich Karten, die jemand antippt, bevor das Programm geladen ist (siehe draw.js).
-EARLY="""<script>var early=[];function keepEarly(e){var p=e.target.closest('.pick');if(p&&early.indexOf(p)<0)early.push(p)}addEventListener('click',keepEarly)</script>"""
-SOUND='<p class="sound"><button id="sound" type="button" hidden></button></p>'
-def invite(base,lang): return f'''<p class="invite" hidden><a href="{base}{APP[lang]['dir']}/">{APP[lang]['invite']}</a></p>'''
-def sharing(lang):
-    s=SHARE[lang]
-    formats=''.join(f'''<label><input type="radio" name="format" value="{v}"{' checked' if v=='story' else ''}><span>{s[v]}</span></label>''' for v in ('story','post'))
-    links=' '.join(f'<a target="_blank" rel="noopener noreferrer">{name}</a>' for name in ('WhatsApp','Facebook','Pinterest'))
-    return f'''
-      <section id="sharing" aria-label="{s['h']}" hidden>
-        <img alt="" hidden>
-        <div>
-          <fieldset class="format"><legend>{s['format']}</legend>{formats}</fieldset>
-          <label class="name" data-label="{html.escape(s['name'])}" hidden><input type="checkbox" id="with-name" checked> <span></span></label>
-          <p class="actions"><button id="share-image" type="button" hidden>{s['image']}</button> <a id="save-image" hidden>{s['save']}</a> <button id="send-link" type="button" data-label="{s['link']}">{s['link']}</button></p>
-          <p id="platforms">{s['on']}: {links}</p>
-          <p class="hint holding"></p>
-          <p class="hint" role="status"></p>
-        </div>
-      </section>'''
-def own_panel(base,lang):
-    h,about,link=CARD[lang]['own']
-    return f"""    <aside class="own">
-      <img src="{base}assets/own-cat.svg" alt="" width="364" height="452">
-      <div>
-        <h2>{h}</h2>
-        <p>{about}</p>
-        <a href="{base}{EDITOR[lang]['dir']}/">{link}</a>
-      </div>
-    </aside>"""
+from texts import T,HOME,CARD,SPREAD,YEAR,ALBUM,EDITOR,APP
 
 def home_page(lang):
-    x,t=HOME[lang],T[lang]; path='en/' if lang=='en' else ''; base=up(path)
+    x=HOME[lang]; path='en/' if lang=='en' else ''; base=up(path)
     album_dir=ALBUM[lang]['dir'].removeprefix(path)+'/'
-    picks='\n'.join(f'''        <button class="pick" type="button" aria-label="{x['turn'].format(i)}">{back(base)}</button>''' for i in range(1,5))
+    picks='\n'.join(f'''        {facedown(base,x['turn'].format(i))}''' for i in range(1,5))
     write(lang,path,'' if lang=='en' else 'en/',x['title'],x['about'],f'''    <h1>{x['h']}</h1>
     <p class="lead">{x['lead']}</p>
     {modes(x,'./',SPREAD[lang]['dir'].removeprefix(path)+'/',0)}
@@ -109,7 +20,7 @@ def home_page(lang):
 {picks}
     </div>
     <section id="reading" class="reading" hidden>
-      <div class="card"><img class="front" alt="" width="700" height="1200"><img class="back" src="{base}cards/back.svg" alt="" width="700" height="1200"></div>
+      {open_card(base)}
       <div class="text">
         <p class="day" hidden></p>
         <h2 tabindex="-1"></h2>
@@ -133,7 +44,7 @@ def home_page(lang):
     </section>
     <p class="yearly" data-text="{YEAR[lang]['hint']}" hidden><span></span> <a href="{YEAR[lang]['dir'].removeprefix(path)}/">{YEAR[lang]['link']}</a></p>
     {SOUND}
-{own_panel(base,lang)}''',('deck.js','cat.js','days.js','years.js','notes.js','sound.js','page.js','share.js','occasions.js','rewards.js','draw.js','home.js'),nav=(album_dir,ALBUM[lang]['nav']))
+{own_panel(base,lang)}''',drawing('years.js','notes.js','home.js'),nav=(album_dir,ALBUM[lang]['nav']))
 
 def card_page(i,lang):
     r,t,c=rows[i],T[lang],CARD[lang]; path=folder(r,lang); base=up(path)
@@ -159,14 +70,14 @@ def card_page(i,lang):
       <a href="../{slug(before[lang+'_name'])}/" rel="prev">{html.escape(before[lang+'_name'])}</a>
       <a href="../">{c['all']}</a>
       <a href="../{slug(after[lang+'_name'])}/" rel="next">{html.escape(after[lang+'_name'])}</a>
-    </nav>''',('cat.js','page.js','share.js','card.js'),preview=r['id'])
+    </nav>''',('cat.js','page.js','picture.js','share.js','card.js'),preview=r['id'])
 
 def spread_page(lang):
     x=SPREAD[lang]; base=up(x['dir']+'/')
     spots=''.join(f'''
         <div class="spot">
           <p class="spot-name">{name}</p>
-          <button class="pick" type="button" aria-label="{x['turn'].format(name)}">{back(base)}</button>
+          {facedown(base,x['turn'].format(name))}
         </div>''' for name,_ in x['spots'])
     texts=''.join(f'''
         <section hidden>
@@ -194,12 +105,12 @@ def spread_page(lang):
       <p class="actions" hidden><button id="share" type="button" data-label="{x['share']}">{x['share']}</button> <button id="again" type="button">{x['again']}</button></p>{sharing(lang)}
     </div>
     {SOUND}
-{own_panel(base,lang)}''',('deck.js','cat.js','days.js','sound.js','page.js','share.js','occasions.js','rewards.js','draw.js','spread.js'),nav=(f"{base}{T[lang]['dir']}/",T[lang]['h']))
+{own_panel(base,lang)}''',drawing('spread.js'),nav=(f"{base}{T[lang]['dir']}/",T[lang]['h']))
 
 def year_page(lang):
     y,x=YEAR[lang],HOME[lang]; path=y['dir']+'/'; base=up(path); album_url=f"{base}{ALBUM[lang]['dir']}/"
     picks=''.join(f'''
-      <button class="pick" type="button" aria-label="{x['turn'].format(i)}">{back(base)}</button>''' for i in range(1,5))
+      {facedown(base,x['turn'].format(i))}''' for i in range(1,5))
     write(lang,path,YEAR[OTHER[lang]]['dir']+'/',f"{y['title']} | {T[lang]['site']}",y['about'],f'''    <h1>{y['h']}</h1>
     <p class="lead">{y['lead']}</p>
     <noscript><p>{x['noscript']}</p></noscript>
@@ -208,7 +119,7 @@ def year_page(lang):
     <div id="deck" role="group" aria-label="{x['deck']}">{picks}
     </div>
     <section id="reading" class="reading" hidden>
-      <div class="card"><img class="front" alt="" width="700" height="1200"><img class="back" src="{base}cards/back.svg" alt="" width="700" height="1200"></div>
+      {open_card(base)}
       <div class="text">
         <h2 tabindex="-1"></h2>
         <blockquote></blockquote>
@@ -221,7 +132,7 @@ def year_page(lang):
       </div>
     </section>
     {SOUND}
-{own_panel(base,lang)}''',('deck.js','cat.js','days.js','years.js','sound.js','page.js','share.js','occasions.js','rewards.js','draw.js','year.js'))
+{own_panel(base,lang)}''',drawing('years.js','year.js'))
 
 def groups(lang,base,hidden=''):
     """Alle Karten nach Gruppen. Im Album sind sie versteckt, bis man sie hat."""
@@ -230,7 +141,7 @@ def groups(lang,base,hidden=''):
         items=''.join(f'''
         <li data-id="{r['id']}"{hidden}><a href="{base}{folder(r,lang)}"><img src="{base}cards/{lang}/{r['id']}.svg" alt="" width="700" height="1200" loading="lazy"><span>{html.escape(r[lang+'_name'])}</span></a></li>''' for r in rows if (r['id'].split('-')[0] if not r['id'][0].isdigit() else None)==key)
         sections+=f'''
-    <section class="suit"{f' data-suit="{key or ""}"' if hidden else ''}{hidden}>
+    <section class="suit"{f' data-suit="{key or "major"}"' if hidden else ''}{hidden}>
       <h2>{name}</h2>
       <p>{about}</p>
       <ul class="cards">{items}

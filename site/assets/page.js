@@ -30,6 +30,19 @@ window.Page = (() => {
     },
   }[lang];
 
+  // Adressen der Startseite und der Kartenseiten in der Sprache dieser Seite
+  const home = `${base}${lang === 'en' ? 'en/' : ''}`;
+  const cardUrl = ({ path }) => `${home}${lang === 'en' ? 'cards' : 'karten'}/${path[lang]}/`;
+
+  // Gruppe einer Karte: die Farbe oder „major“ für die großen Arkana
+  const suitOf = (id) => (/^\d/.test(id) ? 'major' : id.split('-')[0]);
+
+  // Schreibt einen Tag aus, ob als Date oder als '2027-01-05'. Gerechnet wird mittags, damit keine Zeitumstellung das Datum verschiebt.
+  const dateWriter = (options) => {
+    const format = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'de-DE', options);
+    return (day) => format.format(typeof day === 'string' ? new Date(`${day}T12:00:00`) : day);
+  };
+
   // Setzt Werte in einen Text mit Platzhaltern wie {name} ein.
   const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
 
@@ -97,5 +110,5 @@ window.Page = (() => {
   // Als App auf dem Startbildschirm geöffnet? Safari meldet das auf iPhone und iPad auf eigene Art.
   const isApp = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 
-  return { lang, base, fill, titleWithCat, enableShare, copyLink, hideLink, isApp };
+  return { lang, base, home, cardUrl, suitOf, dateWriter, fill, titleWithCat, enableShare, copyLink, hideLink, isApp };
 })();

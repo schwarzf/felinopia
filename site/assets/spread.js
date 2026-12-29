@@ -2,9 +2,9 @@
 
 // Drei Karten: Jeder Platz hat eine eigene Bedeutung. Im Link stehen die drei Karten, durch Kommas getrennt.
 (() => {
-  const { lang } = window.Page;
+  const { lang, home, suitOf } = window.Page;
   const { attach, close } = window.Sharing;
-  const { find, pickRandom, depict, quoted, expect, backUrl, replayEarly } = window.Draw;
+  const { find, pickRandom, depict, writeCard, expect, backUrl, replayEarly } = window.Draw;
   const spread = document.getElementById('spread');
   const { load, toHash, fromHash } = window.OwnCat;
   const spots = [...spread.querySelectorAll('.spot')];
@@ -20,9 +20,9 @@
   let open = 0;
   let round = 0;
 
-  // Welche Gruppe kommt mindestens zweimal vor? Zahlen stehen für die großen Arkana.
+  // Welche Gruppe kommt mindestens zweimal vor?
   const summarise = () => {
-    const groups = drawn.map(({ id }) => (/^\d/.test(id) ? 'major' : id.split('-')[0]));
+    const groups = drawn.map(({ id }) => suitOf(id));
     return together[groups.find((group, i) => groups.indexOf(group) !== i) ?? 'mixed'];
   };
 
@@ -38,20 +38,17 @@
   const turn = async (index) => {
     const card = drawn[index];
     const run = round;
-    const { src, title } = await depict(card, cat);
+    const picture = await depict(card, cat);
     if (run !== round || !facedown[index].isConnected) return;
-    const picture = document.createElement('div');
-    picture.className = 'card';
-    const front = Object.assign(new Image(700, 1200), { className: 'front', src, alt: title });
+    const sides = document.createElement('div');
+    sides.className = 'card';
+    const front = Object.assign(new Image(700, 1200), { className: 'front', src: picture.src, alt: picture.title });
     const back = Object.assign(new Image(700, 1200), { className: 'back', src: backUrl(), alt: '' });
-    picture.append(front, back);
-    facedown[index].replaceWith(picture);
-    const [, quote, , detail] = card[lang];
+    sides.append(front, back);
+    facedown[index].replaceWith(sides);
     const text = texts[index];
-    text.querySelector('h2').textContent = title;
-    text.querySelector('blockquote').textContent = quoted(quote);
-    text.querySelector('.detail').textContent = detail;
-    text.querySelector('.more').href = `../${toHash(card.id, cat)}`;
+    writeCard(text, card, picture);
+    text.querySelector('.more').href = home + toHash(card.id, cat);
     text.hidden = false;
     open += 1;
     if (open === spots.length) finish();

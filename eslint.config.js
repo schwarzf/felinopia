@@ -9,6 +9,10 @@ const rules = {
   'object-shorthand': 'error',
   'prefer-const': 'error',
   'prefer-template': 'error',
+  complexity: ['error', 12],
+  'max-depth': ['error', 3],
+  'no-useless-return': 'error',
+  'no-else-return': 'error',
 };
 
 export default [

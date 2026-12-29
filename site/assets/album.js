@@ -2,7 +2,7 @@
 
 // Sammelalbum: Es zeigt nur gesammelte Karten, die fehlenden sollen eine Überraschung bleiben.
 (() => {
-  const { lang, fill, enableShare, hideLink, isApp } = window.Page;
+  const { lang, dateWriter, fill, enableShare, hideLink, isApp } = window.Page;
   const LABELS = {
     de: {
       collected: '{n} von {total} gesammelt',
@@ -49,10 +49,8 @@
   const paste = find('#paste');
   const praise = find('#praise');
   const saveButton = find('#save');
-  const day = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'de-DE', { day: 'numeric', month: 'long' });
-  const dayAndYear = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
-  // Mittags, damit keine Zeitumstellung das Datum verschiebt
-  const write = (format, date) => format.format(new Date(`${date}T12:00:00`));
+  const day = dateWriter({ day: 'numeric', month: 'long' });
+  const dayAndYear = dateWriter({ day: 'numeric', month: 'long', year: 'numeric' });
   const count = ([one, many], n) => (n === 1 ? one : fill(many, { n }));
 
   // Jahreskarten stehen für sich und zählen nicht zu den 78.
@@ -73,16 +71,11 @@
     yearly.querySelector('a').textContent = fill(yearly.dataset.text, { year });
   };
 
-  const render = () => {
-    renderYears();
-    const { owned, total, isFull, finished, isRegular, since } = album();
+  const renderTexts = ({ owned, total, isFull, finished, since }) => {
     const isEmpty = owned.size === 0;
-    albumBox.hidden = !isUsable();
-    document.getElementById('blocked').hidden = !albumBox.hidden;
-    if (albumBox.hidden) return;
     const texts = {
       '.count': !isEmpty && fill(LABELS.collected, { n: owned.size, total }),
-      '.since': !isEmpty && !isFull && fill(LABELS.since, { date: write(dayAndYear, since) }),
+      '.since': !isEmpty && !isFull && fill(LABELS.since, { date: dayAndYear(since) }),
       '.full': isFull && fill(LABELS.full, { total }),
       '.goal': window.Rewards.goal(),
       '.finished': finished > (isFull ? 1 : 0) && fill(LABELS.finished, { n: finished }),
@@ -91,6 +84,16 @@
       find(selector).textContent = text || '';
       find(selector).hidden = !text;
     }
+  };
+
+  const render = () => {
+    renderYears();
+    const { owned, total, isFull, isRegular } = album();
+    const isEmpty = owned.size === 0;
+    albumBox.hidden = !isUsable();
+    document.getElementById('blocked').hidden = !albumBox.hidden;
+    if (albumBox.hidden) return;
+    renderTexts(album());
     const bar = find('progress');
     bar.hidden = isEmpty;
     bar.max = total;
@@ -101,12 +104,15 @@
     praise.hidden = !isFull;
     for (const part of albumBox.querySelectorAll('.filled')) part.hidden = isEmpty;
     find('#sure').hidden = true;
+    renderCards(owned);
+  };
+  const renderCards = (owned) => {
     for (const item of document.querySelectorAll('.suit .cards li')) {
       const date = owned.get(item.dataset.id);
       item.hidden = !date;
       item.querySelector('.state')?.remove();
       if (!date) continue;
-      const state = Object.assign(document.createElement('span'), { className: 'state', textContent: fill(LABELS.on, { date: write(day, date) }) });
+      const state = Object.assign(document.createElement('span'), { className: 'state', textContent: fill(LABELS.on, { date: day(date) }) });
       item.querySelector('a').append(' ', state);
     }
     for (const group of document.querySelectorAll('.suit')) group.hidden = !group.querySelector('li:not([hidden])');

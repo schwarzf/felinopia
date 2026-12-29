@@ -1,6 +1,6 @@
 """Manifest für den Startbildschirm und Kalenderdateien für die tägliche Erinnerung."""
 import json
-from deck import SITE,LANGS
+from deck import SITE
 from texts import APP
 
 TIMES=[f'{h:02}{m}' for h in range(6,23) for m in ('00','30')][:-1] # 6 bis 22 Uhr

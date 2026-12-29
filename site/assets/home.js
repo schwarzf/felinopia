@@ -3,9 +3,9 @@
 // Startseite: Die erste Karte eines Tages ist die Karte des Tages, danach zieht man frei.
 // Freie und geteilte Karten stehen mit der eigenen Katze im Link. Die Tageskarte nicht, sonst zeigte ein Lesezeichen morgen noch die alte.
 (() => {
-  const { lang, base, fill } = window.Page;
+  const { lang, dateWriter, fill } = window.Page;
   const { attach, close } = window.Sharing;
-  const { find, pickRandom, depict, quoted, expect, setOpen, turnBacks, replayEarly } = window.Draw;
+  const { find, pickRandom, depict, writeCard, focusCard, shareCard, expect, setOpen, turnBacks, replayEarly } = window.Draw;
   const LABELS = {
     de: {
       day: 'Karte des Tages, {date}',
@@ -37,7 +37,7 @@
 
   const deck = document.getElementById('deck');
   const { load, toHash, fromHash } = window.OwnCat;
-  const { today, keep, deal, dateOf, album, isUsable } = window.Days;
+  const { today, keep, choices, dateOf, album, isUsable } = window.Days;
   const reading = document.getElementById('reading');
   const again = document.getElementById('again');
   const note = document.getElementById('note');
@@ -47,7 +47,7 @@
   const picks = [...deck.querySelectorAll('.pick')];
   const languageLink = document.querySelector('header [hreflang]');
   const languageUrl = languageLink.getAttribute('href');
-  const longDate = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+  const longDate = dateWriter({ weekday: 'long', day: 'numeric', month: 'long' });
   let drawn = [];
   let latest = 0;
   let forToday = false; // Die ausliegenden Karten sind für heute, noch ist keine gewählt.
@@ -72,38 +72,40 @@
     languageLink.href = languageUrl + hash;
   };
 
-  const show = async (card, cat, isToday, isNew = false) => {
-    latest += 1;
-    const run = latest;
-    const now = new Date();
-    const { src, title } = await depict(card, cat);
-    if (run !== latest) return;
-    const [, quote, meaning, detail, question] = card[lang];
-    const front = reading.querySelector('.front');
-    front.src = src;
-    front.alt = title;
-    reading.querySelector('h2').textContent = title;
-    reading.querySelector('blockquote').textContent = quoted(quote);
-    for (const [part, text] of Object.entries({ meaning, detail, question })) reading.querySelector(`.${part}`).textContent = text;
-    close();
-    shown = { card, cat };
-    setOpen(card.id);
-    expect([]);
+  // Was nur zur Karte des Tages gehört: Datum, Notiz, Stand des Albums, Belohnung
+  const describeDay = (now, isToday, isNew) => {
     shownDay = isToday ? dateOf(now) : null;
     note.value = isToday ? window.Notes.get(shownDay) : '';
     noted.textContent = '';
     for (const part of ['.day', '.asleep', '.collected', '.jotting']) reading.querySelector(part).hidden = !isToday;
-    reading.querySelector('.day').textContent = fill(LABELS.day, { date: longDate.format(now) });
+    reading.querySelector('.day').textContent = fill(LABELS.day, { date: longDate(now) });
     const { owned, total, isFull, isRegular } = album();
     reading.querySelector('.invite').hidden = !isToday || !isRegular;
     reading.querySelector('.collected span').textContent = fill(isFull ? LABELS.allCards : isNew ? LABELS.newCard : LABELS.oldCard, { n: owned.size, total });
     const news = isToday && window.Rewards.news();
     reading.querySelector('.reward').hidden = !news;
     reading.querySelector('.reward span').textContent = news || '';
+  };
+  const labelButtons = (isToday) => {
     const hasToday = today() !== null;
     for (const button of toToday) button.hidden = isToday || !hasToday;
     if (isToday) again.textContent = LABELS.free;
     else again.textContent = hasToday || !isUsable() ? LABELS.shuffle : LABELS.mine;
+  };
+
+  const show = async (card, cat, isToday, isNew = false) => {
+    latest += 1;
+    const run = latest;
+    const now = new Date();
+    const picture = await depict(card, cat);
+    if (run !== latest) return;
+    close();
+    writeCard(reading, card, picture);
+    shown = { card, cat };
+    setOpen(card.id);
+    expect([]);
+    describeDay(now, isToday, isNew);
+    labelButtons(isToday);
     prompt.hidden = true;
     deck.hidden = true;
     reading.hidden = false;
@@ -114,7 +116,7 @@
     latest += 1;
     const hasToday = today() !== null;
     forToday = isUsable() && !hasToday;
-    drawn = forToday ? deal(picks.length) : pickRandom(picks.length);
+    drawn = pickRandom(picks.length, forToday ? choices() : undefined);
     expect(drawn);
     setOpen(null);
     shownDay = null;
@@ -141,10 +143,6 @@
     deck.hidden = true;
     show(card, cat ?? load(), false);
   };
-  const focusCard = () => {
-    reading.querySelector('h2').focus({ preventScroll: true });
-    if (reading.getBoundingClientRect().top < 0) reading.scrollIntoView();
-  };
 
   picks.forEach((button, index) => button.addEventListener('click', async () => {
     const cat = load();
@@ -160,18 +158,14 @@
     }
     window.Meow.play(card.id, cat?.age === 'kitten');
     await show(card, cat, isToday, isNew);
-    focusCard();
+    focusCard(reading);
   }));
   again.addEventListener('click', () => {
     showDeck();
     picks[0].focus({ preventScroll: true });
   });
-  for (const button of toToday) button.addEventListener('click', async () => { await showToday(); focusCard(); });
-  // Ohne eigene Katze führt der Link zur Kartenseite, denn nur dort zeigt die Vorschau in Messengern die Karte.
-  attach(document.getElementById('share'), () => {
-    const { card: { id, path, [lang]: [name, quote] }, cat } = shown;
-    return { cards: [{ id, name }], cat, text: quoted(quote), file: path[lang], link: (sharedCat) => (sharedCat ? toHash(id, sharedCat) : `${base}${lang === 'en' ? 'en/cards/' : 'karten/'}${path[lang]}/`) };
-  });
+  for (const button of toToday) button.addEventListener('click', async () => { await showToday(); focusCard(reading); });
+  attach(document.getElementById('share'), () => shareCard(shown.card, shown.cat));
   note.addEventListener('input', () => { noted.textContent = window.Notes.set(shownDay, note.value) ? LABELS.noted : LABELS.unnoted; });
   // Bleibt die Seite über Nacht offen, liegt am Morgen eine neue Karte bereit.
   const checkDay = () => { if (!document.hidden && shownDay && shownDay !== dateOf(new Date())) { greet(); showToday(); } };

@@ -95,16 +95,9 @@ test('Ein gesperrter Speicher führt nicht zum Absturz', () => {
 
 test('Jede Kombination färbt die Katze vollständig ein', async () => {
   const { COATS, PATTERNS, EYES, render } = start().OwnCat;
-  for (const coat of Object.keys(COATS)) {
-    for (const pattern of PATTERNS) {
-      for (const eyes of Object.keys(EYES)) {
-        for (const [hair, age] of [['short', 'adult'], ['long', 'kitten']]) {
-          const svg = decode(await render('', 'preview', { coat, pattern, eyes, hair, age, name: '' }, ''));
-          assert.doesNotMatch(svg, /var\(|undefined|NaN/, `${coat}.${pattern}.${eyes}.${hair}.${age}`);
-        }
-      }
-    }
-  }
+  const shapes = [{ hair: 'short', age: 'adult' }, { hair: 'long', age: 'kitten' }];
+  const cats = Object.keys(COATS).flatMap((coat) => PATTERNS.flatMap((pattern) => Object.keys(EYES).flatMap((eyes) => shapes.map((shape) => ({ coat, pattern, eyes, ...shape, name: '' })))));
+  for (const cat of cats) assert.doesNotMatch(decode(await render('', 'preview', cat, '')), /var\(|undefined|NaN/, Object.values(cat).join('.'));
 });
 
 test('Namen können kein Markup in die Karte einschleusen', async () => {

@@ -200,7 +200,7 @@ test('Eine Tageskarte wiederholt sich erst, wenn alle 78 da waren', async (t) =>
     const list = [];
     for (let day = 0; day < 158; day += 1) {
       const date = new Date(2027, 0, 5 + day, 12);
-      const cards = window.Days.deal(4);
+      const cards = window.Draw.pickRandom(4, window.Days.choices());
       if (cards.length !== 4) throw new Error(`${cards.length} Karten`);
       window.Days.keep(cards[day % 4].id, date);
       list.push(cards[day % 4].id);

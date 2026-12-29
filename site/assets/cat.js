@@ -60,26 +60,27 @@ window.OwnCat = (() => {
   };
 
   // Kätzchen: großer Kopf, große Augen, kleiner Körper
-  const HEAD = 1.24;
-  const EYE = 1.24;
-  const SIZE = 0.8;
+  const proportions = (age) => (age === 'kitten' ? { head: 1.24, eye: 1.24, size: 0.8 } : { head: 1, eye: 1, size: 1 });
+
+  // Linien, die auf dunklem Fell hell sein müssen
+  const strokes = (isDark, isMasked, light) => {
+    const onDark = isDark || isMasked;
+    const darkMouth = isMasked || (isDark && light !== WHITE);
+    return { line: isDark ? GOLD : INK, wh: onDark ? CREAM : INK, mouth: darkMouth ? CREAM : INK };
+  };
 
   const colours = ({ coat, pattern, eyes, age }) => {
     const c = COATS[coat];
-    const young = age === 'kitten';
-    const spotted = pattern === 'patches' || pattern === 'calico';
-    const masked = pattern === 'mask';
-    const body = spotted ? COATS.white : c;
-    const dark = body === COATS.black;
+    const isSpotted = pattern === 'patches' || pattern === 'calico';
+    const isMasked = pattern === 'mask';
+    const body = isSpotted ? COATS.white : c;
     const light = { plain: c.p, tabby: c.l, spotted: c.l, marbled: c.l, tortie: c.p, mask: c.p }[pattern] ?? WHITE;
     const patch = coat === 'white' || (coat === 'black' && pattern === 'calico') ? COATS.ginger.f : c.f;
-    const end = masked ? c.m : spotted ? patch : body.f;
+    // Ohren, Schwanz und Pfoten: bei Siamkatzen dunkel abgesetzt
+    const points = isMasked ? { e: c.m, tail: c.m, paw: c.m, toe: c.m, far: c.m } : { e: body.e, tail: isSpotted ? patch : body.f, paw: body.f, toe: light, far: body.d };
     return {
-      f: body.f, l: light, e: masked ? c.m : body.e, y1: EYES[eyes][0], y2: EYES[eyes][1], s: c.s,
-      a: patch, b: pattern === 'calico' ? '#2b3146' : patch, m: c.m,
-      line: dark ? GOLD : INK, wh: dark || masked ? CREAM : INK, mouth: masked || (dark && light !== WHITE) ? CREAM : INK,
-      tail: end, paw: masked ? c.m : body.f, toe: masked ? c.m : light, far: masked ? c.m : body.d,
-      t: SECOND[coat], head: young ? HEAD : 1, eye: young ? EYE : 1, size: young ? SIZE : 1,
+      f: body.f, l: light, y1: EYES[eyes][0], y2: EYES[eyes][1], s: c.s, a: patch, b: pattern === 'calico' ? '#2b3146' : patch, m: c.m, t: SECOND[coat],
+      ...points, ...strokes(body === COATS.black, isMasked, light), ...proportions(age),
     };
   };
 
@@ -144,9 +145,7 @@ window.OwnCat = (() => {
   // Nur die Katze, ohne Karte: ganz, das Gesicht oder die Augen.
   const view = (kind, { age, hair }) => {
     if (kind === 'body') return '-150 -440 378 452';
-    const young = age === 'kitten';
-    const head = young ? HEAD : 1;
-    const size = young ? SIZE : 1;
+    const { head, size } = proportions(age);
     const around = (top, width, height) => [-width / 2, top, width, height].map((n) => (n * size).toFixed(1)).join(' ');
     const face = hair === 'long' ? 232 : 200;
     return kind === 'face' ? around(-380 - 60 * head, 236 * head, face * head) : around(-380 + 61 * head - 29 * head, 124 * head, 64 * head);

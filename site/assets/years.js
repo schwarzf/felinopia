@@ -3,10 +3,11 @@
 // Jahreskarten: eine große Karte je Jahr, unabhängig vom Sammelalbum gespeichert.
 window.Years = (() => {
   const KEY = 'katzentarot-jahreskarten';
-  const majors = window.DECK.map(({ id }) => id).filter((id) => /^\d/.test(id));
+  const choices = window.DECK.filter(({ id }) => /^\d/.test(id)); // die großen Arkana
+  const known = new Set(choices.map(({ id }) => id));
 
   // { '2027': '19-sonne', … }
-  const clean = (cards) => Object.fromEntries(Object.entries(Object(cards)).filter(([year, id]) => /^\d{4}$/.test(year) && majors.includes(id)));
+  const clean = (cards) => Object.fromEntries(Object.entries(Object(cards)).filter(([year, id]) => /^\d{4}$/.test(year) && known.has(id)));
   const load = () => { try { return clean(JSON.parse(localStorage.getItem(KEY))); } catch { return {}; } };
   const save = (cards) => { try { localStorage.setItem(KEY, JSON.stringify(cards)); return true; } catch { return false; } };
 
@@ -17,10 +18,6 @@ window.Years = (() => {
 
   const get = (year) => load()[year] ?? null;
   const keep = (year, id) => save({ ...load(), [year]: id });
-  const deal = (count) => {
-    const pool = [...majors];
-    return Array.from({ length: count }, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
-  };
   // Ergänzt nur fehlende Jahre und liefert deren Zahl.
   const add = (cards) => {
     const mine = load();
@@ -29,5 +26,5 @@ window.Years = (() => {
   };
   const erase = () => { try { localStorage.removeItem(KEY); } catch { /* Speicher gesperrt: nichts zu löschen */ } };
 
-  return { yearOf, isSeason, get, keep, deal, all: load, add, erase };
+  return { yearOf, isSeason, get, keep, choices, all: load, add, erase };
 })();

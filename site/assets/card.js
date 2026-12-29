@@ -2,13 +2,12 @@
 
 // Seite einer einzelnen Karte: Eine gespeicherte eigene Katze übernimmt auch hier die Hauptrolle.
 (() => {
-  const { lang, base, titleWithCat } = window.Page;
+  const { base, home, titleWithCat } = window.Page;
   const cardPage = document.querySelector('[data-card]');
   const { load, toHash, render } = window.OwnCat;
   const { card: id, name } = cardPage.dataset;
   const title = cardPage.querySelector('h1');
   const share = document.getElementById('share');
-  const home = new URL(`${base}${lang === 'en' ? 'en/' : ''}`, location.href);
   let shown = null;
   const cat = load();
   if (cat) {
@@ -25,7 +24,7 @@
     cat: shown,
     text: cardPage.querySelector('blockquote').textContent,
     file: location.pathname.split('/').at(-2),
-    link: (sharedCat) => (sharedCat ? home.href + toHash(id, sharedCat) : location.pathname),
+    link: (sharedCat) => (sharedCat ? home + toHash(id, sharedCat) : location.pathname),
   }));
   share.hidden = false;
 })();

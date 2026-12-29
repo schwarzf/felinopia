@@ -34,24 +34,18 @@ window.Days = (() => {
   };
   const keep = (id, now = new Date()) => save([...load().filter(({ date }) => date !== dateOf(now)), { date: dateOf(now), id }]);
 
-  // Verdeckte Karten für heute: nur solche, die seltener da waren als andere. So wiederholt sich keine, bevor alle 78 da waren.
+  // Karten, die heute ausliegen dürfen: nur solche, die seltener da waren als andere. So wiederholt sich keine, bevor alle 78 da waren.
   const datesOf = (entries) => {
     const dates = new Map(ids.map((id) => [id, []]));
     for (const { id, date } of byDate(entries)) dates.get(id).push(date);
     return { dates, least: Math.min(...[...dates.values()].map((list) => list.length)) };
   };
   const byDate = (entries) => [...entries].sort((a, b) => toNumber(a.date) - toNumber(b.date));
-  const deal = (count) => {
+  const choices = () => {
     const entries = load();
     const { dates, least } = datesOf(entries);
-    let pool = window.DECK.filter(({ id }) => dates.get(id).length === least);
-    if (pool.length > 1) pool = pool.filter(({ id }) => id !== entries.at(-1)?.id);
-    for (let i = pool.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-    // Fehlen weniger als vier Karten, liegen sie mehrfach aus.
-    return Array.from({ length: count }, (_, i) => pool[i % pool.length]);
+    const pool = window.DECK.filter(({ id }) => dates.get(id).length === least);
+    return pool.length > 1 ? pool.filter(({ id }) => id !== entries.at(-1)?.id) : pool;
   };
 
   // Stand des Albums. Wer regelmäßig kommt (ab drei Karten), dem bietet die Seite App und Erinnerung an.
@@ -101,5 +95,5 @@ window.Days = (() => {
 
   const entries = () => byDate(load());
 
-  return { today, keep, deal, dateOf, album, toLink, fromLink, missing, add, erase, entries, valid, check, isUsable: () => usable };
+  return { today, keep, choices, dateOf, album, toLink, fromLink, missing, add, erase, entries, valid, check, isUsable: () => usable };
 })();
