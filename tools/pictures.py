@@ -45,6 +45,7 @@ def templates():
         num,draw,top=art[r['id']]
         save(f'cards/own/{r["id"]}.svg',card(num,'',with_own(MAIN[r['id']],draw,r['id'] in FREE,('x-h',) if r['id'] in HEADWEAR else ()),top,title=False))
     save('cards/own/preview.svg',card('','',with_own('calico',majors.preview,True),'<g/>',title=False))
+    save('cards/own/memorial.svg',card('','',with_own('calico',majors.memorial,True),'<g/>',title=False))
     save('cards/own/cat.svg',alone(with_own('calico',lambda:cat('sit','calico',0,0),True)))
     save('assets/own-cat.svg',alone(cat('sit','ginger',0,0)))
 

@@ -3,7 +3,7 @@
 // Startseite: Die erste Karte eines Tages ist die Karte des Tages, danach zieht man frei.
 // Freie und geteilte Karten stehen mit der eigenen Katze im Link. Die Tageskarte nicht, sonst zeigte ein Lesezeichen morgen noch die alte.
 (() => {
-  const { lang, dateWriter, fill } = window.Page;
+  const { lang, dateWriter, fill, setHash } = window.Page;
   const { attach, close } = window.Sharing;
   const { find, pickRandom, depict, writeCard, focusCard, shareCard, expect, setOpen, turnBacks, replayEarly } = window.Draw;
   const LABELS = {
@@ -45,8 +45,6 @@
   const prompt = document.getElementById('prompt');
   const toToday = [...document.querySelectorAll('.today')];
   const picks = [...deck.querySelectorAll('.pick')];
-  const languageLink = document.querySelector('header [hreflang]');
-  const languageUrl = languageLink.getAttribute('href');
   const longDate = dateWriter({ weekday: 'long', day: 'numeric', month: 'long' });
   let drawn = [];
   let latest = 0;
@@ -65,11 +63,6 @@
     const year = window.Years.yearOf(now);
     yearly.hidden = !window.Years.isSeason(now) || window.Years.get(year) !== null;
     yearly.querySelector('span').textContent = fill(yearly.dataset.text, { year });
-  };
-
-  const setHash = (hash) => {
-    history.replaceState(null, '', hash || location.pathname);
-    languageLink.href = languageUrl + hash;
   };
 
   // Was nur zur Karte des Tages gehört: Datum, Notiz, Stand des Albums, Belohnung

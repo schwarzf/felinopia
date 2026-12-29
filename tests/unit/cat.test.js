@@ -140,7 +140,7 @@ test('Jedes Muster, langes Fell und junge Katzen verändern jede Karte sichtbar'
   const { PATTERNS, render } = start().OwnCat;
   assert.deepEqual(plain(PATTERNS), ['plain', 'bib', 'tabby', 'tabbybib', 'spotted', 'marbled', 'patches', 'calico', 'tortie', 'mask']);
   const ids = readdirSync(new URL('../../site/cards/own/', import.meta.url)).map((file) => file.replace('.svg', '')).filter((id) => id !== 'cat');
-  assert.equal(ids.length, 79);
+  assert.equal(ids.length, 80);
   // Sichtbarer Teil: ohne die ausgeblendeten Ebenen
   const visible = (svg) => {
     const hidden = svg.match(/<style>([^{]*)\{display:none\}/)[1].split(',').map((name) => name.slice(1));

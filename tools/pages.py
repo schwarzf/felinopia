@@ -1,8 +1,8 @@
 """Vorlagen aller Seiten. Den Rahmen liefert layout.py, die Texte stehen in texts.py und legal.py."""
 import hashlib,html,re,shutil
-import app
+import app,memorial,quiz
 from deck import SITE,LANGS,rows,art,slug
-from layout import HOME_URL,OTHER,KEYS,EARLY,SOUND,up,write,folder,facedown,open_card,drawing,modes,more,invite,sharing,own_panel
+from layout import HOME_URL,OTHER,KEYS,EARLY,SOUND,up,write,folder,facedown,open_card,drawing,choice,modes,more,invite,sharing,own_panel
 from legal import PAGES
 from texts import T,HOME,CARD,SPREAD,YEAR,ALBUM,EDITOR,APP
 
@@ -233,13 +233,6 @@ def legal_pages(lang):
 
 def editor_page(lang):
     e=EDITOR[lang]; path=e['dir']+'/'; base=up(path)
-    def choice(key,options): return f'''
-        <fieldset class="{key}">
-          <legend>{e[key]}</legend>
-          <div class="options">'''+''.join(f'''
-            <label><input type="radio" name="{key}" value="{v}"><span>{label}</span></label>''' for v,label in options.items())+'''
-          </div>
-        </fieldset>'''
     extras=f'''
         <fieldset class="extras" id="extras">
           <legend>{e['extras']}</legend>
@@ -255,14 +248,15 @@ def editor_page(lang):
     <nav class="modes which" id="which" aria-label="{e['which']}" hidden><a href="#1">{e['first']}</a><a href="#2">{e['second']}</a></nav>
     <div class="studio" hidden>
       <div class="stage"><img id="preview" src="{base}cards/back.svg" alt="{e['preview']}" width="700" height="1200"></div>
-      <form id="editor" action="../" data-both="{base}{next(x['dir'] for x in SPREAD[lang]['layouts'] if any(kind=='second' for kind,_,_ in x['spots']))}/" method="get">{choice('coat',e['coats'])}{choice('pattern',e['patterns'])}{choice('hair',e['hairs'])}{choice('age',e['ages'])}{choice('eyes',e['eye'])}{extras}
+      <form id="editor" action="../" data-both="{base}{next(x['dir'] for x in SPREAD[lang]['layouts'] if any(kind=='second' for kind,_,_ in x['spots']))}/" method="get">{choice(lang,'coat','coats')}{choice(lang,'pattern','patterns')}{choice(lang,'hair','hairs')}{choice(lang,'age','ages')}{choice(lang,'eyes','eye')}{extras}
         <label class="name" for="name">{e['name']}</label>
         <input type="text" id="name" name="name" maxlength="16" autocomplete="off" spellcheck="false">
         <p class="actions"><button type="submit">{e['draw']}</button> <button type="button" id="clear" hidden>{e['clear']}</button></p>
         <p class="hint" id="status" role="status"></p>
         <p class="hint">{e['hint']}</p>
       </form>
-    </div>''',('deck.js','cat.js','days.js','page.js','rewards.js','editor.js'),data)
+    </div>
+    <p class="remember">{e['remember'][0]} <a href="{base}{memorial.MEMORIAL[lang]['dir']}/">{e['remember'][1]}</a></p>''',('deck.js','cat.js','days.js','page.js','rewards.js','chooser.js','editor.js'),data)
 
 def app_page(lang):
     a=APP[lang]; path=a['dir']+'/'
@@ -304,7 +298,7 @@ def app_page(lang):
     </article>''',('deck.js','days.js','years.js','notes.js','page.js','backup.js','app.js'))
 
 def sitemap():
-    urls=['','en/']+[url for l in LANGS for url in (*(f'{d}/' for d in (*(x['dir'] for x in SPREAD[l]['layouts']),YEAR[l]['dir'],EDITOR[l]['dir'],APP[l]['dir'],ALBUM[l]['dir'],T[l]['dir'],*(p[0] for p in PAGES[l]))),*(folder(r,l) for r in rows))]
+    urls=['','en/']+[url for l in LANGS for url in (*(f'{d}/' for d in (*(x['dir'] for x in SPREAD[l]['layouts']),YEAR[l]['dir'],quiz.QUIZ[l]['dir'],memorial.MEMORIAL[l]['dir'],EDITOR[l]['dir'],APP[l]['dir'],ALBUM[l]['dir'],T[l]['dir'],*(p[0] for p in PAGES[l]))),*(folder(r,l) for r in rows))]
     (SITE/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{HOME_URL}{u}</loc></url>\n' for u in urls)+'</urlset>\n',encoding='utf-8')
 
 def stamp():
@@ -323,10 +317,12 @@ def build():
         home_page(lang)
         for number in range(len(SPREAD[lang]['layouts'])): spread_page(lang,number)
         year_page(lang)
+        quiz.page(lang)
         overview_page(lang)
         album_page(lang)
         for i in range(len(rows)): card_page(i,lang)
         editor_page(lang)
+        memorial.page(lang)
         app_page(lang)
         app.manifest(lang)
         app.reminders(lang,HOME_URL+('en/' if lang=='en' else ''))

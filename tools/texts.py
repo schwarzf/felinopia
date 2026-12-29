@@ -27,8 +27,8 @@ CARD={
 MODES={'de':('Legung',(('','Eine Karte'),('drei-karten/','Drei Karten'),('du-und-deine-katze/','Du & Katze'))),'en':('Spread',(('en/','One card'),('en/three-cards/','Three cards'),('en/you-and-your-cat/','You & cat')))}
 # Weitere Seiten zum Ziehen, die nicht im Umschalter stehen: Ordner, Name und ein Satz dazu
 MORE={
- 'de':('Noch mehr Karten',(('keltisches-kreuz/','Keltisches Kreuz','Zehn Karten für eine große Frage.'),('zwei-katzen/','Zwei Katzen','Wie kommen die beiden miteinander aus?'),('jahreskarte/','Jahreskarte','Eine Karte für das ganze Jahr.'))),
- 'en':('More cards',(('en/celtic-cross/','Celtic Cross','Ten cards for a big question.'),('en/two-cats/','Two cats','How do the two get along?'),('en/year-card/','Card of the year','One card for the whole year.'))),
+ 'de':('Noch mehr Karten',(('quiz/','Welche Karte ist deine Katze?','Sechs Fragen, eine Antwort.'),('keltisches-kreuz/','Keltisches Kreuz','Zehn Karten für eine große Frage.'),('zwei-katzen/','Zwei Katzen','Wie kommen die beiden miteinander aus?'),('jahreskarte/','Jahreskarte','Eine Karte für das ganze Jahr.'))),
+ 'en':('More cards',(('en/quiz/','Which card is your cat?','Six questions, one answer.'),('en/celtic-cross/','Celtic Cross','Ten cards for a big question.'),('en/two-cats/','Two cats','How do the two get along?'),('en/year-card/','Card of the year','One card for the whole year.'))),
 }
 # Legungen. Platz „own“: Karte mit der eigenen Katze. „you“: ohne sie. „cat“ und „second“: Der Platz trägt den Namen der ersten oder zweiten Katze und einen Text über Katzen. „both“: Text über zwei Katzen.
 # together: Text unter den Karten nach der Gruppe, die überwiegt (mixed: keine), oder nach der Gruppe der letzten Karte.
@@ -91,14 +91,14 @@ EDITOR={
   'hair':'Felllänge','hairs':dict(short='Kurzhaar',long='Langhaar'),'age':'Alter','ages':dict(adult='Erwachsen',kitten='Kätzchen'),
   'eyes':'Augen','eye':dict(green='Grün',yellow='Gelb',copper='Kupfer',blue='Blau',odd='Zwei Farben'),
   'extras':'Belohnungen','extras_about':'Mit jeder neuen Karte des Tages kommst du der nächsten näher.','from':'ab {} Karten','extra':dict(scarf=('Halstuch',7),hat=('Zauberhut',30),gold=('Goldene Rückseite',78)),
-  'name':'Name','draw':'Karte ziehen','draw-named':'Mit {name} ziehen','clear':'Katze löschen','cleared':'Deine Katze ist gelöscht.','blocked':'Dein Browser erlaubt das Speichern nicht. Deine Katze kann deshalb nicht auf die Karten.','failed':'Die Vorschau lädt gerade nicht. Prüf deine Internetverbindung und wähle noch einmal.','hint':'Deine Katze wird nur in diesem Browser gespeichert. Wenn du eine Karte teilst, stehen Aussehen und Name im Link.'},
+  'name':'Name','draw':'Karte ziehen','draw-named':'Mit {name} ziehen','clear':'Katze löschen','cleared':'Deine Katze ist gelöscht.','blocked':'Dein Browser erlaubt das Speichern nicht. Deine Katze kann deshalb nicht auf die Karten.','failed':'Die Vorschau lädt gerade nicht. Prüf deine Internetverbindung und wähle noch einmal.','hint':'Deine Katze wird nur in diesem Browser gespeichert. Wenn du eine Karte teilst, stehen Aussehen und Name im Link.','remember':('Deine Katze lebt nicht mehr?','Erinnerungskarte gestalten')},
  'en':{'dir':'en/my-cat','title':'Your cat as a tarot card: Cat Tarot','h':'Your cat in the tarot','lead':'Put your cat together. It will then play the leading role on the cards.','which':'Which cat?','first':'First cat','second':'Second cat','draw-both':'Draw for both cats','noscript':'This page needs JavaScript to create your cat.','preview':'Preview of your cat',
   'coat':'Coat','coats':dict(ginger='Ginger',cream='Cream',brown='Brown',grey='Grey',black='Black',white='White'),
   'pattern':'Pattern','patterns':dict(plain='Plain',bib='White chest',tabby='Tabby',tabbybib='Tabby and white',spotted='Spotted',marbled='Marbled',patches='Patches',calico='Calico',tortie='Tortoise&shy;shell',mask='Dark face'),
   'hair':'Coat length','hairs':dict(short='Short',long='Long'),'age':'Age','ages':dict(adult='Adult',kitten='Kitten'),
   'eyes':'Eyes','eye':dict(green='Green',yellow='Yellow',copper='Copper',blue='Blue',odd='Two colours'),
   'extras':'Rewards','extras_about':'Every new card of the day brings you closer to the next one.','from':'from {} cards','extra':dict(scarf=('Scarf',7),hat=('Wizard hat',30),gold=('Golden card back',78)),
-  'name':'Name','draw':'Draw a card','draw-named':'Draw with {name}','clear':'Delete cat','cleared':'Your cat has been deleted.','blocked':'Your browser does not allow saving, so your cat cannot appear on the cards.','failed':'The preview is not loading. Check your internet connection and choose again.','hint':'Your cat is stored in this browser only. If you share a card, its looks and name are part of the link.'},
+  'name':'Name','draw':'Draw a card','draw-named':'Draw with {name}','clear':'Delete cat','cleared':'Your cat has been deleted.','blocked':'Your browser does not allow saving, so your cat cannot appear on the cards.','failed':'The preview is not loading. Check your internet connection and choose again.','hint':'Your cat is stored in this browser only. If you share a card, its looks and name are part of the link.','remember':('Has your cat passed away?','Create a memorial card')},
 }
 
 # App auf dem Startbildschirm und tägliche Erinnerung

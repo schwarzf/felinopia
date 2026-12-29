@@ -18,9 +18,10 @@ def menu(lang,path):
         for target,name in ((home,t['draw']),(ALBUM[lang]['dir']+'/',ALBUM[lang]['nav']),(cards,t['h'])))
     return f'<nav class="menu" aria-label="{t["menu"]}">{links}</nav>'
 
-def write(lang,path,other,title,description,main,scripts=('page.js',),data='',preview='katzentarot'):
-    """Schreibt eine Seite mit gemeinsamem Kopf und Fuß. Pfade enden mit /, die deutsche Startseite ist leer."""
+def write(lang,path,other,title,description,main,scripts=('page.js',),data='',preview='katzentarot',foot=None):
+    """Schreibt eine Seite mit gemeinsamem Kopf und Fuß. Pfade enden mit /, die deutsche Startseite ist leer. foot ersetzt den Satz im Fuß."""
     t=T[lang]; base=up(path)
+    foot=f'<p>{t["foot"]}</p>' if foot is None else foot
     de,en=(path,other) if lang=='de' else (other,path)
     scripts=''.join(f'  <script src="{base}assets/{s}" defer></script>\n' for s in scripts)
     out=SITE/path; out.mkdir(parents=True,exist_ok=True)
@@ -60,7 +61,7 @@ def write(lang,path,other,title,description,main,scripts=('page.js',),data='',pr
   <main>
 {main}
   </main>
-  <footer><p>{t['foot']}</p><p><a href="{base}{PAGES[lang][0][0]}/">{t['imprint']}</a> <a href="{base}{PAGES[lang][1][0]}/">{t['privacy']}</a></p></footer>
+  <footer>{foot}<p><a href="{base}{PAGES[lang][0][0]}/">{t['imprint']}</a> <a href="{base}{PAGES[lang][1][0]}/">{t['privacy']}</a></p></footer>
 </body>
 </html>
 ''',encoding='utf-8')
@@ -72,6 +73,16 @@ def drawing(*own):
     """Skripte einer Seite, auf der man Karten zieht. Zuletzt steht das Skript der Seite selbst."""
     *extra,page=own
     return ('deck.js','cat.js','days.js',*extra,'sound.js','page.js','picture.js','share.js','occasions.js','rewards.js','draw.js',page)
+def choice(lang,key,options):
+    """Auswahl für das Aussehen der eigenen Katze, zum Beispiel ihr Fell"""
+    e=EDITOR[lang]
+    return f'''
+        <fieldset class="{key}">
+          <legend>{e[key]}</legend>
+          <div class="options">'''+''.join(f'''
+            <label><input type="radio" name="{key}" value="{v}"><span>{label}</span></label>''' for v,label in e[options].items())+'''
+          </div>
+        </fieldset>'''
 def modes(lang,path):
     """Umschalter zwischen Startseite und Legungen, path ist die Seite, auf der er steht"""
     label,pages=MODES[lang]

@@ -13,7 +13,7 @@ const code = Object.fromEntries(readdirSync(new URL('assets/', site)).filter((fi
 const language = (page) => (page.startsWith('en/') ? 'en' : 'de');
 
 test('Alle Seiten sind da und stehen in der Sitemap', () => {
-  assert.equal(pages.length, 24 + 2 * 78);
+  assert.equal(pages.length, 28 + 2 * 78);
   const listed = [...readFileSync(new URL('sitemap.xml', site), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].replace(HOME, ''));
   assert.deepEqual(listed.sort(), [...pages].sort());
 });
@@ -50,7 +50,7 @@ test('Alle Seiten laden Programm und Gestaltung mit dem Stempel des aktuellen In
 
 // Die Skripte bauen aufeinander auf. Fehlt eines oder kommt es zu spät, bleibt die Seite stehen.
 test('Jede Seite lädt ihre Skripte vollständig und in der richtigen Reihenfolge', () => {
-  const offers = { DECK: 'deck.js', OwnCat: 'cat.js', Days: 'days.js', Notes: 'notes.js', Backup: 'backup.js', Meow: 'sound.js', Rewards: 'rewards.js', Occasions: 'occasions.js', Years: 'years.js', Page: 'page.js', Picture: 'picture.js', Sharing: 'share.js', Draw: 'draw.js' };
+  const offers = { DECK: 'deck.js', OwnCat: 'cat.js', Days: 'days.js', Notes: 'notes.js', Backup: 'backup.js', Meow: 'sound.js', Rewards: 'rewards.js', Occasions: 'occasions.js', Years: 'years.js', Match: 'match.js', Chooser: 'chooser.js', Page: 'page.js', Picture: 'picture.js', Sharing: 'share.js', Draw: 'draw.js' };
   const used = new Set();
   for (const page of pages) {
     const scripts = [...html[page].matchAll(/<script src="[^"]*assets\/([\w-]+\.js)/g)].map((match) => match[1]);
@@ -165,7 +165,7 @@ test('Jede Seite zeigt dasselbe Menü und markiert den passenden Bereich', () =>
     const [draw, album, cards] = sections[language(page)];
     if (page === album) return album;
     if (page.startsWith(cards)) return cards;
-    return html[page].includes('class="modes"') || /jahreskarte|year-card/.test(page) ? draw : null;
+    return html[page].includes('class="modes"') || /jahreskarte|year-card|quiz/.test(page) ? draw : null;
   };
   for (const page of pages) {
     const [menu] = /<nav class="menu".*?<\/nav>/s.exec(html[page]) ?? assert.fail(`${page}: kein Menü`);

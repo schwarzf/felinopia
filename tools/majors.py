@@ -1,4 +1,5 @@
 """Die 22 großen Arkana."""
+import math
 from kit import *
 
 def sonne():
@@ -227,6 +228,12 @@ MAJORS=[('00-narr','0',fool),('01-magier','I',magier),('02-hohepriesterin','II',
 
 # Fell der Hauptkatze: Sie wird durch die eigene Katze ersetzt.
 MAIN=dict(zip((f for f,_,_ in MAJORS),'calico black white ginger grey siamese ginger grey white grey ginger brown cream black white black grey white moon ginger black calico'.split()))
+def memorial():
+    """Erinnerungskarte: eine schlafende Katze unter einem hellen Stern"""
+    o=night(77,46,620)+''.join(ci(350,300,r,C,'none',0).replace('/>',' opacity=".07"/>') for r in (150,110,72))+star(350,300,92,'#f3e2b8',4,.13)+star(350,300,44,C,4,.2,math.pi/4)
+    o+=hills(770,'#1f3a4a',34,10)+hills(850,'#284a4c',26,-8)
+    o+=''.join(flower(x,y,'#f3e6c8',h,.62) for x,y,h in ((104,884,64),(150,922,54),(560,926,56),(604,884,66)))
+    return o+el(350,962,214,20,'#1a3338','none',0)+cat('sleep','calico',344,962,1.36)
 def preview():
     o=rays('#d5e3df','#c6d9d5',350,560)+ci(350,560,226,'#f3e2b8',I,4)+ci(350,560,206,'none',G,3)+''.join(star(x,y,18) for x,y in((120,330),(580,330),(170,220),(530,220),(96,560),(604,560)))
     return o+el(350,944,250,46,'#b8505a',I,5)+el(350,930,224,34,'#c9696f',I,4)+cat('sit','calico',350,936,1.34)

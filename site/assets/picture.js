@@ -76,7 +76,8 @@ window.Picture = (() => {
     }
   };
 
-  const paint = async ({ cards, text, cats }, format) => {
+  // title ersetzt den Namen der Website, dann steht auch ihre Adresse nicht auf dem Bild.
+  const paint = async ({ cards, text, cats, title }, format) => {
     const { height, top, bottom } = FORMATS[format];
     const [pictures] = await Promise.all([Promise.all(cards.map((card) => pictureOf(card, cats))), document.fonts.load('58px Federo').catch(() => {})]);
     const canvas = Object.assign(document.createElement('canvas'), { width: WIDTH, height });
@@ -88,8 +89,8 @@ window.Picture = (() => {
       pen.fillStyle = color;
       pen.fillText(words, x, y, maxWidth);
     };
-    write(SITE_NAME, WIDTH / 2, top + 58, 68, GOLD);
-    write(ADDRESS, WIDTH / 2, bottom, 38, GOLD);
+    write(title ?? SITE_NAME, WIDTH / 2, top + 58, 68, GOLD);
+    if (!title) write(ADDRESS, WIDTH / 2, bottom, 38, GOLD);
 
     // Karten, Beschriftung und Text sitzen zusammen in der Mitte zwischen Titel und Adresse.
     const { size, lines } = layText(pen, text, 880);

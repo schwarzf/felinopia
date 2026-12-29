@@ -1,6 +1,6 @@
 # Backlog
 
-Ideen, damit Besucher regelmäßig wiederkommen. Die Punkte 1 bis 11 sind umgesetzt. Die Reihenfolge ist die vorgeschlagene Reihenfolge der Umsetzung.
+Ideen, damit Besucher regelmäßig wiederkommen. Alle dreizehn Punkte sind umgesetzt. Die Reihenfolge ist die vorgeschlagene Reihenfolge der Umsetzung.
 
 ## Ausgangslage
 
@@ -168,6 +168,14 @@ Heute teilt der Knopf nur einen Link ohne Bild. In sozialen Medien zählt aber d
 ## 11. Zwei Katzen, eine Legung
 
 **Umgesetzt am 29. Dezember 2026** unter `/zwei-katzen/` und `/en/two-cats/`. Eine Karte für jede Katze und eine für beide zusammen. Die zweite Katze steht im Eintrag `cat-2`.
+
+## 12. Quiz „Welche Karte ist deine Katze?“
+
+**Umgesetzt am 29. Dezember 2026** unter `/quiz/` und `/en/quiz/`. Sechs Fragen, 21 mögliche Karten, „Der Tod“ ist nicht dabei. Im Link zum Teilen steht nur das Ergebnis.
+
+## 13. Erinnerungskarte
+
+**Umgesetzt am 29. Dezember 2026** unter `/erinnerung/` und `/en/memorial/`. Eine ruhige Karte für eine verstorbene Katze, als Bild zum Speichern oder Teilen. Darunter steht ein Hilfsangebot, dessen Nummer hin und wieder geprüft werden sollte.
 
 ## Gilt für alle Punkte
 

@@ -50,7 +50,7 @@ body {
 }
 header, main, footer { width: min(100% - 2.5rem, 62rem); margin-inline: auto; }
 header { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .5rem; padding-block: .75rem; }
-header a, button#theme, button#sound, .actions button, .actions a, #prompt button, .own a, #editor button {
+header a, button#theme, button#sound, .actions button, .actions a, #prompt button, .own a, #editor button, .answers button {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
@@ -165,8 +165,8 @@ main > .yearly { margin: 1.5rem 0 0; text-align: center; }
 .text h3, article .text h2 { margin: 2rem 0 .4rem; font-size: 1.4rem; }
 .text h3 + p, article .text h2 + p { margin: 0; }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0; }
-.actions button, .actions a, #prompt button, .own a, #editor button { border: 1.5px solid var(--line); text-decoration: none; }
-.actions button:hover, .actions a:hover, #prompt button:hover, .own a:hover, #editor button:hover { background: var(--ink); color: var(--ground); }
+.actions button, .actions a, #prompt button, .own a, #editor button, .answers button { border: 1.5px solid var(--line); text-decoration: none; }
+.actions button:hover, .actions a:hover, #prompt button:hover, .own a:hover, #editor button:hover, .answers button:hover { background: var(--ink); color: var(--ground); }
 #sharing { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem 1.5rem; max-width: 54rem; margin: 1.25rem auto 0; padding: 1.25rem; border: 1.5px solid var(--line); border-radius: .8rem; }
 #sharing img { border-radius: .4rem; box-shadow: 0 .3rem 1rem rgb(0 0 0 / .3); }
 #sharing img { max-width: 13rem; margin-inline: auto; }
@@ -189,6 +189,30 @@ main > .yearly { margin: 1.5rem 0 0; text-align: center; }
 #platforms a { display: inline-block; padding: .5rem .35rem; color: var(--ink); text-decoration-color: var(--line); text-underline-offset: .3em; }
 #platforms a:hover { color: var(--accent); }
 #sharing .hint:empty { display: none; }
+#keepsake { min-width: 0; }
+#keepsake fieldset { min-width: 0; margin: 0 0 2.25rem; padding: 0; border: 0; }
+#keepsake legend, #keepsake .name { display: block; margin-bottom: .75rem; padding: 0; font-family: Federo, Georgia, serif; font-size: 1.5rem; line-height: 1.2; }
+#keepsake .name { margin-top: 1.5rem; }
+#keepsake .name:first-child { margin-top: 0; }
+#keepsake .name small { color: var(--soft); font: 1rem Georgia, "Times New Roman", serif; }
+.words label { display: flex; align-items: center; gap: .75rem; min-height: 2.75rem; line-height: 1.35; cursor: pointer; }
+.words input[type=radio] { flex: none; width: 1.3rem; height: 1.3rem; margin: 0; accent-color: var(--accent); }
+#keepsake .words { margin-top: 1.5rem; }
+#keepsake .words .name { margin-top: 0; }
+#keepsake .waiting { border-style: dashed; }
+.memorial .stage img { width: auto; max-width: 100%; height: auto; max-height: 38vh; margin: 0 auto; border-radius: .5rem; }
+@media (min-width: 45rem) { .memorial { grid-template-columns: clamp(16rem, 34vw, 24rem) minmax(0, 30rem); } .memorial .stage img { max-height: 90vh; } }
+.comfort { max-width: 34rem; margin: 3rem auto 0; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--soft); }
+.comfort a, .remember a { color: var(--ink); text-decoration-color: var(--line); text-underline-offset: .3em; }
+.remember { max-width: 34rem; margin: 2.5rem auto 0; color: var(--soft); text-align: center; }
+.ask { max-width: 34rem; margin: 0 auto; }
+.ask h2 { text-wrap: balance; }
+.answers { display: grid; gap: .75rem; margin-top: 1.25rem; }
+.answers button { justify-content: flex-start; width: 100%; min-height: 3.5rem; padding: .75rem 1.1rem; font-size: 1.125rem; line-height: 1.35; text-align: left; }
+#quiz { scroll-margin-top: 1rem; }
+#quiz .actions { max-width: 34rem; margin: 1.25rem auto 0; }
+#quiz .actions[hidden] { display: none; }
+.verdict { margin-top: .75rem; }
 .own { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: center; gap: 1.5rem; max-width: 34rem; margin: 3rem auto 0; padding: 1.25rem 1.5rem; border: 1.5px solid var(--line); border-radius: .8rem; }
 .own + .own { margin-top: 1rem; }
 .others { max-width: 34rem; margin: 2.5rem auto 0; }

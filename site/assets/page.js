@@ -101,6 +101,14 @@ window.Page = (() => {
     if (button.parentElement.nextElementSibling?.matches('.link')) button.parentElement.nextElementSibling.remove();
   };
 
+  // Schreibt Karten und Katze hinter die Adresse, auch in den Link zur anderen Sprache. Leer: nichts davon.
+  const languageLink = document.querySelector('header [hreflang]');
+  const languageUrl = languageLink.getAttribute('href');
+  const setHash = (hash) => {
+    history.replaceState(null, '', hash || location.pathname);
+    languageLink.href = languageUrl + hash;
+  };
+
   // Felder für die eigenen Katzen: zeigen, welche gespeichert ist.
   const describeCat = async (own) => {
     const isSecond = own.dataset.slot === '1';
@@ -116,5 +124,5 @@ window.Page = (() => {
   // Als App auf dem Startbildschirm geöffnet? Safari meldet das auf iPhone und iPad auf eigene Art.
   const isApp = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 
-  return { lang, base, home, cardUrl, suitOf, dateWriter, fill, titleWithCat, enableShare, copyLink, hideLink, isApp };
+  return { lang, base, home, cardUrl, suitOf, dateWriter, fill, titleWithCat, enableShare, copyLink, hideLink, setHash, isApp };
 })();

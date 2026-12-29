@@ -3,7 +3,7 @@
 // Legungen: Jeder Platz hat eine eigene Bedeutung. Im Link stehen die Karten, durch Kommas getrennt.
 // data-owner am Platz ist die Nummer der eigenen Katze, die dort zu sehen ist. Mit data-named trägt der Platz auch ihren Namen.
 (() => {
-  const { lang, home, suitOf } = window.Page;
+  const { lang, home, suitOf, setHash } = window.Page;
   const { attach, close } = window.Sharing;
   const { find, pickRandom, depict, writeCard, expect, backUrl, replayEarly } = window.Draw;
   const spread = document.getElementById('spread');
@@ -12,8 +12,6 @@
   const texts = [...spread.querySelectorAll('.readings section')];
   const summary = spread.querySelector('.sum');
   const actions = spread.querySelector('.actions');
-  const languageLink = document.querySelector('header [hreflang]');
-  const languageUrl = languageLink.getAttribute('href');
   const facedown = spots.map((spot) => spot.querySelector('.pick'));
   const { dataset: together } = summary;
   const labels = spots.map((spot) => spot.querySelector('.spot-name').textContent);
@@ -42,12 +40,10 @@
   };
 
   const finish = () => {
-    const hash = toHash(drawn.map(({ id }) => id).join(), ...cats);
     summary.querySelector('p').textContent = summarise();
     summary.hidden = false;
     actions.hidden = false;
-    history.replaceState(null, '', hash);
-    languageLink.href = languageUrl + hash;
+    setHash(toHash(drawn.map(({ id }) => id).join(), ...cats));
   };
 
   const turn = async (index) => {
@@ -86,8 +82,7 @@
     namePlaces();
     drawn = pickRandom(spots.length);
     expect(drawn);
-    history.replaceState(null, '', location.pathname);
-    languageLink.href = languageUrl;
+    setHash('');
   };
 
   // Eine Katze aus einem geteilten Link wird nur gezeigt, nicht gespeichert.
