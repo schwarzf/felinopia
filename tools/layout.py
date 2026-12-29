@@ -2,16 +2,25 @@
 import html
 from deck import SITE,slug
 from legal import PAGES
-from texts import T,MODES,CARD,SHARE,ALBUM,EDITOR,APP
+from texts import T,MODES,CARD,SHARE,YEAR,ALBUM,EDITOR,APP
 
 HOME_URL='https://schwarzf.github.io/katzentarot/'
 OTHER={'de':'en','en':'de'}
 KEYS=(None,'staebe','kelche','schwerter','muenzen') # Reihenfolge der Gruppen in T, None steht für die großen Arkana
 def up(path): return '../'*path.count('/')
 
-def write(lang,path,other,title,description,main,scripts=('page.js',),data='',nav=None,preview='katzentarot'):
+def menu(lang,path):
+    """Hauptmenü. Markiert ist die Seite selbst oder der Bereich, zu dem sie gehört."""
+    t=T[lang]; home='en/' if lang=='en' else ''; cards=t['dir']+'/'
+    drawing_pages=(*(page for page,_ in MODES[lang][1]),YEAR[lang]['dir']+'/')
+    area=home if path in drawing_pages else cards if path.startswith(cards) else path
+    links=''.join(f'''<a href="{up(path)+target or './'}"{f' aria-current="{"page" if target==path else "true"}"' if target==area else ''}>{name}</a>'''
+        for target,name in ((home,t['draw']),(ALBUM[lang]['dir']+'/',ALBUM[lang]['nav']),(cards,t['h'])))
+    return f'<nav class="menu" aria-label="{t["menu"]}">{links}</nav>'
+
+def write(lang,path,other,title,description,main,scripts=('page.js',),data='',preview='katzentarot'):
     """Schreibt eine Seite mit gemeinsamem Kopf und Fuß. Pfade enden mit /, die deutsche Startseite ist leer."""
-    t=T[lang]; base=up(path); home=base+('en/' if lang=='en' else '')
+    t=T[lang]; base=up(path)
     de,en=(path,other) if lang=='de' else (other,path)
     scripts=''.join(f'  <script src="{base}assets/{s}" defer></script>\n' for s in scripts)
     out=SITE/path; out.mkdir(parents=True,exist_ok=True)
@@ -44,14 +53,14 @@ def write(lang,path,other,title,description,main,scripts=('page.js',),data='',na
 {scripts}</head>
 <body data-base="{base}"{data}>
   <header>
-    <a class="nav" href="{nav[0] if nav else home}">{nav[1] if nav else t['draw']}</a>
-    <a href="{base}{other}" lang="{t['other_lang']}" hreflang="{t['other_lang']}">{t['other_name']}</a>
+    {menu(lang,path)}
+    <a href="{base}{other}" lang="{t['other_lang']}" hreflang="{t['other_lang']}" aria-label="{t['other_name']}"><span>{t['other_name']}</span></a>
     <button id="theme" type="button" hidden></button>
   </header>
   <main>
 {main}
   </main>
-  <footer><p>{t['foot']}</p><p><a href="{base}{t['dir']}/">{t['h']}</a> <a href="{base}{ALBUM[lang]['dir']}/">{ALBUM[lang]['nav']}</a></p><p><a href="{base}{PAGES[lang][0][0]}/">{t['imprint']}</a> <a href="{base}{PAGES[lang][1][0]}/">{t['privacy']}</a></p></footer>
+  <footer><p>{t['foot']}</p><p><a href="{base}{PAGES[lang][0][0]}/">{t['imprint']}</a> <a href="{base}{PAGES[lang][1][0]}/">{t['privacy']}</a></p></footer>
 </body>
 </html>
 ''',encoding='utf-8')

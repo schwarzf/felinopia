@@ -37,7 +37,7 @@ test('Eigene Katze: gestalten, ziehen, löschen', async (t) => {
 test('Die Katze gilt auch, wenn man den Editor über das Menü verlässt', async (t) => {
   const { page } = await open(t, 'meine-katze/');
   await page.check('[value=grey]');
-  await page.click('header .nav');
+  await page.click('.menu a:first-child');
   await page.waitForURL(home);
   await drawFreely(page);
   assert.match(page.url(), /&cat=grey\.tabby\.green$/);

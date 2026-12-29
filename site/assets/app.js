@@ -3,18 +3,21 @@
 // Anleitung für den Startbildschirm und tägliche Erinnerung.
 (() => {
   const { home, copyLink, isApp } = window.Page;
-  const { album, toLink } = window.Days;
+  const { isEmpty, toLink, saveFile } = window.Backup;
   const find = (selector) => document.querySelector(selector);
 
   find('#setup').hidden = isApp;
   find('#inside').hidden = !isApp;
 
-  // Ohne Album gibt es nichts mitzunehmen.
-  const hasAlbum = album().owned.size > 0;
-  for (const step of document.querySelectorAll('.filled')) step.hidden = !hasAlbum;
+  // Ohne Album gibt es nichts mitzunehmen. Passt es nicht in einen Link, zieht es als Datei um.
+  const link = toLink();
+  for (const step of document.querySelectorAll('.filled')) step.hidden = isEmpty();
+  if (link) find('#by-file').hidden = true;
+  else find('#by-link').hidden = true;
+  find('#take-file').addEventListener('click', saveFile);
   const take = find('#take');
   take.addEventListener('click', () => {
-    copyLink(take, { url: new URL(`${home}album/${toLink()}`, location.href).href });
+    copyLink(take, { url: new URL(`${home}album/${link}`, location.href).href });
   });
 
   // Chrome und Edge können die App auf Knopfdruck installieren und melden sich dafür.

@@ -94,14 +94,14 @@ test('Ältere Notizen lassen sich im Tagebuch schreiben und ändern', async (t) 
   assert.deepEqual(problems, []);
 });
 
-test('Das Tagebuch zieht als lesbare Datei auf ein anderes Gerät um', async (t) => {
+test('Album und Tagebuch ziehen als lesbare Datei auf ein anderes Gerät um', async (t) => {
   const old = await openAt(t, '2027-01-27T08:00:00+01:00', 'album/');
   await collect(old.page, IDS.slice(0, 3));
   await write(old.page, { '2027-01-05': 'Erster Tag', '2027-01-07': 'Zeile 1\nZeile 2 – „ä“' });
   await old.page.reload();
   await old.page.click('#backup summary');
-  const [download] = await Promise.all([old.page.waitForEvent('download'), old.page.click('#save-diary')]);
-  assert.equal(download.suggestedFilename(), 'katzentarot-tagebuch-2027-01-27.txt');
+  const [download] = await Promise.all([old.page.waitForEvent('download'), old.page.click('#save-file')]);
+  assert.equal(download.suggestedFilename(), 'katzentarot-sicherung-2027-01-27.txt');
   const text = readFileSync(await download.path(), 'utf8');
   assert.match(text, /5\. Januar 2027: Der Narr\nErster Tag\n/, 'auch ohne die Website lesbar');
 
@@ -112,35 +112,93 @@ test('Das Tagebuch zieht als lesbare Datei auf ein anderes Gerät um', async (t)
   await page.click('#backup summary');
   const status = page.locator('#backup [role=status]');
   for (const broken of ['', 'hallo', text.slice(0, -20), text.replace('Erster', 'Letzter').replace('Erster', 'Letzter'), '#tagebuch-1-0-{}']) {
-    await page.setInputFiles('#open-diary', file(broken));
+    await page.setInputFiles('#open-file', file(broken));
     await page.waitForFunction(() => document.querySelector('#backup [role=status]').textContent.includes('cannot be read'));
     assert.deepEqual(await notes(page), { '2027-01-05': 'My own note' });
     await page.evaluate(() => { document.querySelector('#backup [role=status]').textContent = ''; });
   }
-  await page.setInputFiles('#open-diary', file(text));
-  await page.waitForFunction(() => document.querySelector('#backup [role=status]').textContent.includes('added'));
+  await page.setInputFiles('#open-file', file(text));
+  await page.waitForFunction(() => document.querySelector('#backup [role=status]').textContent.includes('Added: 2 cards and 2 notes'));
   assert.equal((await album(page)).length, 4);
   const merged = await notes(page);
   assert.equal(merged['2027-01-07'], 'Zeile 1\nZeile 2 – „ä“');
   assert.equal(merged['2027-01-05'], 'My own note\n\nErster Tag', 'beide Notizen bleiben');
   assert.match(await page.locator('#album').innerText(), /4 of 78/);
-  await page.setInputFiles('#open-diary', file(text));
+  await page.setInputFiles('#open-file', file(text));
   await page.waitForFunction(() => document.querySelector('#backup [role=status]').textContent.includes('already'));
   assert.deepEqual(await notes(page), merged, 'zweimal laden verdoppelt nichts');
   assert.equal(await status.isVisible(), true);
   assert.deepEqual([...old.problems, ...problems], []);
 });
 
-test('Am Handy geht die Tagebuch-Datei über das Teilen-Menü', async (t) => {
+test('Der Sicherungslink nimmt auch Notizen und Jahreskarten mit', async (t) => {
+  const old = await openAt(t, '2027-01-27T08:00:00+01:00', 'album/', { viewport: { width: 320, height: 740 } });
+  await collect(old.page, IDS.slice(0, 3));
+  await old.page.evaluate(() => localStorage.setItem('katzentarot-jahreskarten', '{"2027":"19-sonne"}'));
+  await old.page.reload();
+  await old.page.click('#backup summary');
+  assert.equal(await old.page.locator('#private').isVisible(), false, 'ohne Notizen kein Hinweis');
+  await old.page.locator('#diary li button').first().click();
+  await old.page.locator('#diary textarea').fill('Tierarzt – „tapfer“ 🐈');
+  await old.page.locator('#diary li button').first().click();
+  assert.match(await old.page.locator('#private').innerText(), /nur dir selbst/);
+  await axeClean(old.page, 'Sicherung');
+  assert.ok(await overflow(old.page) <= 0);
+  await fakeShare(old.page, { share: 'ok' });
+  await old.page.click('#save');
+  const [[, link]] = await calls(old.page);
+  assert.match(link, /\/album\/#album=2-/);
+
+  const { page, problems } = await openAt(t, '2027-01-27T08:00:00+01:00');
+  await page.goto(link);
+  assert.match(await page.locator('#restore').innerText(), /3 Karten, eine Notiz und eine Jahreskarte/);
+  assert.equal(await notes(page), null, 'erst nach der Rückfrage');
+  await page.click('#restore .yes');
+  assert.deepEqual(await notes(page), { '2027-01-07': 'Tierarzt – „tapfer“ 🐈' });
+  assert.match(await page.locator('#diary').innerText(), /„tapfer“ 🐈/);
+  assert.equal(await page.locator('#years li').count(), 1);
+  assert.deepEqual([...old.problems, ...problems], []);
+});
+
+test('Ist das Tagebuch zu lang für einen Link, gibt es nur die Datei', async (t) => {
+  const { page, problems } = await openAt(t, '2027-01-27T08:00:00+01:00', 'album/');
+  await collect(page, IDS.slice(0, 3));
+  await page.reload();
+  await page.click('#backup summary');
+  assert.equal(await page.locator('#save').isVisible(), true);
+  assert.equal(await page.locator('#too-long').isVisible(), false);
+  const button = page.locator('#diary li button').first();
+  await button.click();
+  await page.locator('#diary textarea').fill('Miau '.repeat(400));
+  await button.click();
+  assert.equal(await page.locator('#save').isVisible(), false);
+  assert.match(await page.locator('#too-long').innerText(), /als Datei/);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#save-file')]);
+  const text = readFileSync(await download.path(), 'utf8');
+  // Auch die Anleitung für die App bietet dann die Datei an.
+  await page.goto(`${home}app/`);
+  assert.equal(await page.locator('#take').isVisible(), false);
+  assert.equal(await page.locator('#take-file').isVisible(), true);
+  await Promise.all([page.waitForEvent('download'), page.click('#take-file')]);
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(`${home}album/`);
+  await page.click('#backup summary');
+  await page.setInputFiles('#open-file', file(text));
+  await page.waitForFunction(() => document.querySelector('#backup [role=status]').textContent === 'Übernommen: 3 Karten und eine Notiz.');
+  assert.equal((await notes(page))['2027-01-07'], 'Miau '.repeat(400));
+  assert.deepEqual(problems, []);
+});
+
+test('Am Handy geht die Sicherungsdatei über das Teilen-Menü', async (t) => {
   const { page } = await openAt(t, '2027-01-27T08:00:00+01:00', 'album/');
   await collect(page, IDS.slice(0, 3));
   await page.reload();
   await page.evaluate(() => { const real = window.matchMedia; window.matchMedia = (media) => (media.includes('pointer') ? { matches: false } : real(media)); });
   await fakeShare(page, { share: 'ok', files: true });
   await page.click('#backup summary');
-  await page.click('#save-diary');
+  await page.click('#save-file');
   const [[, files]] = await calls(page);
-  assert.deepEqual(files[0].slice(0, 2), ['katzentarot-tagebuch-2027-01-27.txt', 'text/plain']);
+  assert.deepEqual(files[0].slice(0, 2), ['katzentarot-sicherung-2027-01-27.txt', 'text/plain']);
 });
 
 test('Wer das Album löscht, löscht auch die Notizen', async (t) => {

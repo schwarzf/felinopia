@@ -18,13 +18,10 @@ window.Years = (() => {
 
   const get = (year) => load()[year] ?? null;
   const keep = (year, id) => save({ ...load(), [year]: id });
-  // Ergänzt nur fehlende Jahre und liefert deren Zahl.
-  const add = (cards) => {
-    const mine = load();
-    const news = Object.entries(clean(cards)).filter(([year]) => !mine[year]);
-    return news.length > 0 && save({ ...Object.fromEntries(news), ...mine }) ? news.length : 0;
-  };
+  // Aus einer Sicherung kommen nur fehlende Jahre dazu.
+  const missing = (cards) => Object.entries(clean(cards)).filter(([year]) => !load()[year]);
+  const add = (cards) => missing(cards).length === 0 || save({ ...clean(cards), ...load() });
   const erase = () => { try { localStorage.removeItem(KEY); } catch { /* Speicher gesperrt: nichts zu löschen */ } };
 
-  return { yearOf, isSeason, get, keep, choices, all: load, add, erase };
+  return { yearOf, isSeason, get, keep, choices, all: load, missing, add, erase };
 })();

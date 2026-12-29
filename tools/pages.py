@@ -44,7 +44,7 @@ def home_page(lang):
     </section>
     <p class="yearly" data-text="{YEAR[lang]['hint']}" hidden><span></span> <a href="{YEAR[lang]['dir'].removeprefix(path)}/">{YEAR[lang]['link']}</a></p>
     {SOUND}
-{own_panel(base,lang)}''',drawing('years.js','notes.js','home.js'),nav=(album_dir,ALBUM[lang]['nav']))
+{own_panel(base,lang)}''',drawing('years.js','notes.js','home.js'))
 
 def card_page(i,lang):
     r,t,c=rows[i],T[lang],CARD[lang]; path=folder(r,lang); base=up(path)
@@ -107,7 +107,7 @@ def spread_page(lang,number):
       <p class="actions" hidden><button id="share" type="button" data-label="{s['share']}">{s['share']}</button> <button id="again" type="button">{s['again']}</button></p>{sharing(lang)}
     </div>
     {SOUND}
-{own_panel(base,lang)}''',drawing('spread.js'),nav=(f"{base}{T[lang]['dir']}/",T[lang]['h']))
+{own_panel(base,lang)}''',drawing('spread.js'))
 
 def year_page(lang):
     y,x=YEAR[lang],HOME[lang]; path=y['dir']+'/'; base=up(path); album_url=f"{base}{ALBUM[lang]['dir']}/"
@@ -177,16 +177,17 @@ def album_page(lang):
         <summary>{a['summary']}</summary>
         <p>{a['about']}</p>
         <div class="filled">
-          <p class="actions"><button id="save" type="button" data-label="{a['save']}">{a['save']}</button></p>
+          <p id="private">{a['private']}</p>
+          <p id="too-long">{a['too_long']}</p>
+          <p class="actions"><button id="save" type="button" data-label="{a['save']}">{a['save']}</button> <button id="save-file" type="button">{a['save_file']}</button></p>
         </div>
+        <h2>{a['load']}</h2>
         <form id="open">
           <label for="paste">{a['paste']}</label>
           <input type="text" id="paste" autocomplete="off" autocapitalize="off" spellcheck="false">
           <p class="actions"><button type="submit">{a['open']}</button></p>
         </form>
-        <h2>{a['diary']}</h2>
-        <p>{a['diary_about']}</p>
-        <p class="actions"><button id="save-diary" class="filled" type="button">{a['save_diary']}</button> <label class="file"><input type="file" id="open-diary" accept=".txt,text/plain"><span>{a['open_diary']}</span></label></p>
+        <p class="actions"><label class="file"><input type="file" id="open-file" accept=".txt,text/plain"><span>{a['open_file']}</span></label></p>
         <p class="hint" role="status"></p>
         <div class="filled">
           <p class="actions"><button id="erase" type="button">{a['erase']}</button></p>
@@ -205,7 +206,7 @@ def album_page(lang):
     <section id="diary" hidden>
       <h2>{a['diary']}</h2>
       <div class="months"></div>
-    </section>''',('deck.js','days.js','years.js','notes.js','page.js','rewards.js','album.js','diary.js'))
+    </section>''',('deck.js','days.js','years.js','notes.js','page.js','backup.js','rewards.js','album.js','diary.js','safe.js'))
 
 def overview_page(lang):
     t=T[lang]; path=t['dir']+'/'; base=up(path)
@@ -262,7 +263,8 @@ def app_page(lang):
         <p id="install" class="actions" hidden><button type="button">{a['install']}</button></p>
         <h3>{a['apple']}</h3>
         <ol>
-          <li class="filled" hidden>{a['take']}<p class="actions"><button id="take" type="button" data-label="{a['take_button']}">{a['take_button']}</button></p></li>
+          <li class="filled" id="by-link" hidden>{a['take']}<p class="actions"><button id="take" type="button" data-label="{a['take_button']}">{a['take_button']}</button></p></li>
+          <li class="filled" id="by-file" hidden>{a['take_file']}<p class="actions"><button id="take-file" type="button">{ALBUM[lang]['save_file']}</button></p></li>
           <li>{a['add']}</li>
           <li class="filled" hidden>{a['paste']}</li>
         </ol>
@@ -286,7 +288,7 @@ def app_page(lang):
         <p class="actions"><a id="remind" href="{a['reminders']}/0800.ics">{a['remind_button']}</a></p>
         <p>{a['how']}</p>
       </section>
-    </article>''',('deck.js','days.js','page.js','app.js'))
+    </article>''',('deck.js','days.js','years.js','notes.js','page.js','backup.js','app.js'))
 
 def sitemap():
     urls=['','en/']+[url for l in LANGS for url in (*(f'{d}/' for d in (*(x['dir'] for x in SPREAD[l]['layouts']),YEAR[l]['dir'],EDITOR[l]['dir'],APP[l]['dir'],ALBUM[l]['dir'],T[l]['dir'],*(p[0] for p in PAGES[l]))),*(folder(r,l) for r in rows))]

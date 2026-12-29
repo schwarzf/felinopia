@@ -50,7 +50,7 @@ test('Alle Seiten laden Programm und Gestaltung mit dem Stempel des aktuellen In
 
 // Die Skripte bauen aufeinander auf. Fehlt eines oder kommt es zu spät, bleibt die Seite stehen.
 test('Jede Seite lädt ihre Skripte vollständig und in der richtigen Reihenfolge', () => {
-  const offers = { DECK: 'deck.js', OwnCat: 'cat.js', Days: 'days.js', Notes: 'notes.js', Meow: 'sound.js', Rewards: 'rewards.js', Occasions: 'occasions.js', Years: 'years.js', Page: 'page.js', Picture: 'picture.js', Sharing: 'share.js', Draw: 'draw.js' };
+  const offers = { DECK: 'deck.js', OwnCat: 'cat.js', Days: 'days.js', Notes: 'notes.js', Backup: 'backup.js', Meow: 'sound.js', Rewards: 'rewards.js', Occasions: 'occasions.js', Years: 'years.js', Page: 'page.js', Picture: 'picture.js', Sharing: 'share.js', Draw: 'draw.js' };
   const used = new Set();
   for (const page of pages) {
     const scripts = [...html[page].matchAll(/<script src="[^"]*assets\/([\w-]+\.js)/g)].map((match) => match[1]);
@@ -148,11 +148,24 @@ test('Die Übersicht führt zu jeder Kartenseite', () => {
   }
 });
 
-test('Das Album ist von jeder Seite aus erreichbar, ohne JavaScript bleibt es leer', () => {
+test('Jede Seite zeigt dasselbe Menü und markiert den passenden Bereich', () => {
+  const sections = { de: ['', 'album/', 'karten/'], en: ['en/', 'en/album/', 'en/cards/'] };
+  const areaOf = (page) => {
+    const [draw, album, cards] = sections[language(page)];
+    if (page === album) return album;
+    if (page.startsWith(cards)) return cards;
+    return html[page].includes('class="modes"') || /jahreskarte|year-card/.test(page) ? draw : null;
+  };
   for (const page of pages) {
-    const links = [...html[page].slice(html[page].indexOf('<footer>')).matchAll(/href="([^"]+)"/g)].map(([, target]) => new URL(target, HOME + page).href.slice(HOME.length));
-    for (const target of language(page) === 'de' ? ['album/', 'karten/'] : ['en/album/', 'en/cards/']) assert.ok(links.includes(target), `${page}: ${target}`);
+    const [menu] = /<nav class="menu".*?<\/nav>/s.exec(html[page]) ?? assert.fail(`${page}: kein Menü`);
+    const links = [...menu.matchAll(/<a href="([^"]+)"(?: aria-current="(page|true)")?>/g)].map(([, target, current]) => [new URL(target, HOME + page).href.slice(HOME.length), current]);
+    assert.deepEqual(links.map(([target]) => target), sections[language(page)], page);
+    const area = areaOf(page);
+    for (const [target, current] of links) assert.equal(current, target === area ? (page === target ? 'page' : 'true') : undefined, `${page}: ${target}`);
   }
+});
+
+test('Ohne JavaScript bleibt das Album leer', () => {
   for (const page of ['album/', 'en/album/']) {
     assert.equal(html[page].match(/<li data-id="[^"]+" hidden>/g).length, 78, page);
     assert.equal(html[page].match(/<li data-id/g).length, 78, page);

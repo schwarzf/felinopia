@@ -65,7 +65,10 @@ header a, button#theme, button#sound, .actions button, .actions a, #prompt butto
   text-underline-offset: .3em;
   cursor: pointer;
 }
-header .nav { margin-right: auto; }
+header { gap: .25rem; }
+.menu { display: flex; margin-right: auto; }
+header .menu a { text-decoration: none; }
+header .menu a[aria-current] { color: var(--accent); box-shadow: inset 0 -2px var(--accent); border-radius: 0; }
 header a:hover, button#theme:hover, button#sound:hover, .more:hover { color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 
@@ -282,6 +285,13 @@ select { min-height: 2.75rem; padding: .4rem .9rem; border: 1.5px solid var(--li
   #deck, .trio { gap: .6rem; }
   .readings { grid-template-columns: minmax(0, 34rem); gap: 2rem; justify-content: center; }
   .readings section:nth-child(n) { grid-column: 1; }
+  /* Menü, Sprache und Umschalter passen auch auf schmale Handys in eine Zeile: Sprache als Kürzel, Umschalter als Zeichen. */
+  header { flex-wrap: nowrap; gap: 0; width: min(100% - 1.5rem, 62rem); }
+  header a, button#theme { padding-inline: clamp(.3rem, 2vw, .75rem); font-size: clamp(.9rem, 4.1vw, 1rem); white-space: nowrap; }
+  header [hreflang] span { display: none; }
+  header [hreflang]::before { content: attr(hreflang); text-transform: uppercase; }
+  button#theme { flex: none; width: 2.25rem; padding: 0; justify-content: center; font-size: 0; }
+  button#theme::before { content: ""; width: 1.15rem; height: 1.15rem; border: 2px solid; border-radius: 50%; background: linear-gradient(90deg, currentcolor 50%, transparent 50%); }
   .modes { margin-bottom: 1.5rem; }
   .modes a { padding-inline: clamp(.45rem, 2.6vw, 1.25rem); font-size: clamp(.85rem, 3.9vw, 1rem); }
   .lead { margin-bottom: 1.5rem; }

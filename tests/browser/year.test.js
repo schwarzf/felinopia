@@ -96,13 +96,13 @@ test('Das Album zeigt die Jahreskarten und führt zur fehlenden', async (t) => {
   assert.deepEqual(problems, []);
 });
 
-test('Die Jahreskarte zieht mit der Tagebuch-Datei um und verschwindet beim Löschen', async (t) => {
+test('Die Jahreskarte zieht mit der Sicherung um und verschwindet beim Löschen', async (t) => {
   const { page } = await openAt(t, '2027-06-10T10:00:00+02:00', 'album/');
   await collect(page, IDS.slice(0, 3));
   await page.evaluate(() => localStorage.setItem('katzentarot-jahreskarten', '{"2027":"19-sonne"}'));
   await page.reload();
   await page.click('#backup summary');
-  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#save-diary')]);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#save-file')]);
   const chunks = [];
   for await (const chunk of await download.createReadStream()) chunks.push(chunk);
   const text = Buffer.concat(chunks).toString();
@@ -112,7 +112,7 @@ test('Die Jahreskarte zieht mit der Tagebuch-Datei um und verschwindet beim Lös
   assert.equal(await years(page), null);
   // Eine schon gezogene Jahreskarte bleibt beim Laden dieselbe.
   await page.evaluate(() => localStorage.setItem('katzentarot-jahreskarten', '{"2028":"18-mond"}'));
-  await page.setInputFiles('#open-diary', { name: 'tagebuch.txt', mimeType: 'text/plain', buffer: Buffer.from(text) });
+  await page.setInputFiles('#open-file', { name: 'tagebuch.txt', mimeType: 'text/plain', buffer: Buffer.from(text) });
   await page.waitForFunction(() => document.querySelectorAll('#years li').length === 2);
   assert.deepEqual(await years(page), { 2027: '19-sonne', 2028: '18-mond' });
 });

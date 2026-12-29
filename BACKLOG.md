@@ -130,7 +130,7 @@ Heute teilt der Knopf nur einen Link ohne Bild. In sozialen Medien zählt aber d
 - Im Album stehen zu jeder gesammelten Karte Datum und Notiz.
 - Ein Monatsrückblick fasst zusammen, zum Beispiel „Im Januar hattest du fünfmal Kelche“.
 
-**Zu beachten:** Notizen können sehr persönlich sein. Sie gehören nie in einen Link zum Teilen, auch nicht in den Sicherungslink. Für sie braucht es eine Datei zum Herunterladen.
+**Zu beachten:** Notizen können sehr persönlich sein. Sie gehören nie in geteilte Karten oder Bilder. Seit dem 29. Dezember 2026 stehen sie in der Sicherung (`site/assets/backup.js`): als Link, solange alles hineinpasst, sonst als Datei. Die Seite weist darauf hin, sie nur sich selbst zu schicken.
 
 ## 7. Belohnungen für die eigene Katze
 

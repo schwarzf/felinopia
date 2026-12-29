@@ -60,7 +60,7 @@ test('Das Album zeigt nur gesammelte Karten, die fehlenden verrät es nicht', as
   await page.clock.setFixedTime(new Date('2027-01-28T08:00:00+01:00'));
   await page.reload();
   assert.equal(await page.locator('#album .start').isVisible(), true, 'die Karte für heute wartet');
-  await page.locator('footer a', { hasText: 'Alle Karten' }).click();
+  await page.locator('.menu a', { hasText: 'Alle Karten' }).click();
   await page.waitForURL('**/karten/');
   assert.equal(await shown(page).count(), 78, 'zum Nachschlagen bleiben alle da');
   assert.deepEqual(problems, []);
@@ -137,7 +137,7 @@ test('Ein Sicherungslink bringt das Album auf ein anderes Gerät und überschrei
   await page.click('#backup summary');
   await page.fill('#paste', `  ${link} `);
   await page.click('#open button');
-  assert.match(await page.locator('#backup [role=status]').innerText(), /schon alle/);
+  assert.match(await page.locator('#backup [role=status]').innerText(), /schon vorhanden/);
   assert.equal((await album(page)).length, 25);
   assert.deepEqual(problems, []);
 });

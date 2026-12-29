@@ -3,8 +3,8 @@
 // Tagebuch im Album: alle Tageskarten nach Monaten, mit Notizen und kurzem Rückblick.
 (() => {
   const { lang, cardUrl, suitOf, dateWriter, fill } = window.Page;
-  const { entries, dateOf, isUsable } = window.Days;
-  const { LONGEST, get, set, toFile, addFile } = window.Notes;
+  const { entries, isUsable } = window.Days;
+  const { LONGEST, get, set } = window.Notes;
   const LABELS = {
     de: {
       cards: ['Eine Karte', '{n} Karten'],
@@ -14,12 +14,6 @@
       change: 'Notiz ändern',
       done: 'Fertig',
       noteFor: 'Notiz vom {date}',
-      heading: 'Mein Katzentarot-Tagebuch',
-      yearCard: 'Jahreskarte {year}: {name}',
-      unreadable: 'Diese Datei lässt sich nicht lesen. Nimm die ganze Datei, so wie du sie gespeichert hast.',
-      nothing: 'Alles aus dieser Datei ist hier schon vorhanden.',
-      added: 'Karten und Notizen übernommen.',
-      failed: 'Das hat nicht geklappt. Versuch es noch einmal in Safari oder Chrome.',
     },
     en: {
       cards: ['One card', '{n} cards'],
@@ -29,19 +23,12 @@
       change: 'Change note',
       done: 'Done',
       noteFor: 'Note from {date}',
-      heading: 'My Cat Tarot diary',
-      yearCard: 'Card for {year}: {name}',
-      unreadable: 'This file cannot be read. Use the whole file, just as you saved it.',
-      nothing: 'Everything in this file is already here.',
-      added: 'Cards and notes added.',
-      failed: 'That did not work. Please try again in Safari or Chrome.',
     },
   }[lang];
 
   const diary = document.getElementById('diary');
   const list = diary.querySelector('.months');
-  const status = document.querySelector('#backup [role=status]');
-  const [monthOf, dayOf, fullDate] = [{ month: 'long', year: 'numeric' }, { day: 'numeric', month: 'long' }, { day: 'numeric', month: 'long', year: 'numeric' }].map(dateWriter);
+  const [monthOf, dayOf] = [{ month: 'long', year: 'numeric' }, { day: 'numeric', month: 'long' }].map(dateWriter);
   const cards = new Map(window.DECK.map((card) => [card.id, card]));
   const nameOf = (id) => cards.get(id)[lang][0];
   const make = (tag, values = {}, ...children) => { const element = Object.assign(document.createElement(tag), values); element.append(...children); return element; };
@@ -77,6 +64,7 @@
       field = make('textarea', { rows: 4, maxLength: LONGEST, value: get(date) });
       field.setAttribute('aria-label', fill(LABELS.noteFor, { date: dayOf(date) }));
       field.addEventListener('input', () => set(date, field.value));
+      field.addEventListener('change', () => dispatchEvent(new Event('notechange')));
       note.replaceWith(field);
       button.textContent = LABELS.done;
       field.focus();
@@ -98,29 +86,6 @@
     list.replaceChildren(...[...months.values()].map((ofMonth, i) => make('details', { open: i === 0 },
       make('summary', { textContent: monthOf(ofMonth[0].date) }), make('p', { className: 'review', textContent: review(ofMonth) }), make('ul', {}, ...ofMonth.map(entry)))));
   };
-
-  document.getElementById('save-diary').addEventListener('click', async () => {
-    status.textContent = '';
-    const text = toFile(LABELS.heading, (date, id) => `${fullDate(date)}: ${nameOf(id)}`, (year, id) => fill(LABELS.yearCard, { year, name: nameOf(id) }));
-    const file = new File([text], `katzentarot-tagebuch-${dateOf(new Date())}.txt`, { type: 'text/plain' });
-    // Als App auf dem iPhone klappt das Herunterladen oft nicht, das Teilen-Menü schon.
-    if (navigator.canShare?.({ files: [file] }) && !matchMedia('(pointer: fine)').matches) {
-      try { await navigator.share({ files: [file] }); return; } catch (error) { if (error.name === 'AbortError') return; }
-    }
-    const url = URL.createObjectURL(file);
-    make('a', { href: url, download: file.name }).click();
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
-  });
-  const open = document.getElementById('open-diary');
-  open.addEventListener('change', async () => {
-    const [file] = open.files;
-    if (!file) return;
-    let count = null;
-    try { count = addFile(await file.text()); } catch { /* nicht lesbar */ }
-    open.value = '';
-    status.textContent = count === null ? LABELS.unreadable : count > 0 ? LABELS.added : isUsable() ? LABELS.nothing : LABELS.failed;
-    if (count > 0) dispatchEvent(new Event('albumchange'));
-  });
 
   addEventListener('albumchange', render);
   render();

@@ -23,16 +23,19 @@
   <meta name="theme-color" content="#f1e8d4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b1222" media="(prefers-color-scheme: dark)">
   <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
-  <link rel="stylesheet" href="../../assets/style.css?v=70806a9806">
-  <script src="../../assets/deck.js?v=70806a9806" defer></script>
-  <script src="../../assets/days.js?v=70806a9806" defer></script>
-  <script src="../../assets/page.js?v=70806a9806" defer></script>
-  <script src="../../assets/app.js?v=70806a9806" defer></script>
+  <link rel="stylesheet" href="../../assets/style.css?v=4267cfa361">
+  <script src="../../assets/deck.js?v=4267cfa361" defer></script>
+  <script src="../../assets/days.js?v=4267cfa361" defer></script>
+  <script src="../../assets/years.js?v=4267cfa361" defer></script>
+  <script src="../../assets/notes.js?v=4267cfa361" defer></script>
+  <script src="../../assets/page.js?v=4267cfa361" defer></script>
+  <script src="../../assets/backup.js?v=4267cfa361" defer></script>
+  <script src="../../assets/app.js?v=4267cfa361" defer></script>
 </head>
-<body data-base="../../" data-version="70806a9806">
+<body data-base="../../" data-version="4267cfa361">
   <header>
-    <a class="nav" href="../../en/">Draw a card</a>
-    <a href="../../app/" lang="de" hreflang="de">Deutsch</a>
+    <nav class="menu" aria-label="Main menu"><a href="../../en/">Draw a card</a><a href="../../en/album/">Album</a><a href="../../en/cards/">All cards</a></nav>
+    <a href="../../app/" lang="de" hreflang="de" aria-label="Deutsch"><span>Deutsch</span></a>
     <button id="theme" type="button" hidden></button>
   </header>
   <main>
@@ -45,16 +48,17 @@
         <p id="install" class="actions" hidden><button type="button">Install app</button></p>
         <h3>iPhone and iPad</h3>
         <ol>
-          <li class="filled" hidden>First copy the link to your album. The app has its own storage and would otherwise start with an empty album.<p class="actions"><button id="take" type="button" data-label="Copy album link">Copy album link</button></p></li>
+          <li class="filled" id="by-link" hidden>First copy the link with your album and notes. The app has its own storage and would otherwise start empty.<p class="actions"><button id="take" type="button" data-label="Copy album link">Copy album link</button></p></li>
+          <li class="filled" id="by-file" hidden>First save your album and notes as a file. The app has its own storage and would otherwise start empty.<p class="actions"><button id="take-file" type="button">Save as file</button></p></li>
           <li>Open this page in Safari and tap “Share”, which may be behind the three dots. Choose “Add to Home Screen”. Leave “Open as Web App” switched on.</li>
-          <li class="filled" hidden>Open the new icon. Go to “Album” and paste the copied link under “Back up or move your album”.</li>
+          <li class="filled" hidden>Open the new icon. Go to “Album”, open “Back up album and diary” and load the link or the file there.</li>
         </ol>
         <div id="missing">
           <h4>Is “Add to Home Screen” missing?</h4>
           <p>If you opened the link from another app, such as WhatsApp or Instagram, you are often still in that app’s own browser. You then need to open it in Safari first: tap the compass icon or type the address into Safari.</p>
           <p>In Safari, the entry is further down in the share menu, sometimes only after you tap “View More”. If it is not there either, tap “Edit Actions” at the very bottom and add it.</p>
         </div>
-        <p>If you have created your own cat, you need to put it together once more in the app. To take your notes with you, use the diary file from your album.</p>
+        <p>If you have created your own cat, you need to put it together once more in the app.</p>
         <h3>Android</h3>
         <ol>
           <li>Open this page in Chrome and tap the three dots at the top right.</li>
@@ -71,6 +75,6 @@
       </section>
     </article>
   </main>
-  <footer><p>For entertainment only. The cat accepts no responsibility.</p><p><a href="../../en/cards/">All cards</a> <a href="../../en/album/">Album</a></p><p><a href="../../en/legal-notice/">Legal notice</a> <a href="../../en/privacy/">Privacy</a></p></footer>
+  <footer><p>For entertainment only. The cat accepts no responsibility.</p><p><a href="../../en/legal-notice/">Legal notice</a> <a href="../../en/privacy/">Privacy</a></p></footer>
 </body>
 </html>

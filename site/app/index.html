@@ -23,16 +23,19 @@
   <meta name="theme-color" content="#f1e8d4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b1222" media="(prefers-color-scheme: dark)">
   <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
-  <link rel="stylesheet" href="../assets/style.css?v=70806a9806">
-  <script src="../assets/deck.js?v=70806a9806" defer></script>
-  <script src="../assets/days.js?v=70806a9806" defer></script>
-  <script src="../assets/page.js?v=70806a9806" defer></script>
-  <script src="../assets/app.js?v=70806a9806" defer></script>
+  <link rel="stylesheet" href="../assets/style.css?v=4267cfa361">
+  <script src="../assets/deck.js?v=4267cfa361" defer></script>
+  <script src="../assets/days.js?v=4267cfa361" defer></script>
+  <script src="../assets/years.js?v=4267cfa361" defer></script>
+  <script src="../assets/notes.js?v=4267cfa361" defer></script>
+  <script src="../assets/page.js?v=4267cfa361" defer></script>
+  <script src="../assets/backup.js?v=4267cfa361" defer></script>
+  <script src="../assets/app.js?v=4267cfa361" defer></script>
 </head>
-<body data-base="../" data-version="70806a9806">
+<body data-base="../" data-version="4267cfa361">
   <header>
-    <a class="nav" href="../">Karte ziehen</a>
-    <a href="../en/app/" lang="en" hreflang="en">English</a>
+    <nav class="menu" aria-label="Hauptmenü"><a href="../">Karte ziehen</a><a href="../album/">Album</a><a href="../karten/">Alle Karten</a></nav>
+    <a href="../en/app/" lang="en" hreflang="en" aria-label="English"><span>English</span></a>
     <button id="theme" type="button" hidden></button>
   </header>
   <main>
@@ -45,16 +48,17 @@
         <p id="install" class="actions" hidden><button type="button">App installieren</button></p>
         <h3>iPhone und iPad</h3>
         <ol>
-          <li class="filled" hidden>Kopiere zuerst den Link zu deinem Album. Die App hat einen eigenen Speicher und beginnt sonst mit einem leeren Album.<p class="actions"><button id="take" type="button" data-label="Album-Link kopieren">Album-Link kopieren</button></p></li>
+          <li class="filled" id="by-link" hidden>Kopiere zuerst den Link mit deinem Album und deinen Notizen. Die App hat einen eigenen Speicher und beginnt sonst leer.<p class="actions"><button id="take" type="button" data-label="Album-Link kopieren">Album-Link kopieren</button></p></li>
+          <li class="filled" id="by-file" hidden>Speichere zuerst dein Album und deine Notizen als Datei. Die App hat einen eigenen Speicher und beginnt sonst leer.<p class="actions"><button id="take-file" type="button">Als Datei speichern</button></p></li>
           <li>Öffne diese Seite in Safari und tippe auf „Teilen“, je nach Ansicht liegt das hinter den drei Punkten. Wähle „Zum Home-Bildschirm“. „Als Web-App öffnen“ bleibt eingeschaltet.</li>
-          <li class="filled" hidden>Öffne das neue Symbol. Unter „Album“ fügst du den kopierten Link bei „Album sichern oder übertragen“ ein.</li>
+          <li class="filled" hidden>Öffne das neue Symbol. Unter „Album“ öffnest du „Album und Tagebuch sichern“ und lädst dort den Link oder die Datei.</li>
         </ol>
         <div id="missing">
           <h4>„Zum Home-Bildschirm“ fehlt?</h4>
           <p>Hast du den Link aus einer anderen App geöffnet, etwa aus WhatsApp oder Instagram, bist du oft noch in deren eigenem Browser. Dann musst du die Seite erst in Safari öffnen: Tippe dort auf das Kompass-Symbol oder gib die Adresse in Safari ein.</p>
           <p>In Safari steht der Eintrag weiter unten im Teilen-Menü, manchmal erst nach einem Tipp auf „Mehr anzeigen“. Fehlt er auch dort, tippe ganz unten auf „Aktionen bearbeiten“ und füge ihn hinzu.</p>
         </div>
-        <p>Eine eigene Katze stellst du in der App einmal neu zusammen. Notizen nimmst du mit der Tagebuch-Datei aus dem Album mit.</p>
+        <p>Eine eigene Katze stellst du in der App einmal neu zusammen.</p>
         <h3>Android</h3>
         <ol>
           <li>Öffne diese Seite in Chrome und tippe auf die drei Punkte oben rechts.</li>
@@ -71,6 +75,6 @@
       </section>
     </article>
   </main>
-  <footer><p>Nur zur Unterhaltung. Die Katze übernimmt keine Verantwortung.</p><p><a href="../karten/">Alle Karten</a> <a href="../album/">Album</a></p><p><a href="../impressum/">Impressum</a> <a href="../datenschutz/">Datenschutz</a></p></footer>
+  <footer><p>Nur zur Unterhaltung. Die Katze übernimmt keine Verantwortung.</p><p><a href="../impressum/">Impressum</a> <a href="../datenschutz/">Datenschutz</a></p></footer>
 </body>
 </html>

@@ -27,7 +27,8 @@ Jede Seite lädt nur, was sie braucht. Welche Skripte das sind, steht in `tools/
 | `deck.js` | Kartentexte, erzeugt | `DECK` |
 | `cat.js` | eigene Katze: Farben, Muster, Speicher, Link | `OwnCat` |
 | `days.js` | Karte des Tages, Album und Sicherungslink im Speicher | `Days` |
-| `notes.js` | Notizen je Tag und Tagebuch-Datei | `Notes` |
+| `notes.js` | Notizen je Tag | `Notes` |
+| `backup.js` | Sicherung von Album, Notizen und Jahreskarten als Link oder Datei | `Backup` |
 | `rewards.js` | Belohnungen fürs Sammeln und die gewählte Kartenrückseite | `Rewards` |
 | `occasions.js` | Besondere Tage mit eigenem Spruch und eigener Rückseite, auch Vollmond | `Occasions` |
 | `years.js` | Jahreskarten | `Years` |
@@ -35,7 +36,7 @@ Jede Seite lädt nur, was sie braucht. Welche Skripte das sind, steht in `tools/
 | `picture.js` | malt aus den Karten ein Bild zum Teilen | `Picture` |
 | `share.js` | Feld zum Teilen: Bild, Link und Plattformen | `Sharing` |
 | `draw.js` | Gemeinsames beim Ziehen: Karte zeigen, Tonschalter, frühes Tippen | `Draw` |
-| `home.js`, `spread.js`, `overview.js`, `album.js` mit `diary.js`, `card.js`, `editor.js`, `year.js`, `app.js` | je eine Seite: Startseite, Legungen, Übersicht, Album, einzelne Karte, „Meine Katze“, Jahreskarte, App und Erinnerung | |
+| `home.js`, `spread.js`, `overview.js`, `album.js` mit `diary.js` und `safe.js`, `card.js`, `editor.js`, `year.js`, `app.js` | je eine Seite: Startseite, Legungen, Übersicht, Album, einzelne Karte, „Meine Katze“, Jahreskarte, App und Erinnerung | |
 
 `cat.js`: Die eigene Katze (Farben, Muster, Speicher, Link). Sie färbt die Vorlagen aus `site/cards/own/` im Browser ein. Welche Katze einer Karte ersetzt wird, steht unter `MAIN` in `majors.py` und `minors.py`. Muster, Langhaar und runde Kätzchenaugen sind Ebenen (`class="l-…"`) aus `tools/kit.py`, die `cat.js` ein- und ausblendet. Auf den Karten in `FREE` (`tools/pictures.py`) ist ein Kätzchen im Ganzen kleiner.
 
@@ -81,7 +82,7 @@ Besucher können ihre eigene Katze zusammenstellen, sie ersetzt dann auf jeder K
 
 Die erste Karte, die man an einem Tag auf der Startseite umdreht, ist die Karte des Tages (`site/assets/days.js`). Sie gilt bis Mitternacht, danach zieht man frei.
 
-Alle Karten des Tages kommen ins Sammelalbum unter `/album/`. Es zeigt nur gesammelte Karten, die Übersicht unter `/karten/` alle. Alte Links mit `karten/#album` leitet `overview.js` weiter. Nach 78 verschiedenen Karten ist es voll, dann beginnt eine neue Runde. Ein Sicherungslink bringt es auf ein anderes Gerät. Sein Aufbau steht in `site/assets/days.js` und muss lesbar bleiben, weil Leute alte Links aufheben. Dasselbe gilt für die Tagebuch-Datei aus `notes.js`. Weitere Ideen stehen in `BACKLOG.md`.
+Alle Karten des Tages kommen ins Sammelalbum unter `/album/`. Es zeigt nur gesammelte Karten, die Übersicht unter `/karten/` alle. Alte Links mit `karten/#album` leitet `overview.js` weiter. Nach 78 verschiedenen Karten ist es voll, dann beginnt eine neue Runde. Eine Sicherung bringt Karten, Notizen und Jahreskarten auf ein anderes Gerät: als Link, solange alles hineinpasst, sonst als Datei. Ihr Aufbau steht in `site/assets/backup.js` und `days.js` und muss lesbar bleiben, weil Leute alte Links und Dateien aufheben. Weitere Ideen stehen in `BACKLOG.md`.
 
 Es gibt zwei Legungen mit drei Karten: `/drei-karten/` für Vergangenheit, Gegenwart und Zukunft und `/du-und-deine-katze/` für dich, deine Katze und euch beide. Beide laufen mit `site/assets/spread.js`, ihre Plätze und Texte stehen unter `SPREAD` in `tools/texts.py`. Beim Umdrehen miaut es leise, wenn man den Ton einschaltet, abgespielt von `site/assets/sound.js`.
 
