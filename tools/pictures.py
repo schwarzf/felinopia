@@ -56,7 +56,7 @@ def letters():
 
 def texts():
     """Kartentexte für den Browser"""
-    deck=[{'id':r['id'],**{l:[r[f'{l}_{k}'] for k in ('name','quote','meaning','detail','question','cat')] for l in LANGS},'path':{l:slug(r[f'{l}_name']) for l in LANGS}} for r in rows]
+    deck=[{'id':r['id'],**{l:[r[f'{l}_{k}'] for k in ('name','quote','meaning','detail','question','cat','both')] for l in LANGS},'path':{l:slug(r[f'{l}_name']) for l in LANGS}} for r in rows]
     save('assets/deck.js','// Erzeugt aus data/cards.tsv, nicht von Hand ändern.\nwindow.DECK = '+compact(deck)+';\n')
 
 def build(): cards(); templates(); letters(); texts()

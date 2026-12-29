@@ -26,8 +26,9 @@ window.Picture = (() => {
     }
     throw new Error('Karte lässt sich nicht zeichnen');
   };
-  const pictureOf = async ({ id, name, hasCat }, cat) => {
-    if (cat && hasCat) {
+  const pictureOf = async ({ id, name, owner }, cats) => {
+    const cat = cats[owner];
+    if (cat) {
       try { return await paintable(await load(await window.OwnCat.render(base, id, cat, name))); } catch { /* Vorlage nicht geladen: normale Karte */ }
     }
     return paintable(await load(`${base}cards/${lang}/${id}.svg`));
@@ -45,6 +46,12 @@ window.Picture = (() => {
       }
       if (lines.length <= 4 || size <= 34) return { size, lines };
     }
+  };
+
+  // Bis zu vier Karten liegen nebeneinander, größere Legungen in Reihen zu fünf.
+  const grid = (count, labelled) => {
+    if (count > 4) return { columns: 5, widest: 176, label: 27, above: 58, gap: 16 };
+    return { columns: count, widest: count > 1 ? 306 : 640, label: 38, above: labelled ? 62 : 0, gap: 26 };
   };
 
   const drawSky = (pen, height) => {
@@ -69,9 +76,9 @@ window.Picture = (() => {
     }
   };
 
-  const paint = async ({ cards, text, cat }, format) => {
+  const paint = async ({ cards, text, cats }, format) => {
     const { height, top, bottom } = FORMATS[format];
-    const [pictures] = await Promise.all([Promise.all(cards.map((card) => pictureOf(card, cat))), document.fonts.load('58px Federo').catch(() => {})]);
+    const [pictures] = await Promise.all([Promise.all(cards.map((card) => pictureOf(card, cats))), document.fonts.load('58px Federo').catch(() => {})]);
     const canvas = Object.assign(document.createElement('canvas'), { width: WIDTH, height });
     const pen = canvas.getContext('2d');
     drawSky(pen, height);
@@ -87,28 +94,30 @@ window.Picture = (() => {
     // Karten, Beschriftung und Text sitzen zusammen in der Mitte zwischen Titel und Adresse.
     const { size, lines } = layText(pen, text, 880);
     const labelled = cards.some(({ place }) => place);
-    const above = labelled ? 62 : 0;
+    const { columns, widest, label, above, gap } = grid(cards.length, labelled);
+    const rows = cards.length / columns;
     const below = 60 + lines.length * size * 1.3;
     const from = top + 100;
     const room = bottom - 75 - from;
-    const gap = 26;
-    const cardWidth = Math.min(cards.length > 1 ? 306 : 640, (room - above - below) * (700 / 1200));
+    const cardWidth = Math.min(widest, ((room - below) / rows - above) * (700 / 1200));
     const cardHeight = cardWidth * (1200 / 700);
-    const start = from + (room - above - cardHeight - below) / 2;
-    const left = (WIDTH - cards.length * cardWidth - (cards.length - 1) * gap) / 2;
+    const tall = rows * (above + cardHeight);
+    const start = from + (room - tall - below) / 2;
+    const left = (WIDTH - columns * cardWidth - (columns - 1) * gap) / 2;
     pictures.forEach((picture, i) => {
-      const x = left + i * (cardWidth + gap);
-      if (labelled) write(cards[i].place, x + cardWidth / 2, start + 36, 38, CREAM, cardWidth);
+      const x = left + (i % columns) * (cardWidth + gap);
+      const y = start + Math.floor(i / columns) * (above + cardHeight) + above;
+      if (labelled) write(cards[i].place, x + cardWidth / 2, y - 0.42 * above, label, CREAM, cardWidth);
       pen.save();
       // Den Schatten wirft eine leere Karte: Aus dem Bild selbst berechnet Safari ihn sekundenlang und reagiert so lange nicht.
       Object.assign(pen, { shadowColor: 'rgba(0, 0, 0, .55)', shadowBlur: 36, shadowOffsetY: 14, fillStyle: NIGHT });
       pen.beginPath();
-      pen.roundRect(x + 1, start + above + 1, cardWidth - 2, cardHeight - 2, cardWidth * (34 / 700));
+      pen.roundRect(x + 1, y + 1, cardWidth - 2, cardHeight - 2, cardWidth * (34 / 700));
       pen.fill();
       pen.restore();
-      pen.drawImage(picture, x, start + above, cardWidth, cardHeight);
+      pen.drawImage(picture, x, y, cardWidth, cardHeight);
     });
-    lines.forEach((words, i) => write(words, WIDTH / 2, start + above + cardHeight + 50 + size * (0.75 + i * 1.3), size, CREAM));
+    lines.forEach((words, i) => write(words, WIDTH / 2, start + tall + 50 + size * (0.75 + i * 1.3), size, CREAM));
     return new Promise((done, fail) => { canvas.toBlob((blob) => (blob ? done(blob) : fail(new Error('kein Bild'))), 'image/jpeg', 0.92); });
   };
 

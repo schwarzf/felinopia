@@ -2,7 +2,7 @@
 
 // Feld zum Teilen: das Bild der gezeigten Karten (picture.js), der Link und am Computer einzelne Plattformen.
 window.Sharing = (() => {
-  const { lang, base, titleWithCat, enableShare, hideLink } = window.Page;
+  const { lang, base, fill, titleWithCat, enableShare, hideLink } = window.Page;
   const LABELS = {
     de: {
       failed: 'Das Teilen hat nicht geklappt. Speichere das Bild und teile es von dort.',
@@ -29,10 +29,10 @@ window.Sharing = (() => {
   let file = null;
   let run = 0;
 
-  // Die Katze so, wie sie geteilt wird: auf Wunsch ohne ihren Namen
-  const sharedCat = () => (content.cat && !withName.checked ? { ...content.cat, name: '' } : content.cat);
-  const titleOf = () => content.cards.map(({ name, hasCat }) => titleWithCat(hasCat && sharedCat(), name)).join(', ');
-  const linkUrl = () => new URL(content.link(sharedCat()), location.href).href;
+  // Die Katzen so, wie sie geteilt werden: auf Wunsch ohne ihre Namen
+  const sharedCats = () => content.cats.map((cat) => (cat && !withName.checked ? { ...cat, name: '' } : cat));
+  const titleOf = () => content.cards.map(({ name, owner }) => titleWithCat(sharedCats()[owner], name)).join(', ');
+  const linkUrl = () => new URL(content.link(...sharedCats()), location.href).href;
 
   const setPlatforms = () => {
     const [title, url] = [titleOf(), linkUrl()];
@@ -58,10 +58,10 @@ window.Sharing = (() => {
     status.textContent = '';
     hideLink(sendLink);
     setPlatforms();
-    const cat = sharedCat();
+    const cats = sharedCats();
     const title = titleOf();
     try {
-      const blob = await window.Picture.paint({ ...content, cards: content.cards.map((card) => ({ ...card, place: card.placeOf?.(cat) })), cat }, find('[name=format]:checked').value);
+      const blob = await window.Picture.paint({ ...content, cards: content.cards.map((card) => ({ ...card, place: card.placeOf?.(cats) })), cats }, find('[name=format]:checked').value);
       if (current !== run) return;
       const url = URL.createObjectURL(blob);
       await window.Picture.load(url);
@@ -98,15 +98,15 @@ window.Sharing = (() => {
   };
   const open = () => {
     content = describe();
-    const { cat } = content;
+    const names = [...new Set(content.cats.map((cat) => cat?.name).filter(Boolean))];
     withName.checked = true;
-    find('.name').hidden = !cat?.name;
-    find('.name span').textContent = cat?.name ? find('.name').dataset.label.replace('{name}', cat.name) : '';
+    find('.name').hidden = names.length === 0;
+    find('.name span').textContent = fill(find('.name').dataset.label, { name: new Intl.ListFormat(lang).format(names) });
     box.hidden = false;
     opener.setAttribute('aria-expanded', 'true');
     make();
   };
-  // describe liefert Karten (hasCat: mit der eigenen Katze, placeOf: Name ihres Platzes), Katze, Text, Dateinamen und den passenden Link zu dem, was gerade zu sehen ist.
+  // describe liefert Karten (owner: Nummer der eigenen Katze darauf, placeOf: Name ihres Platzes), Katzen, Text, Dateinamen und den passenden Link zu dem, was gerade zu sehen ist.
   const attach = (button, describeContent) => {
     opener = button;
     describe = describeContent;

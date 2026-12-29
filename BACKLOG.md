@@ -1,6 +1,6 @@
 # Backlog
 
-Ideen, damit Besucher regelmäßig wiederkommen. Alle neun Punkte sind umgesetzt. Die Reihenfolge ist die vorgeschlagene Reihenfolge der Umsetzung.
+Ideen, damit Besucher regelmäßig wiederkommen. Die Punkte 1 bis 11 sind umgesetzt. Die Reihenfolge ist die vorgeschlagene Reihenfolge der Umsetzung.
 
 ## Ausgangslage
 
@@ -160,6 +160,14 @@ Heute teilt der Knopf nur einen Link ohne Bild. In sozialen Medien zählt aber d
 - Drei Plätze: Du, deine Katze, ihr beide. Der Platz der Katze trägt ihren Namen und einen eigenen Text.
 - Der Tipp am Ende richtet sich nach der gemeinsamen Karte.
 - Bei Krankheit verweist die Seite an die Tierarztpraxis.
+
+## 10. Keltisches Kreuz
+
+**Umgesetzt am 29. Dezember 2026** unter `/keltisches-kreuz/` und `/en/celtic-cross/`. Zehn Karten, die zweite liegt quer über der ersten. Jeder Platz hat einen kurzen Text und ein kleines Bild der Karte.
+
+## 11. Zwei Katzen, eine Legung
+
+**Umgesetzt am 29. Dezember 2026** unter `/zwei-katzen/` und `/en/two-cats/`. Eine Karte für jede Katze und eine für beide zusammen. Die zweite Katze steht im Eintrag `cat-2`.
 
 ## Gilt für alle Punkte
 

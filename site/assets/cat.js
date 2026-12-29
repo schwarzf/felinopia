@@ -41,22 +41,34 @@ window.OwnCat = (() => {
     return known ? { coat, pattern, eyes, hair, age, scarf: cat.scarf === true, hat: cat.hat === true, name: cleanName(cat.name) } : null;
   };
 
-  const load = () => { try { return check(JSON.parse(localStorage.getItem('cat'))); } catch { return null; } };
-  const save = (cat) => { try { localStorage.setItem('cat', JSON.stringify(check(cat))); return true; } catch { return false; } };
-  const remove = () => { try { localStorage.removeItem('cat'); } catch { /* Speicher gesperrt: nichts zu löschen */ } };
+  // Platz 0 ist die Hauptkatze, Platz 1 eine zweite für die Legung mit zwei Katzen.
+  const KEYS = ['cat', 'cat-2'];
+  const load = (slot = 0) => { try { return check(JSON.parse(localStorage.getItem(KEYS[slot]))); } catch { return null; } };
+  const save = (cat, slot = 0) => { try { localStorage.setItem(KEYS[slot], JSON.stringify(check(cat))); return true; } catch { return false; } };
+  const remove = (slot = 0) => { try { localStorage.removeItem(KEYS[slot]); } catch { /* Speicher gesperrt: nichts zu löschen */ } };
 
-  // Link: #19-sonne&cat=ginger.tabby.green.long.kitten&name=Minka
+  // Link: #19-sonne&cat=ginger.tabby.green.long.kitten&name=Minka, die zweite Katze steht in cat2 und name2.
   const looks = ({ coat, pattern, eyes, hair, age, scarf, hat }) => [coat, pattern, eyes, hair === 'long' && hair, age === 'kitten' && age, scarf && 'scarf', hat && 'hat'].filter(Boolean).join('.');
-  const toHash = (id, cat) => `#${id}${cat ? `&cat=${looks(cat)}${cat.name ? `&name=${encodeURIComponent(cat.name)}` : ''}` : ''}`;
-  const fromHash = (hash) => {
-    const [id, ...rest] = hash.slice(1).split('&');
-    const values = new URLSearchParams(rest.join('&'));
-    const [coat, pattern, eyes, ...extras] = (values.get('cat') ?? '').split('.');
+  const toHash = (id, ...cats) => {
+    const parts = cats.map((cat, slot) => {
+      const n = slot > 0 ? slot + 1 : '';
+      return cat ? `&cat${n}=${looks(cat)}${cat.name ? `&name${n}=${encodeURIComponent(cat.name)}` : ''}` : '';
+    });
+    return `#${id}${parts.join('')}`;
+  };
+  const readLooks = (text, name) => {
+    const [coat, pattern, eyes, ...extras] = (text ?? '').split('.');
     const has = (extra) => extras[0] === extra && Boolean(extras.shift());
     const hair = has('long') ? 'long' : undefined;
     const age = has('kitten') ? 'kitten' : undefined;
     const [scarf, hat] = [has('scarf'), has('hat')];
-    return { id, cat: extras.length ? null : check({ coat, pattern, eyes, hair, age, scarf, hat, name: values.get('name') }) };
+    return extras.length ? null : check({ coat, pattern, eyes, hair, age, scarf, hat, name });
+  };
+  const fromHash = (hash) => {
+    const [id, ...rest] = hash.slice(1).split('&');
+    const values = new URLSearchParams(rest.join('&'));
+    const [cat, second] = ['', '2'].map((n) => readLooks(values.get(`cat${n}`), values.get(`name${n}`)));
+    return { id, cat, second };
   };
 
   // Kätzchen: großer Kopf, große Augen, kleiner Körper

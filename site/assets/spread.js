@@ -1,7 +1,7 @@
 'use strict';
 
-// Legungen mit drei Karten: Jeder Platz hat eine eigene Bedeutung. Im Link stehen die Karten, durch Kommas getrennt.
-// data-for am Platz: „own“ zeigt die eigene Katze, „you“ nicht, „cat“ trägt auch ihren Namen.
+// Legungen: Jeder Platz hat eine eigene Bedeutung. Im Link stehen die Karten, durch Kommas getrennt.
+// data-owner am Platz ist die Nummer der eigenen Katze, die dort zu sehen ist. Mit data-named trägt der Platz auch ihren Namen.
 (() => {
   const { lang, home, suitOf } = window.Page;
   const { attach, close } = window.Sharing;
@@ -19,29 +19,30 @@
   const labels = spots.map((spot) => spot.querySelector('.spot-name').textContent);
   const turnTexts = facedown.map((button) => button.getAttribute('aria-label'));
   let drawn = [];
-  let cat = null;
+  let cats = [];
   let open = 0;
   let round = 0;
 
-  const kindOf = (index) => spots[index].dataset.for;
-  const catOf = (index) => (kindOf(index) === 'you' ? null : cat);
-  const placeOf = (index, someCat) => (kindOf(index) === 'cat' && someCat?.name) || labels[index];
+  const ownerOf = (index) => spots[index].dataset.owner;
+  const catOf = (index) => cats[ownerOf(index)] ?? null;
+  const placeOf = (index, someCats) => ('named' in spots[index].dataset && someCats[ownerOf(index)]?.name) || labels[index];
   const namePlaces = () => spots.forEach((spot, i) => {
-    const place = placeOf(i, cat);
+    const place = placeOf(i, cats);
     spot.querySelector('.spot-name').textContent = place;
     texts[i].querySelector('.place span').textContent = place;
     facedown[i].setAttribute('aria-label', turnTexts[i].replace(labels[i], place));
   });
 
-  // Gibt es keinen Text für gemischte Gruppen, zählt die letzte Karte. Sonst die Gruppe, die mindestens zweimal vorkommt.
+  // Gibt es keinen Text für gemischte Gruppen, zählt die letzte Karte. Sonst die Gruppe, die häufiger vorkommt als jede andere.
   const summarise = () => {
     const groups = drawn.map(({ id }) => suitOf(id));
     if (!together.mixed) return together[groups.at(-1)];
-    return together[groups.find((group, i) => groups.indexOf(group) !== i) ?? 'mixed'];
+    const counts = [...new Set(groups)].map((group) => [group, groups.filter((other) => other === group).length]).sort((a, b) => b[1] - a[1]);
+    return together[counts[0][1] > (counts[1]?.[1] ?? 0) ? counts[0][0] : 'mixed'];
   };
 
   const finish = () => {
-    const hash = toHash(drawn.map(({ id }) => id).join(), cat);
+    const hash = toHash(drawn.map(({ id }) => id).join(), ...cats);
     summary.querySelector('p').textContent = summarise();
     summary.hidden = false;
     actions.hidden = false;
@@ -76,9 +77,12 @@
     close();
   };
 
+  // Nur die Katzen, die in dieser Legung vorkommen
+  const loadCats = () => [0, 1].filter((slot) => spots.some((_, i) => ownerOf(i) === String(slot))).map((slot) => load(slot));
+
   const start = () => {
     reset();
-    cat = load();
+    cats = loadCats();
     namePlaces();
     drawn = pickRandom(spots.length);
     expect(drawn);
@@ -92,7 +96,7 @@
     const cards = [...new Set(link.id.split(','))].map(find).filter(Boolean);
     if (cards.length !== spots.length) { start(); return; }
     reset();
-    cat = link.cat ?? load();
+    cats = link.cat || link.second ? [link.cat, link.second].slice(0, loadCats().length) : loadCats();
     namePlaces();
     drawn = cards;
     spots.forEach((_, index) => turn(index));
@@ -110,11 +114,11 @@
     if (spread.getBoundingClientRect().top < 0) spread.scrollIntoView();
   });
   attach(document.getElementById('share'), () => ({
-    cards: drawn.map(({ id, [lang]: [name] }, i) => ({ id, name, placeOf: (sharedCat) => placeOf(i, sharedCat), hasCat: kindOf(i) !== 'you' })),
-    cat,
+    cards: drawn.map(({ id, [lang]: [name] }, i) => ({ id, name, placeOf: (sharedCats) => placeOf(i, sharedCats), owner: ownerOf(i) })),
+    cats,
     text: summarise(),
     file: location.pathname.split('/').at(-2),
-    link: (sharedCat) => toHash(drawn.map(({ id }) => id).join(), sharedCat),
+    link: (...sharedCats) => toHash(drawn.map(({ id }) => id).join(), ...sharedCats),
   }));
   addEventListener('hashchange', readLink);
   readLink();

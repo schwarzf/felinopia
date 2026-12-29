@@ -14,6 +14,9 @@ window.Page = (() => {
       link: 'Link zur Karte',
       starring: '{name} spielt die Hauptrolle',
       unnamed: 'Deine Katze',
+      joining: '{name} ist auch dabei',
+      second: 'Deine zweite Katze',
+      place: 'Du siehst sie in dieser Legung auf ihrem Platz.',
       note: 'Du siehst sie auf jeder Karte, die du ziehst.',
       change: 'Katze ändern',
     },
@@ -25,6 +28,9 @@ window.Page = (() => {
       link: 'Link to the card',
       starring: '{name} is playing the leading role',
       unnamed: 'Your cat',
+      joining: '{name} is here too',
+      second: 'Your second cat',
+      place: 'You will see it in its place in this spread.',
       note: 'You will see it on every card you draw.',
       change: 'Change cat',
     },
@@ -95,17 +101,17 @@ window.Page = (() => {
     if (button.parentElement.nextElementSibling?.matches('.link')) button.parentElement.nextElementSibling.remove();
   };
 
-  // Feld „Deine Katze auf den Karten“: zeigt die gespeicherte Katze.
-  const own = document.querySelector('.own');
-  const describeCat = async () => {
-    const cat = window.OwnCat.load();
+  // Felder für die eigenen Katzen: zeigen, welche gespeichert ist.
+  const describeCat = async (own) => {
+    const isSecond = own.dataset.slot === '1';
+    const cat = window.OwnCat.load(isSecond ? 1 : 0);
     if (!cat) return;
-    own.querySelector('h2').textContent = fill(LABELS.starring, { name: cat.name || LABELS.unnamed });
-    own.querySelector('p').textContent = LABELS.note;
+    own.querySelector('h2').textContent = fill(isSecond ? LABELS.joining : LABELS.starring, { name: cat.name || (isSecond ? LABELS.second : LABELS.unnamed) });
+    own.querySelector('p').textContent = isSecond ? LABELS.place : LABELS.note;
     own.querySelector('a').textContent = LABELS.change;
     try { own.querySelector('img').src = await window.OwnCat.portrait(base, cat, 'body'); } catch { /* Vorlage nicht geladen: Beispielkatze bleibt stehen */ }
   };
-  if (own) describeCat();
+  document.querySelectorAll('.own').forEach(describeCat);
 
   // Als App auf dem Startbildschirm geöffnet? Safari meldet das auf iPhone und iPad auf eigene Art.
   const isApp = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;

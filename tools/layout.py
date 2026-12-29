@@ -2,7 +2,7 @@
 import html
 from deck import SITE,slug
 from legal import PAGES
-from texts import T,MODES,CARD,SHARE,YEAR,ALBUM,EDITOR,APP
+from texts import T,MODES,MORE,CARD,SHARE,ALBUM,EDITOR,APP
 
 HOME_URL='https://schwarzf.github.io/katzentarot/'
 OTHER={'de':'en','en':'de'}
@@ -12,7 +12,7 @@ def up(path): return '../'*path.count('/')
 def menu(lang,path):
     """Hauptmenü. Markiert ist die Seite selbst oder der Bereich, zu dem sie gehört."""
     t=T[lang]; home='en/' if lang=='en' else ''; cards=t['dir']+'/'
-    drawing_pages=(*(page for page,_ in MODES[lang][1]),YEAR[lang]['dir']+'/')
+    drawing_pages=(*(page for page,_ in MODES[lang][1]),*(page for page,_,_ in MORE[lang][1]))
     area=home if path in drawing_pages else cards if path.startswith(cards) else path
     links=''.join(f'''<a href="{up(path)+target or './'}"{f' aria-current="{"page" if target==path else "true"}"' if target==area else ''}>{name}</a>'''
         for target,name in ((home,t['draw']),(ALBUM[lang]['dir']+'/',ALBUM[lang]['nav']),(cards,t['h'])))
@@ -77,6 +77,17 @@ def modes(lang,path):
     label,pages=MODES[lang]
     links=''.join(f'<a href="{up(path)+target or "./"}"{' aria-current="page"' if target==path else ''}>{html.escape(name)}</a>' for target,name in pages)
     return f'<nav class="modes" aria-label="{label}">{links}</nav>'
+def more(base,lang,path=''):
+    """Verweis auf weitere Seiten zum Ziehen, ohne die Seite selbst"""
+    heading,pages=MORE[lang]
+    items=''.join(f'''
+        <li><a href="{base}{target}">{name}</a> <span>{line}</span></li>''' for target,name,line in pages if target!=path)
+    return f'''
+    <section class="others">
+      <h2>{heading}</h2>
+      <ul>{items}
+      </ul>
+    </section>'''
 # Merkt sich Karten, die jemand antippt, bevor das Programm geladen ist (siehe draw.js).
 EARLY="""<script>var early=[];function keepEarly(e){var p=e.target.closest('.pick');if(p&&early.indexOf(p)<0)early.push(p)}addEventListener('click',keepEarly)</script>"""
 SOUND='<p class="sound"><button id="sound" type="button" hidden></button></p>'
@@ -97,13 +108,13 @@ def sharing(lang):
           <p class="hint" role="status"></p>
         </div>
       </section>'''
-def own_panel(base,lang):
-    h,about,link=CARD[lang]['own']
-    return f"""    <aside class="own">
+def own_panel(base,lang,slot=0):
+    h,about,link=CARD[lang][('own','second')[slot]]
+    return f"""    <aside class="own" data-slot="{slot}" aria-labelledby="own-{slot}">
       <img src="{base}assets/own-cat.svg" alt="" width="364" height="452">
       <div>
-        <h2>{h}</h2>
+        <h2 id="own-{slot}">{h}</h2>
         <p>{about}</p>
-        <a href="{base}{EDITOR[lang]['dir']}/">{link}</a>
+        <a href="{base}{EDITOR[lang]['dir']}/{'#2' if slot else ''}">{link}</a>
       </div>
     </aside>"""

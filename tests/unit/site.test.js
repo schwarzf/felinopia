@@ -13,7 +13,7 @@ const code = Object.fromEntries(readdirSync(new URL('assets/', site)).filter((fi
 const language = (page) => (page.startsWith('en/') ? 'en' : 'de');
 
 test('Alle Seiten sind da und stehen in der Sitemap', () => {
-  assert.equal(pages.length, 20 + 2 * 78);
+  assert.equal(pages.length, 24 + 2 * 78);
   const listed = [...readFileSync(new URL('sitemap.xml', site), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].replace(HOME, ''));
   assert.deepEqual(listed.sort(), [...pages].sort());
 });
@@ -105,8 +105,19 @@ test('Die Legung für Mensch und Katze verweist bei Krankheit an die Tierarztpra
   assert.match(html['en/you-and-your-cat/'], /\bvet\b/);
 });
 
+test('Startseite und alle Seiten zum Ziehen verweisen auf die weiteren Seiten, nur nicht auf sich selbst', () => {
+  const drawing = pages.filter((page) => html[page].includes('class="others"'));
+  assert.ok(['', 'drei-karten/', 'keltisches-kreuz/', 'zwei-katzen/', 'jahreskarte/', 'en/', 'en/celtic-cross/', 'en/two-cats/'].every((page) => drawing.includes(page)));
+  for (const page of drawing) {
+    const [list] = /<section class="others">.*?<\/section>/s.exec(html[page]);
+    const targets = [...list.matchAll(/href="([^"]+)"/g)].map(([, target]) => new URL(target, HOME + page).href.slice(HOME.length));
+    assert.ok(targets.length >= 2 && !targets.includes(page), page);
+    assert.ok(targets.every((target) => pages.includes(target) && language(target) === language(page)), page);
+  }
+});
+
 test('Die Datenschutzerklärung nennt jeden Eintrag im Browserspeicher', () => {
-  for (const page of ['datenschutz/', 'en/privacy/']) for (const key of ['cat', 'theme', 'sound', 'katzentarot-album', 'katzentarot-notizen', 'katzentarot-rueckseite', 'katzentarot-jahreskarten']) assert.match(html[page], new RegExp(`[„“]${key}[“”]`), `${page}: ${key}`);
+  for (const page of ['datenschutz/', 'en/privacy/']) for (const key of ['cat', 'cat-2', 'theme', 'sound', 'katzentarot-album', 'katzentarot-notizen', 'katzentarot-rueckseite', 'katzentarot-jahreskarten']) assert.match(html[page], new RegExp(`[„“]${key}[“”]`), `${page}: ${key}`);
 });
 
 test('Die Datenschutzerklärung nennt die Plattformen zum Teilen', () => {

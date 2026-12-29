@@ -2,7 +2,7 @@
 import hashlib,html,re,shutil
 import app
 from deck import SITE,LANGS,rows,art,slug
-from layout import HOME_URL,OTHER,KEYS,EARLY,SOUND,up,write,folder,facedown,open_card,drawing,modes,invite,sharing,own_panel
+from layout import HOME_URL,OTHER,KEYS,EARLY,SOUND,up,write,folder,facedown,open_card,drawing,modes,more,invite,sharing,own_panel
 from legal import PAGES
 from texts import T,HOME,CARD,SPREAD,YEAR,ALBUM,EDITOR,APP
 
@@ -44,7 +44,7 @@ def home_page(lang):
     </section>
     <p class="yearly" data-text="{YEAR[lang]['hint']}" hidden><span></span> <a href="{YEAR[lang]['dir'].removeprefix(path)}/">{YEAR[lang]['link']}</a></p>
     {SOUND}
-{own_panel(base,lang)}''',drawing('years.js','notes.js','home.js'))
+{own_panel(base,lang)}{more(base,lang)}''',drawing('years.js','notes.js','home.js'))
 
 def card_page(i,lang):
     r,t,c=rows[i],T[lang],CARD[lang]; path=folder(r,lang); base=up(path)
@@ -72,33 +72,45 @@ def card_page(i,lang):
       <a href="../{slug(after[lang+'_name'])}/" rel="next">{html.escape(after[lang+'_name'])}</a>
     </nav>''',('cat.js','page.js','picture.js','share.js','card.js'),preview=r['id'])
 
+# Art eines Platzes: welche eigene Katze dort steht, ob er ihren Namen trägt und welcher Text zur Karte passt
+SPOTS={'own':(' data-owner="0"','detail'),'you':('','detail'),'cat':(' data-owner="0" data-named','cat'),'second':(' data-owner="1" data-named','cat'),'both':('','both')}
 def spread_page(lang,number):
-    s=SPREAD[lang]; x=s['layouts'][number]; path=x['dir']+'/'; base=up(path)
-    spots=''.join(f'''
-        <div class="spot" data-for="{kind}">
+    s=SPREAD[lang]; x=s['layouts'][number]; path=x['dir']+'/'; base=up(path); is_cross=x.get('shape')=='cross'
+    spots=[f'''
+        <div class="spot"{SPOTS[kind][0]}>
           <p class="spot-name">{name}</p>
           {facedown(base,s['turn'].format(name))}
-        </div>''' for kind,name,_ in x['spots'])
+        </div>''' for kind,name,_ in x['spots']]
+    # Beim Kreuz ist wenig Platz: kleines Bild neben kurzem Text
+    small='''
+          <img class="front" alt="" width="700" height="1200">''' if is_cross else ''
     texts=''.join(f'''
-        <section hidden>
+        <section hidden>{small}
           <p class="place"><span>{name}</span>: {about}</p>
           <h2 tabindex="-1"></h2>
           <blockquote></blockquote>
-          <p class="{'cat' if kind=='cat' else 'detail'}"></p>
+          <p class="{'meaning' if is_cross else SPOTS[kind][1]}"></p>
           <p><a class="more" href="../">{s['more']}</a></p>
         </section>''' for kind,name,about in x['spots'])
+    laid=f'''<div class="crossing">
+      <div class="cross">{''.join(spots[:6])}
+      </div>
+      <div class="staff">{''.join(spots[6:])}
+      </div>
+      </div>''' if is_cross else f'''<div class="trio">{''.join(spots)}
+      </div>'''
     data=''.join(f' data-{k}="{html.escape(v)}"' for k,v in x['together'].items())
     vet=f'''
         <p class="hint">{x['vet']}</p>''' if 'vet' in x else ''
+    panels='\n'.join(own_panel(base,lang,slot) for slot in ((0,1) if any(kind=='second' for kind,_,_ in x['spots']) else (0,)))
     write(lang,path,SPREAD[OTHER[lang]]['layouts'][number]['dir']+'/',f"{x['title']} | {T[lang]['site']}",x['about'],f'''    <h1>{x['h']}</h1>
     <p class="lead">{x['lead']}</p>
     {modes(lang,path)}
     <noscript><p>{s['noscript']}</p></noscript>
     {EARLY}
     <div id="spread">
-      <div class="trio">{spots}
-      </div>
-      <div class="readings" aria-live="polite">{texts}
+      {laid}
+      <div class="readings{' many' if is_cross else ''}" aria-live="polite">{texts}
       </div>
       <section class="sum"{data} hidden>
         <h2>{x['sum']}</h2>
@@ -107,7 +119,7 @@ def spread_page(lang,number):
       <p class="actions" hidden><button id="share" type="button" data-label="{s['share']}">{s['share']}</button> <button id="again" type="button">{s['again']}</button></p>{sharing(lang)}
     </div>
     {SOUND}
-{own_panel(base,lang)}''',drawing('spread.js'))
+{panels}{more(base,lang,path)}''',drawing('spread.js'))
 
 def year_page(lang):
     y,x=YEAR[lang],HOME[lang]; path=y['dir']+'/'; base=up(path); album_url=f"{base}{ALBUM[lang]['dir']}/"
@@ -134,7 +146,7 @@ def year_page(lang):
       </div>
     </section>
     {SOUND}
-{own_panel(base,lang)}''',drawing('years.js','year.js'))
+{own_panel(base,lang)}{more(base,lang,path)}''',drawing('years.js','year.js'))
 
 def groups(lang,base,hidden=''):
     """Alle Karten nach Gruppen. Im Album sind sie versteckt, bis man sie hat."""
@@ -236,13 +248,14 @@ def editor_page(lang):
             <label><input type="checkbox" name="{key}" value="on"><span>{name} <small>{e['from'].format(n)}</small></span></label>''' for key,(name,n) in e['extra'].items())+'''
           </div>
         </fieldset>'''
-    data=''.join(f' data-{k}="{html.escape(e[k])}"' for k in ('draw','draw-named','cleared','blocked','failed'))
+    data=''.join(f' data-{k}="{html.escape(e[k])}"' for k in ('draw','draw-named','draw-both','cleared','blocked','failed'))
     write(lang,path,EDITOR[OTHER[lang]]['dir']+'/',e['title'],e['lead'],f'''    <h1>{e['h']}</h1>
     <p class="lead">{e['lead']}</p>
     <noscript><p>{e['noscript']}</p></noscript>
+    <nav class="modes which" id="which" aria-label="{e['which']}" hidden><a href="#1">{e['first']}</a><a href="#2">{e['second']}</a></nav>
     <div class="studio" hidden>
       <div class="stage"><img id="preview" src="{base}cards/back.svg" alt="{e['preview']}" width="700" height="1200"></div>
-      <form id="editor" action="../" method="get">{choice('coat',e['coats'])}{choice('pattern',e['patterns'])}{choice('hair',e['hairs'])}{choice('age',e['ages'])}{choice('eyes',e['eye'])}{extras}
+      <form id="editor" action="../" data-both="{base}{next(x['dir'] for x in SPREAD[lang]['layouts'] if any(kind=='second' for kind,_,_ in x['spots']))}/" method="get">{choice('coat',e['coats'])}{choice('pattern',e['patterns'])}{choice('hair',e['hairs'])}{choice('age',e['ages'])}{choice('eyes',e['eye'])}{extras}
         <label class="name" for="name">{e['name']}</label>
         <input type="text" id="name" name="name" maxlength="16" autocomplete="off" spellcheck="false">
         <p class="actions"><button type="submit">{e['draw']}</button> <button type="button" id="clear" hidden>{e['clear']}</button></p>

@@ -23,20 +23,20 @@
   <meta name="theme-color" content="#f1e8d4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b1222" media="(prefers-color-scheme: dark)">
   <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
-  <link rel="stylesheet" href="../../assets/style.css?v=4267cfa361">
-  <script src="../../assets/deck.js?v=4267cfa361" defer></script>
-  <script src="../../assets/cat.js?v=4267cfa361" defer></script>
-  <script src="../../assets/days.js?v=4267cfa361" defer></script>
-  <script src="../../assets/sound.js?v=4267cfa361" defer></script>
-  <script src="../../assets/page.js?v=4267cfa361" defer></script>
-  <script src="../../assets/picture.js?v=4267cfa361" defer></script>
-  <script src="../../assets/share.js?v=4267cfa361" defer></script>
-  <script src="../../assets/occasions.js?v=4267cfa361" defer></script>
-  <script src="../../assets/rewards.js?v=4267cfa361" defer></script>
-  <script src="../../assets/draw.js?v=4267cfa361" defer></script>
-  <script src="../../assets/spread.js?v=4267cfa361" defer></script>
+  <link rel="stylesheet" href="../../assets/style.css?v=ab5af44bc5">
+  <script src="../../assets/deck.js?v=ab5af44bc5" defer></script>
+  <script src="../../assets/cat.js?v=ab5af44bc5" defer></script>
+  <script src="../../assets/days.js?v=ab5af44bc5" defer></script>
+  <script src="../../assets/sound.js?v=ab5af44bc5" defer></script>
+  <script src="../../assets/page.js?v=ab5af44bc5" defer></script>
+  <script src="../../assets/picture.js?v=ab5af44bc5" defer></script>
+  <script src="../../assets/share.js?v=ab5af44bc5" defer></script>
+  <script src="../../assets/occasions.js?v=ab5af44bc5" defer></script>
+  <script src="../../assets/rewards.js?v=ab5af44bc5" defer></script>
+  <script src="../../assets/draw.js?v=ab5af44bc5" defer></script>
+  <script src="../../assets/spread.js?v=ab5af44bc5" defer></script>
 </head>
-<body data-base="../../" data-version="4267cfa361">
+<body data-base="../../" data-version="ab5af44bc5">
   <header>
     <nav class="menu" aria-label="Main menu"><a href="../../en/" aria-current="true">Draw a card</a><a href="../../en/album/">Album</a><a href="../../en/cards/">All cards</a></nav>
     <a href="../../drei-karten/" lang="de" hreflang="de" aria-label="Deutsch"><span>Deutsch</span></a>
@@ -50,15 +50,15 @@
     <script>var early=[];function keepEarly(e){var p=e.target.closest('.pick');if(p&&early.indexOf(p)<0)early.push(p)}addEventListener('click',keepEarly)</script>
     <div id="spread">
       <div class="trio">
-        <div class="spot" data-for="own">
+        <div class="spot" data-owner="0">
           <p class="spot-name">Past</p>
           <button class="pick" type="button" aria-label="Past: turn over the card"><img src="../../cards/back.svg" alt="" width="700" height="1200"></button>
         </div>
-        <div class="spot" data-for="own">
+        <div class="spot" data-owner="0">
           <p class="spot-name">Present</p>
           <button class="pick" type="button" aria-label="Present: turn over the card"><img src="../../cards/back.svg" alt="" width="700" height="1200"></button>
         </div>
-        <div class="spot" data-for="own">
+        <div class="spot" data-owner="0">
           <p class="spot-name">Future</p>
           <button class="pick" type="button" aria-label="Future: turn over the card"><img src="../../cards/back.svg" alt="" width="700" height="1200"></button>
         </div>
@@ -104,14 +104,22 @@
       </section>
     </div>
     <p class="sound"><button id="sound" type="button" hidden></button></p>
-    <aside class="own">
+    <aside class="own" data-slot="0" aria-labelledby="own-0">
       <img src="../../assets/own-cat.svg" alt="" width="364" height="452">
       <div>
-        <h2>Your cat on the cards</h2>
+        <h2 id="own-0">Your cat on the cards</h2>
         <p>Choose its coat, pattern, age, eyes and name. It will then play the leading role.</p>
         <a href="../../en/my-cat/">Create your cat</a>
       </div>
     </aside>
+    <section class="others">
+      <h2>More cards</h2>
+      <ul>
+        <li><a href="../../en/celtic-cross/">Celtic Cross</a> <span>Ten cards for a big question.</span></li>
+        <li><a href="../../en/two-cats/">Two cats</a> <span>How do the two get along?</span></li>
+        <li><a href="../../en/year-card/">Card of the year</a> <span>One card for the whole year.</span></li>
+      </ul>
+    </section>
   </main>
   <footer><p>For entertainment only. The cat accepts no responsibility.</p><p><a href="../../en/legal-notice/">Legal notice</a> <a href="../../en/privacy/">Privacy</a></p></footer>
 </body>

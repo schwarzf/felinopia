@@ -20,8 +20,8 @@
     }).catch(() => { /* Vorlage nicht geladen: normale Karte bleibt stehen */ });
   }
   window.Sharing.attach(share, () => ({
-    cards: [{ id, name, hasCat: true }],
-    cat: shown,
+    cards: [{ id, name, owner: 0 }],
+    cats: [shown],
     text: cardPage.querySelector('blockquote').textContent,
     file: location.pathname.split('/').at(-2),
     link: (sharedCat) => (sharedCat ? home + toHash(id, sharedCat) : location.pathname),

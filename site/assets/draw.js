@@ -38,12 +38,12 @@ window.Draw = (() => {
   const quoted = (quote) => LABELS.open + quote + LABELS.close;
   // Schreibt eine Karte in ein Feld der Seite. Gezeigt werden nur die Texte, für die es dort einen Platz gibt.
   const writeCard = (box, card, { src, title }) => {
-    const [, quote, meaning, detail, question, cat] = card[lang];
+    const [, quote, meaning, detail, question, cat, both] = card[lang];
     const front = box.querySelector('.front');
     if (front) Object.assign(front, { src, alt: title });
     box.querySelector('h2').textContent = title;
     box.querySelector('blockquote').textContent = quoted(quote);
-    for (const [part, text] of Object.entries({ meaning, detail, question, cat })) {
+    for (const [part, text] of Object.entries({ meaning, detail, question, cat, both })) {
       const place = box.querySelector(`.${part}`);
       if (place) place.textContent = text;
     }
@@ -55,7 +55,7 @@ window.Draw = (() => {
   // Inhalt zum Teilen einer einzelnen Karte. Ohne eigene Katze führt der Link zur Kartenseite, denn nur dort zeigt die Vorschau in Messengern die Karte.
   const shareCard = (card, cat) => {
     const { id, path, [lang]: [name, quote] } = card;
-    return { cards: [{ id, name, hasCat: true }], cat, text: quoted(quote), file: path[lang], link: (sharedCat) => (sharedCat ? home + window.OwnCat.toHash(id, sharedCat) : cardUrl(card)) };
+    return { cards: [{ id, name, owner: 0 }], cats: [cat], text: quoted(quote), file: path[lang], link: (sharedCat) => (sharedCat ? home + window.OwnCat.toHash(id, sharedCat) : cardUrl(card)) };
   };
 
   // Rückseite: an besonderen Tagen die des Anlasses, sonst auf Wunsch die goldene

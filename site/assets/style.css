@@ -114,9 +114,28 @@ h2 { margin: 0; font-size: clamp(2rem, 5vw, 2.75rem); }
 .trio .card { position: static; width: auto; }
 .spot-name { margin: 0 0 .6rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 clamp(.85rem, 3.8vw, 1.4rem)/1.2 Federo, Georgia, serif; text-align: center; }
 .readings { margin-top: 1.75rem; }
+/* Keltisches Kreuz: Die zweite Karte liegt quer über der ersten. Die mittlere Spalte ist so breit wie eine quer liegende Karte (12:7). */
+.crossing { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.5rem 3.5rem; }
+.cross { display: grid; grid-template-columns: 7fr 12fr 7fr; grid-template-areas: ". goal ." "before now next" ". root ."; align-items: center; gap: .5rem .9rem; width: min(100%, 31rem); }
+.cross .spot:nth-child(-n+4) { grid-area: now; justify-self: center; width: 58.3333%; }
+.cross .spot:nth-child(3) { grid-area: goal; }
+.cross .spot:nth-child(4) { grid-area: root; }
+.cross .spot:nth-child(5) { grid-area: before; }
+.cross .spot:nth-child(6) { grid-area: next; }
+.staff { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem .9rem; width: min(100%, 17rem); }
+.crossing .pick { display: block; width: 100%; }
+.crossing .card { position: static; width: auto; }
+.crossing .spot-name { height: 1.5rem; margin: 0; font-size: clamp(.8rem, 3.5vw, 1.1rem); line-height: 1.5rem; }
+.cross .spot:nth-child(1) { padding-bottom: 1.5rem; }
+.cross .spot:nth-child(2) { display: flex; flex-direction: column-reverse; padding-top: 1.5rem; pointer-events: none; }
+.cross .spot:nth-child(2) > :not(.spot-name) { rotate: 90deg; pointer-events: auto; }
 .readings section:nth-child(1) { grid-column: 1; }
 .readings section:nth-child(2) { grid-column: 2; }
 .readings section:nth-child(3) { grid-column: 3; }
+#spread .many { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 2.5rem; }
+.many section:nth-child(n) { display: grid; grid-column: auto; grid-template-columns: 5.5rem minmax(0, 1fr); grid-template-rows: repeat(4, auto) 1fr; column-gap: 1.1rem; align-items: start; }
+.many .front { grid-row: 1 / -1; border-radius: 4.9% / 2.8%; }
+.many blockquote { margin-block: .5rem; }
 .readings h2, .sum h2 { margin-top: .3rem; font-size: 1.6rem; }
 .readings blockquote { font-size: 1.2rem; }
 .readings p { margin: 0 0 .6rem; }
@@ -171,6 +190,14 @@ main > .yearly { margin: 1.5rem 0 0; text-align: center; }
 #platforms a:hover { color: var(--accent); }
 #sharing .hint:empty { display: none; }
 .own { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: center; gap: 1.5rem; max-width: 34rem; margin: 3rem auto 0; padding: 1.25rem 1.5rem; border: 1.5px solid var(--line); border-radius: .8rem; }
+.own + .own { margin-top: 1rem; }
+.others { max-width: 34rem; margin: 2.5rem auto 0; }
+.others h2 { font-size: 1.6rem; }
+.others ul { margin: .75rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.others li { padding-block: .2rem .7rem; border-bottom: 1px solid var(--line); }
+.others a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); text-decoration-color: var(--line); text-underline-offset: .3em; }
+.others a:hover { color: var(--accent); }
+.others span { display: block; margin-top: -.35rem; color: var(--soft); font-size: 1rem; }
 .own h2 { font-size: 1.6rem; }
 .own p { margin: .4rem 0 1rem; line-height: 1.45; }
 
@@ -283,6 +310,10 @@ select { min-height: 2.75rem; padding: .4rem .9rem; border: 1.5px solid var(--li
 
 @media (max-width: 44rem) {
   #deck, .trio { gap: .6rem; }
+  .cross, .staff { gap: .4rem .5rem; }
+  .staff { grid-template-columns: repeat(4, 1fr); width: 100%; }
+  .crossing { gap: 1rem; }
+  #spread .many { grid-template-columns: minmax(0, 34rem); }
   .readings { grid-template-columns: minmax(0, 34rem); gap: 2rem; justify-content: center; }
   .readings section:nth-child(n) { grid-column: 1; }
   /* Menü, Sprache und Umschalter passen auch auf schmale Handys in eine Zeile: Sprache als Kürzel, Umschalter als Zeichen. */

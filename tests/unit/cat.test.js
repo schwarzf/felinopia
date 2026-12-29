@@ -37,8 +37,17 @@ test('Der Link enthält Karte und Katze und lässt sich zurücklesen', () => {
   assert.equal(toHash('19-sonne', null), '#19-sonne');
   assert.equal(toHash('19-sonne', minka), '#19-sonne&cat=black.bib.green&name=Minka');
   for (const name of ['', 'Minka', 'Tom & Jerry', 'Łucja=1#?', '100 %', '🐱', '$& + $1']) {
-    assert.deepEqual(plain(fromHash(toHash('19-sonne', { ...minka, name }))), { id: '19-sonne', cat: { ...minka, name } });
+    assert.deepEqual(plain(fromHash(toHash('19-sonne', { ...minka, name }))), { id: '19-sonne', cat: { ...minka, name }, second: null });
   }
+});
+
+test('Der Link kann eine zweite Katze enthalten, auch ohne die erste', () => {
+  const { OwnCat } = start();
+  const momo = { ...minka, coat: 'grey', name: 'Momo & Söhne' };
+  assert.equal(OwnCat.toHash('a,b', minka, momo).split('&cat2=').length, 2);
+  assert.deepEqual(plain(OwnCat.fromHash(OwnCat.toHash('a,b', minka, momo))), { id: 'a,b', cat: minka, second: momo });
+  assert.deepEqual(plain(OwnCat.fromHash(OwnCat.toHash('a,b', null, momo))), { id: 'a,b', cat: null, second: momo });
+  assert.equal(OwnCat.toHash('a', minka, null), OwnCat.toHash('a', minka));
 });
 
 test('Langes Fell, junge Katzen, Halstuch und Hut stehen im Link, alte Links gelten weiter', () => {
