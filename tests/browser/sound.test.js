@@ -20,7 +20,7 @@ const countMeows = (page) => page.addInitScript(() => {
       });
     }
     const attempt = play.call(this);
-    attempt.then(() => meow.log.push('gestartet'), (error) => meow.log.push(error.name));
+    attempt.then(() => meow.log.push('gestartet'), (error) => meow.log.push(`${error.name} (${this.error?.message || error.message})`));
     return attempt;
   };
 });
