@@ -94,7 +94,7 @@ test('Zwei Katzen: Nur ein Kätzchen miaut wie ein Kätzchen, die andere bleibt 
   await saveMinka(page);
   await page.evaluate(() => localStorage.setItem('cat-2', JSON.stringify({ coat: 'grey', pattern: 'plain', eyes: 'blue', age: 'kitten', name: '' })));
   await page.reload();
-  await page.evaluate(() => { window.young = []; window.Meow.play = (id, isKitten) => window.young.push(isKitten); });
+  await page.evaluate(() => { window.young = []; window.Meow.play = (id, cat) => window.young.push(cat?.age === 'kitten'); });
   for (let i = 0; i < 3; i += 1) await page.locator('.pick').first().click();
   await turned(page, 3);
   assert.deepEqual(await page.evaluate(() => window.young), [false, true, false]);

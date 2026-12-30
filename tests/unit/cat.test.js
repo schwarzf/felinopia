@@ -1,34 +1,25 @@
 // Prüft die Logik der eigenen Katze ohne Browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
-import vm from 'node:vm';
-
-const read = (path) => readFileSync(new URL(`../../site/${path}`, import.meta.url), 'utf8');
+import { readdirSync } from 'node:fs';
+import { plain, read, run, site, storage } from '../site.js';
 
 function start({ blocked = false } = {}) {
   const store = new Map();
   const requested = [];
-  const guard = (action) => (...args) => { if (blocked) throw new Error('gesperrt'); return action(...args); };
+  const locked = () => { throw new Error('gesperrt'); };
   const context = {
-    window: {},
     document: { body: { dataset: { version: 'abc' } } },
     URLSearchParams,
-    localStorage: {
-      getItem: guard((key) => store.get(key) ?? null),
-      setItem: guard((key, value) => store.set(key, value)),
-      removeItem: guard((key) => store.delete(key)),
-    },
+    localStorage: blocked ? { getItem: locked, setItem: locked, removeItem: locked } : storage(store),
     fetch: async (url) => {
       requested.push(url);
       const file = url.split('?')[0];
       return { ok: true, text: async () => read(file), json: async () => JSON.parse(read(file)) };
     },
   };
-  vm.runInNewContext(read('assets/cat.js'), context);
-  return { OwnCat: context.window.OwnCat, store, requested };
+  return { OwnCat: run(['cat.js'], context).OwnCat, store, requested };
 }
-const plain = (value) => JSON.parse(JSON.stringify(value));
 const minka = { coat: 'black', pattern: 'bib', eyes: 'green', hair: 'short', age: 'adult', scarf: false, hat: false, name: 'Minka' };
 const decode = (src) => decodeURIComponent(src.replace('data:image/svg+xml,', ''));
 
@@ -139,7 +130,7 @@ test('Das Porträt zeigt Gesicht, Körper oder Augen in den gewählten Farben', 
 test('Jedes Muster, langes Fell und junge Katzen verändern jede Karte sichtbar', async () => {
   const { PATTERNS, render } = start().OwnCat;
   assert.deepEqual(plain(PATTERNS), ['plain', 'bib', 'tabby', 'tabbybib', 'spotted', 'marbled', 'patches', 'calico', 'tortie', 'mask']);
-  const ids = readdirSync(new URL('../../site/cards/own/', import.meta.url)).map((file) => file.replace('.svg', '')).filter((id) => id !== 'cat');
+  const ids = readdirSync(new URL('cards/own/', site)).map((file) => file.replace('.svg', '')).filter((id) => id !== 'cat');
   assert.equal(ids.length, 80);
   // Sichtbarer Teil: ohne die ausgeblendeten Ebenen
   const visible = (svg) => {

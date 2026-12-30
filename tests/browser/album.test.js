@@ -1,7 +1,7 @@
 // Sammelalbum und Sicherungslink.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { IDS, album, axeClean, calls, collect, drawFirst, eyebrow, fakeShare, heading, home, open, openAt, opened, overflow, saveMinka, switchTo } from './helpers.js';
+import { IDS, album, axeClean, blockStorage, calls, collect, drawFirst, eyebrow, fakeShare, heading, home, open, openAt, opened, overflow, saveMinka, switchTo } from './helpers.js';
 
 const shown = (page) => page.locator('.cards li:visible');
 const albumText = (page) => page.locator('#album').innerText();
@@ -212,9 +212,7 @@ test('Das Album lässt sich erst nach einer Rückfrage löschen', async (t) => {
 
 test('Ohne Speicher oder JavaScript sagt das Album, woran es liegt', async (t) => {
   const { page, problems } = await open(t, '');
-  await page.addInitScript(() => {
-    for (const method of ['getItem', 'setItem', 'removeItem']) Storage.prototype[method] = () => { throw new DOMException('gesperrt', 'SecurityError'); };
-  });
+  await blockStorage(page);
   await page.goto(`${home}album/`);
   assert.equal(await page.locator('#album').isVisible(), false);
   assert.match(await page.locator('main').innerText(), /erlaubt das Speichern nicht/);

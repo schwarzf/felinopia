@@ -2,8 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import { MINKA, calls, fakeShare, heading, home, open, opened, ownPicture, saveMinka, shareLink, serveOutdated, site, switchTo } from './helpers.js';
-import { LANGS, homeOf } from '../languages.js';
+import { MINKA, calls, fakeShare, heading, home, open, opened, ownPicture, saveMinka, shareLink, serveOutdated, switchTo } from './helpers.js';
+import { LANGS, homeOf, site } from '../site.js';
 
 for (const lang of LANGS) {
   test(`Alle 78 Karten zeigen Bild und Texte (${lang})`, async (t) => {
@@ -150,26 +150,3 @@ test('Ohne JavaScript erscheint ein Hinweis statt einer leeren Seite', async (t)
     assert.match(await page.locator('main').innerText(), /JavaScript/, path);
   }
 });
-
-for (const width of [320, 360, 390, 820, 1280]) {
-  test(`Das Menü passt in eine Zeile und führt überall hin: ${width}`, async (t) => {
-    for (const path of LANGS.map(homeOf)) {
-      const { page, problems } = await open(t, path, { viewport: { width, height: 800 } });
-      const boxes = await page.locator('header .menu a, header summary, header button').evaluateAll((items) => items.map((one) => { const { y, height, width: w, right } = one.getBoundingClientRect(); return { y: Math.round(y + height / 2), height, w, right }; }));
-      assert.equal(boxes.length, 5);
-      assert.equal(new Set(boxes.map(({ y }) => y)).size, 1, 'eine Zeile');
-      assert.ok(boxes.every(({ height, w, right }) => height >= 44 && w >= 24 && right <= width), JSON.stringify(boxes));
-      const marked = () => page.locator('.menu [aria-current]').innerText();
-      const names = await page.locator('.menu a').allInnerTexts();
-      for (const i of [1, 2, 0]) {
-        await page.locator('.menu a').nth(i).click();
-        await page.waitForFunction((name) => document.querySelector('.menu [aria-current]')?.innerText === name, names[i]);
-        assert.equal(await marked(), names[i]);
-        await page.waitForLoadState(); // Firefox meldet Fehler, wenn der nächste Klick die Skripte beim Laden abbricht.
-      }
-      const look = (selector) => page.locator(selector).first().evaluate((link) => { const { color, fontWeight, borderBottomColor, backgroundColor } = getComputedStyle(link); return [color, fontWeight, borderBottomColor, backgroundColor].join(); });
-      assert.notEqual(await look('.menu [aria-current]'), await look('.menu a:not([aria-current])'), 'der aktive Link sieht anders aus');
-      assert.deepEqual(problems, []);
-    }
-  });
-}

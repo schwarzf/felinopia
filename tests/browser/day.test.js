@@ -1,7 +1,7 @@
 // Startseite: Karte des Tages und freies Ziehen.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MINKA, album, axeClean, calls, drawFirst, drawFreely, eyebrow, fakeShare, heading, home, open, openAt, opened, overflow, saveMinka, shareLink, turned, switchTo } from './helpers.js';
+import { MINKA, album, axeClean, blockStorage, calls, drawFirst, drawFreely, eyebrow, fakeShare, heading, home, open, openAt, opened, overflow, saveMinka, shareLink, switchTo, turned } from './helpers.js';
 
 test('Karte ziehen, Sprache wechseln, neu mischen', async (t) => {
   const { page, problems } = await open(t, '');
@@ -179,9 +179,7 @@ test('Die Karte des Tages lässt sich mit der eigenen Katze teilen', async (t) =
 
 test('Bei gesperrtem Speicher zieht man wie bisher', async (t) => {
   const { page, problems } = await open(t, '');
-  await page.addInitScript(() => {
-    for (const method of ['getItem', 'setItem', 'removeItem']) Storage.prototype[method] = () => { throw new DOMException('gesperrt', 'SecurityError'); };
-  });
+  await blockStorage(page);
   await page.reload();
   assert.equal(await page.locator('#prompt').isVisible(), false);
   await drawFirst(page);

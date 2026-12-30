@@ -6,22 +6,22 @@ Adresse: https://felinopia.com/ (weitere Sprachen: `/en/`, `/fr/`, `/es/`, `/pt/
 
 ## Aufbau
 
-- `site/`: die fertige Website. Jeder Push auf `main` veröffentlicht diesen Ordner über GitHub Pages.
+- `src/`: alles, was unverändert auf die Website kommt: Programm, Gestaltung, Schrift, Töne und fertige Bilder.
+- `site/`: die gebaute Website. Sie entsteht bei jedem Bau neu und steht nicht in git. Jeder Push auf `main` baut, prüft und veröffentlicht sie über GitHub Pages.
 - `data/cards/`: Namen und Texte aller 78 Karten, je Sprache eine Tabelle (Tabulator-getrennt): Katzenspruch, Kurzdeutung, ausführliche Deutung, eine Frage, ein Text über die Katze für die Legung „Du und deine Katze“ und einer über zwei Katzen.
 - `tools/`: zeichnet die Karten. `kit.py` enthält Posen, Fellfarben, Symbole und Kulissen, `majors.py` die großen und `minors.py` die kleinen Arkana.
-- `tools/build.py` baut alles. `pictures.py` schreibt die Bilder, `pages.py` die Seiten mit dem Rahmen aus `layout.py`, `deck.py` verbindet Texte und Zeichnungen.
+- `tools/build.py` baut alles. `pictures.py` schreibt die Bilder, `pages.py` die Seiten mit dem Rahmen aus `layout.py`, `finish.py` Sitemap und Stempel, `deck.py` verbindet Texte und Zeichnungen.
 - `tools/texts/`: alle Texte der Seiten, je Sprache eine Datei. Unter `LABELS` stehen dort auch die kurzen Texte, die erst im Browser erscheinen, geordnet nach Skript. Fehlt in einer Sprache etwas, bricht der Bau ab.
-- `tools/previews.js`: malt die Vorschaubilder für Links in sozialen Medien nach `site/assets/previews/`. Nach Änderungen an Kartenbild, Name oder Spruch einmal `node tools/previews.js` starten, ein Test erinnert daran.
-- `tools/app.py`: App auf dem Startbildschirm und Kalenderdateien für die tägliche Erinnerung. Die Symbole zeichnet `node tools/icons.js` aus `favicon.svg`, das ist nur nach einer Änderung am Gesicht nötig.
+- `tools/previews.js`: malt die Vorschaubilder für Links in sozialen Medien nach `src/assets/previews/`. Nach Änderungen an Kartenbild, Name oder Spruch einmal `npm run previews` starten, ein Test erinnert daran.
+- `tools/app.py`: App auf dem Startbildschirm und Kalenderdateien für die tägliche Erinnerung. Die Symbole zeichnet `npm run icons` aus `favicon.svg`, das ist nur nach einer Änderung am Gesicht nötig.
 - `data/legal/`: Impressum und Datenschutzerklärung je Sprache. `tools/legal.py` setzt die Angaben des Betreibers aus `data/operator.json` ein. Neue Funktionen, die Daten speichern oder übertragen, gehören auch dort hinein. In `operator.json` steht auch die Adresse der Ko-fi-Seite (`kofi`). Der Link dorthin steht im Fuß und im Feld zum Teilen, bewusst nicht auf der Erinnerungskarte.
-- `site/assets/`: Gestaltung und Programm, siehe unten.
-- `tests/`: Prüfungen ohne Browser (`unit`) und im Browser (`browser`).
+- `tests/`: Prüfungen ohne Browser (`unit`) und im Browser (`browser`), je Datei ein Thema.
 
 ### Eine weitere Sprache
 
 1. `tools/texts/<Sprache>.py`, `data/cards/<Sprache>.tsv` und `data/legal/<Sprache>/` nach dem Vorbild einer vorhandenen Sprache anlegen.
 2. Das Kürzel in `LANGS` in `tools/texts/__init__.py` ergänzen.
-3. Bauen, danach `node tools/previews.js` für die Vorschaubilder.
+3. `npm run previews` für die Vorschaubilder.
 
 Sprachauswahl, Sitemap, Verweise für Suchmaschinen, App und Kalenderdateien entstehen von selbst, und die Tests prüfen die neue Sprache mit. Die Kartenschrift Federo enthält nicht alle Buchstaben, zum Beispiel fehlen polnische und türkische.
 
@@ -50,17 +50,23 @@ Jede Seite lädt nur, was sie braucht. Welche Skripte das sind, steht in `tools/
 
 `cat.js`: Die eigene Katze (Farben, Muster, Speicher, Link). Sie färbt die Vorlagen aus `site/cards/own/` im Browser ein. Welche Katze einer Karte ersetzt wird, steht unter `MAIN` in `majors.py` und `minors.py`. Muster, Langhaar und runde Kätzchenaugen sind Ebenen (`class="l-…"`) aus `tools/kit.py`, die `cat.js` ein- und ausblendet. Auf den Karten in `FREE` (`tools/pictures.py`) ist ein Kätzchen im Ganzen kleiner.
 
-Erzeugt und nicht von Hand zu ändern: alles in `site/` außer `site/assets/`, und dort `deck-*.js`, `labels-*.js`, `letters.json`, `favicon.svg`, `own-cat.svg`, `treat-cat.svg`, die `.webmanifest`-Dateien und `icons/`. Nach einer Änderung an `data/`, `tools/` oder `site/assets/` neu bauen (der Bau setzt auch den Stempel `?v=…`, damit Browser keine alten Dateien verwenden) und mit einchecken:
+Beim Bau entstehen dazu `deck-*.js`, `labels-*.js`, `letters.json`, `favicon.svg`, `own-cat.svg`, `treat-cat.svg` und die `.webmanifest`-Dateien. Der Bau setzt auch den Stempel `?v=…`, damit Browser keine alten Dateien verwenden.
+
+Einmalig einrichten:
+
+```bash
+npm ci
+```
 
 ```bash
 pip install -r tools/requirements.txt
 ```
 
-```bash
-python3 tools/build.py
-```
+Bauen und lokal ansehen:
 
-Lokal ansehen:
+```bash
+npm run build
+```
 
 ```bash
 python3 -m http.server -d site 8000
@@ -69,16 +75,16 @@ python3 -m http.server -d site 8000
 ## Suchmaschinen
 
 - **Kopfdaten:** Titel, Beschreibung, kanonische Adresse, Sprachverweise und strukturierte Daten entstehen in `tools/layout.py` und `tools/pages.py`.
-- **Sitemap:** `site/sitemap.xml` nennt zu jeder Seite den Tag, an dem sich ihr Inhalt geändert hat. Der Bau vergleicht dafür mit den vorhandenen Seiten. Google wertet das nur aus, solange es stimmt, also nicht von Hand ändern. Bei einem Konflikt eine Fassung nehmen und neu bauen.
-- **IndexNow:** Nach jeder Veröffentlichung meldet `tools/indexnow.py` die geänderten Seiten an Bing, Yandex, Naver, Seznam und Yep. Der Nachweis dafür ist die Textdatei mit dem langen Namen in `site/`. Google nimmt nicht teil und liest die Sitemap über die Search Console.
+- **Sitemap:** Sie nennt zu jeder Seite den Tag, an dem sich ihr Inhalt geändert hat, und als Kommentar eine Prüfzahl dieses Inhalts. Bei der Veröffentlichung vergleicht der Bau mit der Sitemap, die gerade online ist. Google wertet das Datum nur aus, solange es stimmt. Lokal gebaut steht überall heute.
+- **IndexNow:** Nach jeder Veröffentlichung meldet `tools/indexnow.py` die geänderten Seiten an Bing, Yandex, Naver, Seznam und Yep. Der Nachweis dafür ist die Textdatei mit dem langen Namen in `src/`. Google nimmt nicht teil und liest die Sitemap über die Search Console.
 
 ## Besucherzählung
 
-`site/assets/stats.js` lädt [Trackboxx](https://trackboxx.com/) auf allen Seiten außer Album und Erinnerungskarte (`counted=False` in `tools/`). `tracker-ad.js` von Trackboxx meldet neben Seitenaufrufen auch Klicks mit Beschriftung. Damit keine gezogenen Karten, Katzennamen oder Notizen dabei sind, bleiben der Inhalt der Seiten und die Sprachauswahl davon ausgenommen (Klasse `um-no-capture`), ebenso die Links zum Teilen. `tests/browser/stats.test.js` prüft das. Wer der Zählung in der Datenschutzerklärung widerspricht (Eintrag `tbTrackingEnabled`), lädt nichts mehr von Trackboxx. Kommen neue Funktionen dazu, darf außerhalb von `main` nichts Persönliches stehen.
+`src/assets/stats.js` lädt [Trackboxx](https://trackboxx.com/) auf allen Seiten außer Album und Erinnerungskarte (`counted=False` in `tools/`). `tracker-ad.js` von Trackboxx meldet neben Seitenaufrufen auch Klicks mit Beschriftung. Damit keine gezogenen Karten, Katzennamen oder Notizen dabei sind, bleiben der Inhalt der Seiten und die Sprachauswahl davon ausgenommen (Klasse `um-no-capture`), ebenso die Links zum Teilen. `tests/browser/stats.test.js` prüft das. Wer der Zählung in der Datenschutzerklärung widerspricht (Eintrag `tbTrackingEnabled`), lädt nichts mehr von Trackboxx. Kommen neue Funktionen dazu, darf außerhalb von `main` nichts Persönliches stehen.
 
 ## Alte Adresse
 
-Im Repo `katzentarot` liegt für jede alte Seite eine Weiterleitung auf dieselbe Seite hier. Sie entsteht aus der gebauten Website und muss bestehen bleiben, denn alte Links und Lesezeichen gibt es weiter:
+Im Repo `katzentarot` liegt für jede alte Seite eine Weiterleitung auf dieselbe Seite hier. Sie entsteht aus der gebauten Website (vorher bauen) und muss bestehen bleiben, denn alte Links und Lesezeichen gibt es weiter:
 
 ```bash
 python3 tools/old_address.py ../katzentarot/site
@@ -86,25 +92,19 @@ python3 tools/old_address.py ../katzentarot/site
 
 Was der Browser unter der alten Adresse gespeichert hat, wird bewusst nicht mitgenommen. Die Einträge im Browserspeicher und die Kennung im Kalender (`tools/app.py`) behalten ihre Namen, damit Gespeichertes erhalten bleibt und nichts doppelt entsteht.
 
-Die Adresse steht in `tools/address.py`, `site/assets/picture.js`, `site/assets/stats.js` und `tests/languages.js`. Eingetragen ist die Domain in den Einstellungen des Repos unter „Pages“, eine Datei `CNAME` ist dafür nicht nötig.
+Die Adresse steht in `tools/address.py`, `src/assets/picture.js`, `src/assets/stats.js` und `tests/site.js`. Eingetragen ist die Domain in den Einstellungen des Repos unter „Pages“, eine Datei `CNAME` ist dafür nicht nötig.
 
 ## Tests
 
-ESLint, Ruff (für `tools/`), Tests und ein Abgleich der gebauten Dateien laufen bei jedem Push. Schlägt etwas fehl, wird nicht veröffentlicht. Lokal:
-
 ```bash
-npm ci
+npm run check
 ```
 
-```bash
-npm test
-```
+prüft alles: Bau, ESLint (JavaScript, CSS, JSON), Ruff (Python) und Tests. Gezeigt werden nur Fehler und je Schritt eine Zeile. `npm run check sound day` beschränkt die Tests auf diese Themen, `npm run check -- --quick` lässt die Browsertests weg.
 
-```bash
-ruff check tools
-```
+Dasselbe läuft bei jedem Push, die Browsertests in Chromium, WebKit (Safari) und Firefox, jeweils auf drei Rechner verteilt. Schlägt etwas fehl, wird nicht veröffentlicht. Nur Firefox läuft nach bestem Bemühen mit und hält nichts auf, ein Blick in das Protokoll lohnt sich trotzdem.
 
-Die Browsertests laufen bei jedem Push in Chromium, WebKit (Safari) und Firefox, lokal nur in Chromium. Mit `BROWSER=webkit` oder `BROWSER=firefox` lässt sich ein anderer wählen. Fehlt der Browser dafür, einmalig `npx playwright install chromium` ausführen oder mit `BROWSER_PATH` einen schon installierten angeben. Firefox läuft nach bestem Bemühen mit: Schlägt dort etwas fehl, wird trotzdem veröffentlicht, denn Firefox lehnt manchmal den ersten Ton einer Seite ab. Ein Blick in das Protokoll lohnt sich trotzdem. Jede Datei in `tests/browser/` gehört zu einem Thema, Gemeinsames steht in `helpers.js`.
+Lokal gilt Chromium. `BROWSER=webkit` oder `BROWSER=firefox` wählt einen anderen Browser. Fehlt er, einmalig `npx playwright install chromium` ausführen oder mit `BROWSER_PATH` einen schon installierten angeben.
 
 ## Stand
 
@@ -112,13 +112,13 @@ Alle 78 Karten sind da. Impressum und Datenschutzerklärung sind online. Seit de
 
 Besucher können ihre eigene Katze zusammenstellen, sie ersetzt dann auf jeder Karte die Hauptkatze.
 
-Die erste Karte, die man an einem Tag auf der Startseite umdreht, ist die Karte des Tages (`site/assets/days.js`). Sie gilt bis Mitternacht, danach zieht man frei.
+Die erste Karte, die man an einem Tag auf der Startseite umdreht, ist die Karte des Tages (`src/assets/days.js`). Sie gilt bis Mitternacht, danach zieht man frei.
 
-Alle Karten des Tages kommen ins Sammelalbum unter `/album/`. Es zeigt nur gesammelte Karten, die Übersicht unter `/karten/` alle. Alte Links mit `karten/#album` leitet `overview.js` weiter. Nach 78 verschiedenen Karten ist es voll, dann beginnt eine neue Runde. Eine Sicherung bringt Karten, Notizen und Jahreskarten auf ein anderes Gerät: als Link, solange alles hineinpasst, sonst als Datei. Ihr Aufbau steht in `site/assets/backup.js` und `days.js` und muss lesbar bleiben, weil Leute alte Links und Dateien aufheben. Weitere Ideen stehen in `BACKLOG.md`.
+Alle Karten des Tages kommen ins Sammelalbum unter `/album/`. Es zeigt nur gesammelte Karten, die Übersicht unter `/karten/` alle. Alte Links mit `karten/#album` leitet `overview.js` weiter. Nach 78 verschiedenen Karten ist es voll, dann beginnt eine neue Runde. Eine Sicherung bringt Karten, Notizen und Jahreskarten auf ein anderes Gerät: als Link, solange alles hineinpasst, sonst als Datei. Ihr Aufbau steht in `src/assets/backup.js` und `days.js` und muss lesbar bleiben, weil Leute alte Links und Dateien aufheben. Leitlinien und Entscheidungen stehen in `BACKLOG.md`.
 
-Legungen gibt es vier: `/drei-karten/`, `/du-und-deine-katze/`, `/zwei-katzen/` und `/keltisches-kreuz/` mit zehn Karten. Alle laufen mit `site/assets/spread.js`, ihre Plätze und Texte stehen unter `SPREAD` in `tools/texts/`. Für `/zwei-katzen/` lässt sich unter `/meine-katze/#2` eine zweite Katze gestalten, die Texte über beide stehen in den Spalten `de_both` und `en_both` von `data/cards.tsv`. Das Quiz unter `/quiz/` steht mit Fragen und Ergebnissen in `tools/quiz.py`: Jede Karte hat eine Antwortfolge, `site/assets/match.js` wählt die ähnlichste. Die Erinnerungskarte unter `/erinnerung/` steht in `tools/memorial.py`. Sie bleibt bewusst ohne Scherze, speichert nichts und ist nur auf `/meine-katze/` verlinkt. Beim Umdrehen miaut es leise, solange man den Ton nicht ausschaltet, abgespielt von `site/assets/sound.js`.
+Legungen gibt es vier: `/drei-karten/`, `/du-und-deine-katze/`, `/zwei-katzen/` und `/keltisches-kreuz/` mit zehn Karten. Alle laufen mit `src/assets/spread.js`, ihre Plätze und Texte stehen unter `SPREAD` in `tools/texts/`. Für `/zwei-katzen/` lässt sich unter `/meine-katze/#2` eine zweite Katze gestalten, die Texte über beide stehen in der Spalte `both` von `data/cards/`. Das Quiz unter `/quiz/` steht mit Fragen und Ergebnissen in `tools/quiz.py`: Jede Karte hat eine Antwortfolge, `src/assets/match.js` wählt die ähnlichste. Die Erinnerungskarte unter `/erinnerung/` steht in `tools/memorial.py`. Sie bleibt bewusst ohne Scherze, speichert nichts und ist nur auf `/meine-katze/` verlinkt. Beim Umdrehen miaut es leise, solange man den Ton nicht ausschaltet, abgespielt von `src/assets/sound.js`.
 
-Es gibt 26 Töne in `site/assets/meows/`: einen für jede große Karte und einen je Farbe. `python3 tools/sounds.py [Name …]` mischt sie neu (braucht numpy und ffmpeg), nur `02-hohepriesterin.mp3` ist fertig abgelegt. Die Aufnahmen in `data/meows/` stammen von Wikimedia Commons und sind frei nutzbar (CC0 oder gemeinfrei):
+Es gibt 26 Töne in `src/assets/meows/`: einen für jede große Karte und einen je Farbe. `python3 tools/sounds.py [Name …]` mischt sie neu (braucht numpy und ffmpeg), nur `02-hohepriesterin.mp3` ist fertig abgelegt. Die Aufnahmen in `data/meows/` stammen von Wikimedia Commons und sind frei nutzbar (CC0 oder gemeinfrei):
 
 | Datei | Aufnahme |
 |---|---|

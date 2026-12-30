@@ -12,26 +12,28 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  FORCE_COLOR: 0
+
 jobs:
-  test:
+  build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: ./.github/actions/setup
+      - run: npm run check -- --quick
+      # Die veröffentlichte Sitemap sagt, wann sich welche Seite zuletzt geändert hat, und später, was zu melden ist.
+      - run: |
+          curl -sSf --retry 5 --retry-all-errors --max-time 30 -o published.xml https://felinopia.com/sitemap.xml \
+            || { rm -f published.xml; echo '::warning::Sitemap nicht erreichbar, alle Seiten gelten als heute geändert'; }
+          python3 tools/build.py published.xml
+          python3 tools/indexnow.py --list published.xml site/sitemap.xml > "$RUNNER_TEMP/changed.txt"
+          wc -l < "$RUNNER_TEMP/changed.txt"
+      - uses: actions/upload-artifact@v7
         with:
-          python-version: '3.15'
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-          cache: npm
-      - run: pip install -r tools/requirements.txt
-      - run: npm ci
-      - run: npm run lint
-      - run: ruff check tools
-      # Gebaute Dateien sind eingecheckt und müssen zu den Quellen passen.
-      - run: npm run build
-      - run: test -z "$(git status --porcelain)" || { git status --short; exit 1; }
-      - run: npm run test:unit
+          name: changed
+          path: ${{ runner.temp }}/changed.txt
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
@@ -39,20 +41,17 @@ jobs:
   # WebKit ist die Technik hinter Safari auf iPad und iPhone, Chromium steckt in Chrome, Edge und den meisten Android-Browsern.
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    # Firefox läuft mit, hält die Veröffentlichung aber nicht auf: Es lehnt manchmal den ersten Ton einer Seite ab.
+    timeout-minutes: 20
+    # Firefox läuft nach bestem Bemühen mit und hält die Veröffentlichung nicht auf.
     continue-on-error: ${{ matrix.browser == 'firefox' }}
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, webkit, firefox]
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-          cache: npm
-      - run: npm ci
+      - uses: ./.github/actions/setup
       # Die Downloads hängen gelegentlich. Dann setzen sie nach kurzer Zeit neu an, statt den Lauf zu blockieren.
       - run: |
           retry() { for attempt in 1 2 3; do "$@" && return 0; sudo dpkg --configure -a; done; return 1; }
@@ -60,7 +59,7 @@ jobs:
           retry sudo env "PATH=$PATH" timeout -k 5 240 npx playwright install-deps ${{ matrix.browser }}
           retry timeout -k 5 120 npx playwright install ${{ matrix.browser }}
           retry sudo timeout -k 5 60 apt-get install -y pulseaudio pulseaudio-utils
-        timeout-minutes: 20
+        timeout-minutes: 15
       # Der Server hat keine Tonausgabe. Ein stummes Ausgabegerät lässt Töne trotzdem wirklich ablaufen.
       # Der stille Dauerton hält es wach, sonst holt es neue Töne nur etwa alle zwei Sekunden ab.
       - run: |
@@ -68,13 +67,13 @@ jobs:
           nohup pacat --latency-msec=20 /dev/zero > /dev/null 2>&1 &
           sleep 1
           pactl list sinks | grep -E 'Name|Latency'
-      - run: npm run test:browser
+      - run: node tools/check.js --browser --part=${{ matrix.part }}/3
         env:
           BROWSER: ${{ matrix.browser }}
 
   # Läuft nur, wenn alle Tests bestanden sind, Firefox ausgenommen.
   deploy:
-    needs: [test, browser]
+    needs: [build, browser]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -85,10 +84,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-      # Stand vor der Veröffentlichung, damit nur geänderte Seiten gemeldet werden.
-      - run: curl -sf --max-time 30 -o "$RUNNER_TEMP/before.xml" https://felinopia.com/sitemap.xml || true
+      - uses: actions/download-artifact@v8
+        with:
+          name: changed
       - id: deployment
         uses: actions/deploy-pages@v5
       # Bing, Yandex und andere erfahren so von Änderungen. Klappt das nicht, bleibt die Website trotzdem veröffentlicht.
-      - run: python3 tools/indexnow.py "$RUNNER_TEMP/before.xml"
+      - run: python3 tools/indexnow.py changed.txt
         continue-on-error: true

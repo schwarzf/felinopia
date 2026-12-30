@@ -5,7 +5,7 @@ gestimmte Klangschale und ein Motiv, das zur Karte passt. Der Ton der Hohepriest
 """
 import pathlib,subprocess,sys
 import numpy as np
-ROOT=pathlib.Path(__file__).parent.parent; OUT=ROOT/'site/assets/meows'; SR=44100
+ROOT=pathlib.Path(__file__).parent.parent; OUT=ROOT/'src/assets/meows'; SR=44100
 CAT,ROOM,MOTIF=1.0,.75,.3   # Lautstärken: Katze, Hall, Motiv im Verhältnis zur Katze
 LEVEL=.075   # Pegel der fertigen Töne: iPhone und iPad regeln die Lautstärke nur am Gerät
 

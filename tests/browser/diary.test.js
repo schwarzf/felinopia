@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { IDS, album, axeClean, calls, collect, drawFirst, fakeShare, heading, home, open, openAt, opened, overflow, shareLink } from './helpers.js';
+import { IDS, album, axeClean, blockStorage, calls, collect, drawFirst, fakeShare, heading, home, open, openAt, opened, overflow, shareLink } from './helpers.js';
 
 const KEY = 'katzentarot-notizen';
 const notes = (page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), KEY);
@@ -230,9 +230,7 @@ test('Kaputte Notizen im Speicher stören nicht', async (t) => {
 
 test('Ohne Speicher gibt es kein Notizfeld', async (t) => {
   const { page, problems } = await open(t, '');
-  await page.addInitScript(() => {
-    for (const method of ['getItem', 'setItem', 'removeItem']) Storage.prototype[method] = () => { throw new DOMException('gesperrt', 'SecurityError'); };
-  });
+  await blockStorage(page);
   await page.reload();
   await drawFirst(page);
   assert.equal(await page.locator('#note').isVisible(), false);

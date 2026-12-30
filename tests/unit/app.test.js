@@ -2,10 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { HOME, LANGS, TAG, dataOf, homeOf } from '../languages.js';
+import { HOME, LANGS, TAG, dataOf, homeOf, read, site } from '../site.js';
 
-const site = new URL('../../site/', import.meta.url);
-const read = (path) => readFileSync(new URL(path, site), 'utf8');
 const size = (path) => {
   const png = readFileSync(new URL(path, site));
   assert.equal(png.toString('latin1', 1, 4), 'PNG', path);

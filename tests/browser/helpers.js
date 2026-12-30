@@ -2,10 +2,10 @@
 import { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { extname } from 'node:path';
-import { dataOf, languageOf } from '../languages.js';
+import { dataOf, languageOf, pagesIn, site } from '../site.js';
 
 const require = createRequire(import.meta.url);
 export const ENGINE = process.env.BROWSER ?? 'chromium'; // chromium (Chrome, Edge, Android), webkit (Safari) oder firefox
@@ -13,9 +13,8 @@ const { [ENGINE]: engine, devices } = require('playwright');
 export { devices };
 const axe = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
-export const site = new URL('../../site/', import.meta.url);
 export const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.txt': 'text/plain', '.png': 'image/png', '.jpg': 'image/jpeg', '.ics': 'text/calendar', '.webmanifest': 'application/manifest+json' };
-export const all = readdirSync(site, { recursive: true }).map((file) => file.replaceAll('\\', '/')).filter((file) => file.endsWith('index.html')).map((file) => file.slice(0, -'index.html'.length));
+export const all = pagesIn(site);
 // Die Kartenseiten haben denselben Aufbau, deshalb genügen im Browser je Sprache einige mit kurzem und langem Namen.
 const samples = ['karten/der-narr/', 'karten/koenigin-der-schwerter/', 'en/cards/the-high-priestess/', 'en/cards/king-of-pentacles/'];
 export const pagesOf = (lang) => {
@@ -102,8 +101,12 @@ export const ownPicture = (page, selector) => page.waitForFunction((target) => d
 // Teilen-Menü und Zwischenablage gibt es im Testbrowser nicht, deshalb werden sie nachgebildet.
 export const fakeShare = (page, { share, clipboard, files }) => page.evaluate((modes) => {
   window.calls = [];
+  const seen = (data) => {
+    if (typeof data === 'string') return data;
+    return data.files ? data.files.map(({ name, type, size }) => [name, type, size, Object.keys(data).join()]) : data.url;
+  };
   const fake = (kind, mode) => (mode === undefined ? undefined : async (data) => {
-    window.calls.push([kind, typeof data === 'string' ? data : data.files ? data.files.map(({ name, type, size }) => [name, type, size, Object.keys(data).join()]) : data.url]);
+    window.calls.push([kind, seen(data)]);
     if (mode !== 'ok') throw new DOMException('abgelehnt', mode);
   });
   Object.defineProperty(navigator, 'share', { configurable: true, value: fake('share', modes.share) });
@@ -122,6 +125,10 @@ export const axeClean = async (page, state) => {
   await page.evaluate(axe);
   assert.deepEqual(await page.evaluate(async () => (await window.axe.run()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)), [], state);
 };
+// Wie bei gesperrtem Speicher, zum Beispiel wenn der Browser alle Websitedaten ablehnt
+export const blockStorage = (page) => page.addInitScript(() => {
+  for (const method of ['getItem', 'setItem', 'removeItem']) Storage.prototype[method] = () => { throw new DOMException('gesperrt', 'SecurityError'); };
+});
 export const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 export const turned = (page, count) => page.waitForFunction((n) => document.querySelectorAll('#spread .readings section:not([hidden])').length === n, count);
 

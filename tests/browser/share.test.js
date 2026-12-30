@@ -164,7 +164,7 @@ test('Drei Karten kommen gemeinsam auf ein Bild', async (t) => {
     await turned(page, 3);
     await openShare(page);
     assert.deepEqual(await size(page), [1080, 1920]);
-    assert.match(await picture(page).getAttribute('alt'), /Minka.*,.*Minka.*,.*Minka/);
+    assert.equal((await picture(page).getAttribute('alt')).split(', ').filter((title) => title.includes('Minka')).length, 3);
     assert.equal(await page.locator('#save-image').getAttribute('download'), name);
     const all = await look(page);
     await page.locator('#with-name').uncheck();

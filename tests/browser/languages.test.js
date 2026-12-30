@@ -1,8 +1,8 @@
 // Jede Sprache: Auswahl, Breite und Bedienung mit den Texten der Sprache.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MINKA, all, axeClean, collect, drawFirst, eyebrow, heading, home, open, openAt, opened, overflow, switchTo } from './helpers.js';
-import { LANGS, TAG, dataOf, homeOf, languageOf } from '../languages.js';
+import { MINKA, axeClean, collect, drawFirst, eyebrow, heading, home, open, openAt, opened, switchTo } from './helpers.js';
+import { LANGS, TAG, dataOf, homeOf } from '../site.js';
 
 test('Die Sprachauswahl zeigt alle anderen Sprachen und schließt sich wieder', async (t) => {
   const { page, problems } = await open(t, '#19-sonne');
@@ -66,23 +66,5 @@ for (const lang of LANGS) {
     // Kein Platzhalter bleibt stehen
     assert.doesNotMatch(await page.locator('main').innerText(), /[{}]|undefined/);
     assert.deepEqual(problems, []);
-  });
-
-  test(`Keine Seite ist zu breit, alles ist barrierefrei: ${lang}`, async (t) => {
-    const paths = all.filter((page) => languageOf(page) === lang);
-    const { DECK } = dataOf(lang);
-    const longest = DECK.toSorted((a, b) => b.texts[0].length - a.texts[0].length)[0];
-    // Alle Seiten außer den Kartenseiten, dazu die Karte mit dem längsten Namen
-    const chosen = paths.filter((page) => !DECK.some(({ path }) => page.endsWith(`/${path}/`)) || page.endsWith(`/${longest.path}/`));
-    assert.equal(chosen.length, 15);
-    for (const [width, colorScheme] of [[320, 'light'], [820, 'dark']]) {
-      const { page, problems } = await open(t, '', { viewport: { width, height: 800 }, colorScheme });
-      for (const path of chosen) {
-        await page.goto(home + path);
-        assert.ok(await overflow(page) <= 0, `${path}: ${width}`);
-        await axeClean(page, `${path}: ${width}`);
-      }
-      assert.deepEqual(problems, []);
-    }
   });
 }

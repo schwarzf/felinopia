@@ -16,7 +16,7 @@ def fill(c): return f'<rect width="700" height="1200" fill="{c}"/>'
 def limb(d,f,line,w,K=None): return p(d,s=line,w=w+8)+p(d,s=f,w=w)+(tex(K,d,w) if K else '')
 def fur_tail(d,K,w): return limb(d,tailc(K),ink(K),w,K)+(f'<g class="l-h">{limb(d,tailc(K),ink(K),round(w*1.5),K)}</g>' if 'own' in K else '')
 COATS['moon']=dict(f='#caa055',l=C,e='#e6b9a0',y='#8fae86',s='#96702f')
-# Die eigene Katze: Farben sind CSS-Variablen, Muster eigene Ebenen. site/assets/cat.js füllt beides.
+# Die eigene Katze: Farben sind CSS-Variablen, Muster eigene Ebenen. src/assets/cat.js füllt beides.
 OWN=dict(own=True,f='var(--f)',l='var(--l)',e='var(--e)',y='var(--y1)',y2='var(--y2)',s='var(--s)',patch=('var(--a)','var(--b)'),dark='var(--m)',
  line='var(--line)',wh='var(--wh)',free=False,tail='var(--tail)',paw='var(--paw)',toe='var(--toe)',far='var(--far)',mouth='var(--mouth)')
 def tex(K,d,w=0):

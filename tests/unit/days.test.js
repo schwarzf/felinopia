@@ -1,19 +1,14 @@
 // Prüft Sammelalbum und Sicherungslink ohne Browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
+import { plain, run, storage } from '../site.js';
 
-const read = (path) => readFileSync(new URL(`../../site/assets/${path}`, import.meta.url), 'utf8');
-const plain = (value) => JSON.parse(JSON.stringify(value));
 const KEY = 'katzentarot-album';
 
 function start(entries) {
   const store = new Map(entries ? [[KEY, typeof entries === 'string' ? entries : JSON.stringify(entries)]] : []);
-  const context = { window: {}, localStorage: { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, value), removeItem: (key) => store.delete(key) } };
-  vm.runInNewContext(read('deck-de.js'), context);
-  vm.runInNewContext(read('days.js'), context);
-  return { Days: context.window.Days, ids: plain(context.window.DECK.map(({ id }) => id)), stored: () => JSON.parse(store.get(KEY)) };
+  const { Days, DECK } = run(['deck-de.js', 'days.js'], { localStorage: storage(store) });
+  return { Days, ids: plain(DECK.map(({ id }) => id)), stored: () => JSON.parse(store.get(KEY)) };
 }
 const { ids } = start();
 const day = (n) => new Date(Date.UTC(2027, 0, 1 + n)).toISOString().slice(0, 10);

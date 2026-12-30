@@ -1,4 +1,4 @@
-// Malt die Vorschaubilder für Links in sozialen Medien. Nötig nach Änderungen an Karten, Namen oder Sprüchen: node tools/previews.js. Unverändertes bleibt stehen, mit --all entsteht alles neu.
+// Malt die Vorschaubilder für Links in sozialen Medien. Nötig nach Änderungen an Karten, Namen oder Sprüchen: npm run previews. Unverändertes bleibt stehen, mit --all entsteht alles neu.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -30,11 +30,11 @@ for (const lang of languages) {
   const { picture: { site }, draw: { open, close } } = LABELS;
   const home = read(`site/${lang === 'de' ? '' : `${lang}/`}index.html`).toString();
   const [, lead] = /<p class="lead">(.*?[.!]) /.exec(home); // nur der erste Satz
-  mkdirSync(new URL(`site/assets/previews/${lang}/`, root), { recursive: true });
+  mkdirSync(new URL(`src/assets/previews/${lang}/`, root), { recursive: true });
   for (const { id, texts: [name, quote] } of DECK) {
     const svg = read(`site/cards/${lang}/${id}.svg`);
     made[`${lang}/${id}`] = createHash('sha256').update(svg).update(name + quote).digest('hex').slice(0, 12);
-    if (made[`${lang}/${id}`] === known[`${lang}/${id}`] && existsSync(new URL(`site/assets/previews/${lang}/${id}.jpg`, root))) continue;
+    if (made[`${lang}/${id}`] === known[`${lang}/${id}`] && existsSync(new URL(`src/assets/previews/${lang}/${id}.jpg`, root))) continue;
     jobs.push([`${lang}/${id}`, `${image(svg)}<div><h1>${name}</h1><p>${open}${quote}${close}</p><small>${site}</small></div>`]);
   }
   const deck = ['02-hohepriesterin', '19-sonne', '18-mond'].map((id) => image(read(`site/cards/${lang}/${id}.svg`))).join('');
@@ -48,7 +48,7 @@ await Promise.all(Array.from({ length: 4 }, async () => {
     const [path, content] = job;
     await page.setContent(`<!doctype html><meta charset="utf-8">${style}<body>${content}`);
     await page.evaluate(() => Promise.all([document.fonts.load('44px Federo'), ...[...document.images].map((picture) => picture.decode())]));
-    await page.screenshot({ path: fileURLToPath(new URL(`site/assets/previews/${path}.jpg`, root)), type: 'jpeg', quality: 80 });
+    await page.screenshot({ path: fileURLToPath(new URL(`src/assets/previews/${path}.jpg`, root)), type: 'jpeg', quality: 80 });
   }
 }));
 await browser.close();

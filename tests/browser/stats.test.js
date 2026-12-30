@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { extname } from 'node:path';
-import { browser, drawFreely, open, saveMinka, site, types } from './helpers.js';
+import { browser, drawFreely, open, saveMinka, types } from './helpers.js';
+import { site } from '../site.js';
 
 const LIVE = 'https://felinopia.com/';
 const SCRIPT = 'https://cdn.trackboxx.info/p/tracker-ad.js';

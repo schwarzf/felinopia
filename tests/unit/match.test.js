@@ -1,14 +1,9 @@
 // Prüft, welche Karten beim Quiz herauskommen, mit allen 4096 möglichen Antworten.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
-import { LANGS, homeOf } from '../languages.js';
+import { LANGS, homeOf, read, run } from '../site.js';
 
-const read = (path) => readFileSync(new URL(`../../site/${path}`, import.meta.url), 'utf8');
-const context = { window: {} };
-vm.runInNewContext(read('assets/match.js'), context);
-const { best } = context.window.Match;
+const { best } = run(['match.js']).Match;
 const quizOf = (path) => {
   const page = read(path);
   return {

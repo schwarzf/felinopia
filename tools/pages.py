@@ -1,9 +1,9 @@
 """Vorlagen aller Seiten. Den Rahmen liefert layout.py, die Texte stehen in texts/ und data/."""
-import datetime,hashlib,html,re,shutil
+import html
 import app,legal,memorial,quiz
-from deck import SITE,cards,ids,art,slug
+from deck import cards,ids,art,slug
 from layout import HOME_URL,KEYS,EARLY,SOUND,up,write,folder,folders,facedown,open_card,drawing,choice,modes,more,invite,sharing,own_panel
-from texts import LANGS,LANGUAGE,T,HOME,CARD,SPREAD,YEAR,ALBUM,EDITOR,APP,QUIZ,MEMORIAL,LABELS
+from texts import LANGS,LANGUAGE,T,HOME,CARD,SPREAD,YEAR,ALBUM,EDITOR,APP,MEMORIAL,LABELS
 
 # So soll Google die Website nennen. Das zählt nur auf der Startseite der Domain.
 SITE_NAME={'@type':'WebSite','name':T['de']['site'],'alternateName':['Felinopia',*(T[l]['site'] for l in LANGS if l!='de')],'url':HOME_URL}
@@ -312,37 +312,8 @@ def app_page(lang):
       </section>
     </article>''',('deck.js','days.js','years.js','notes.js','page.js','backup.js','app.js'))
 
-def content(text):
-    """Das, was Besucher auf einer Seite lesen, ohne Rahmen und Fassung der Dateien"""
-    return re.findall(r'<title>.*?</title>|<meta name="description"[^>]*>|<main>.*</main>',re.sub(r'\?v=\w+','',text),re.S)
-
-def pages_now(): return {f.parent.relative_to(SITE).as_posix()+'/' if f.parent!=SITE else '':content(f.read_text(encoding='utf-8')) for f in SITE.rglob('index.html')}
-
-def sitemap(before):
-    """Nennt jede Seite und den Tag, an dem sich ihr Inhalt zuletzt geändert hat. before: Inhalte vor dem Bauen"""
-    old=SITE/'sitemap.xml'; known=dict(re.findall(r'<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>',old.read_text(encoding='utf-8'))) if old.exists() else {}
-    now,today=pages_now(),datetime.datetime.now(datetime.timezone.utc).date().isoformat()
-    def changed(url): return known.get(HOME_URL+url,today) if before.get(url)==now[url] else today
-    urls=[LANGUAGE[l]['home'] for l in LANGS]+[url for l in LANGS for url in (*(f'{d}/' for d in (*(x['dir'] for x in SPREAD[l]['layouts']),YEAR[l]['dir'],QUIZ[l]['dir'],MEMORIAL[l]['dir'],EDITOR[l]['dir'],APP[l]['dir'],ALBUM[l]['dir'],T[l]['dir'],*LANGUAGE[l]['legal'])),*(folder(key,l) for key in ids))]
-    (SITE/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{HOME_URL}{u}</loc><lastmod>{changed(u)}</lastmod></url>\n' for u in urls)+'</urlset>\n',encoding='utf-8')
-
-def robots():
-    (SITE/'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {HOME_URL}sitemap.xml\n',encoding='utf-8')
-
-def stamp():
-    """Ändert sich Programm oder Gestaltung, laden Browser alles neu statt der gespeicherten Fassung."""
-    files=sorted([f'assets/{f.name}' for f in (SITE/'assets').iterdir() if f.suffix in ('.css','.js','.json')]+[f'assets/meows/{f.name}' for f in (SITE/'assets/meows').iterdir()]+[f'cards/own/{f.name}' for f in (SITE/'cards/own').iterdir()])
-    version=hashlib.sha256(b''.join((SITE/f).read_bytes() for f in files)).hexdigest()[:10]
-    for page in SITE.rglob('index.html'):
-        text=page.read_text(encoding='utf-8')
-        text=re.sub(r'(="[^"]*assets/[\w-]+\.(?:css|js))(?:\?v=\w*)?"',rf'\1?v={version}"',text)
-        text=re.sub(r'<body data-base="([^"]*)"(?: data-version="\w*")?',rf'<body data-base="\1" data-version="{version}"',text)
-        page.write_text(text,encoding='utf-8')
-
 def build():
-    before=pages_now()
     for lang in LANGS:
-        shutil.rmtree(SITE/T[lang]['dir'],ignore_errors=True) # Seiten umbenannter Karten nicht liegen lassen
         home_page(lang)
         for number in range(len(SPREAD[lang]['layouts'])): spread_page(lang,number)
         year_page(lang)
@@ -356,6 +327,3 @@ def build():
         app.manifest(lang)
         app.reminders(lang,HOME_URL+LANGUAGE[lang]['home'])
         legal_pages(lang)
-    sitemap(before)
-    robots()
-    stamp()

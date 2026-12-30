@@ -81,7 +81,7 @@ test('Wer das Miauen früher eingeschaltet hat, hört es weiterhin', async (t) =
 const recordPlays = (page) => page.evaluate(() => {
   window.played = [];
   const { play } = window.Meow;
-  window.Meow.play = (id, young) => { window.played.push(id); play(id, young); };
+  window.Meow.play = (id, cat) => { window.played.push(id); play(id, cat); };
 });
 
 test('Jede Karte miaut mit ihrem eigenen Ton', async (t) => {
@@ -121,7 +121,7 @@ test('Die Töne der ausliegenden Karten sind schon geladen', async (t) => {
   const { page } = await open(t, '');
   await page.waitForLoadState('networkidle'); // die Startseite lädt ihre eigenen Töne
   const loads = new Set();
-  page.on('requestfinished', (request) => { if (request.url().includes('.mp3')) loads.add(request.url().match(/([\w-]+)\.mp3/)[1]); });
+  page.on('requestfinished', (request) => { if (request.url().includes('.mp3')) loads.add(request.url().split('/').at(-1).split('.')[0]); });
   await page.goto(`${home}drei-karten/`);
   await page.waitForLoadState('networkidle');
   const early = [...loads].sort();
@@ -156,10 +156,13 @@ test('Kätzchen klingen höher', async (t) => {
   const { page } = await open(t, '');
   await countMeows(page);
   await page.reload();
-  await page.evaluate(() => { document.body.addEventListener('click', () => { window.Meow.turn(true); window.Meow.play('19-sonne', false); window.Meow.play('19-sonne', true); }, { once: true }); });
+  await page.evaluate(() => { document.body.addEventListener('click', () => { window.Meow.turn(true); window.Meow.play('19-sonne', null); window.Meow.play('19-sonne', { age: 'kitten' }); }, { once: true }); });
   await page.click('h1');
   await meowed(page, 2);
-  const [adult, kitten] = await page.evaluate(() => window.meows.map(({ player, rate }) => { if (player.preservesPitch) throw new Error('Tonhöhe bleibt gleich'); return rate; }));
+  const [adult, kitten] = await page.evaluate(() => {
+    if (window.meows.some(({ player }) => player.preservesPitch)) throw new Error('Tonhöhe bleibt gleich');
+    return window.meows.map(({ rate }) => rate);
+  });
   assert.ok(kitten > adult * 1.15);
 });
 

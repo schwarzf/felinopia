@@ -3,9 +3,9 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname } from 'node:path';
-import { HOME } from '../languages.js';
+import { HOME, site } from '../site.js';
 import { buildOldSite } from '../old-site.js';
-import { browser, site, types } from './helpers.js';
+import { browser, types } from './helpers.js';
 
 const OLD = 'https://schwarzf.github.io/katzentarot/';
 const { folder, remove } = buildOldSite();

@@ -1,13 +1,10 @@
 // Besondere Tage: feste Anlässe und Vollmond.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import vm from 'node:vm';
+import { existsSync } from 'node:fs';
+import { root, run } from '../site.js';
 
-const root = new URL('../../', import.meta.url);
-const context = { window: {} };
-for (const file of ['labels-de.js', 'occasions.js']) vm.runInNewContext(readFileSync(new URL(`site/assets/${file}`, root), 'utf8'), context);
-const { of } = context.window.Occasions;
+const { of } = run(['labels-de.js', 'occasions.js']).Occasions;
 const key = (year, month, day, hour = 12) => of(new Date(year, month - 1, day, hour))?.key ?? null;
 
 // Zum Vergleich mit der Python-Bibliothek ephem berechnet, in Weltzeit

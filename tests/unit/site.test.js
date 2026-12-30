@@ -1,33 +1,49 @@
 // Prüft die gebauten Seiten: Links, Kopfdaten, Sitemap.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { HOME, LANGS, TAG, dataOf, languageOf as language, translationsOf } from '../languages.js';
+import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { HOME, LANGS, TAG, dataOf, languageOf as language, pagesIn, read, root, site, translationsOf } from '../site.js';
 
-const KOFI = JSON.parse(readFileSync(new URL('../../data/operator.json', import.meta.url), 'utf8')).kofi;
-const site = new URL('../../site/', import.meta.url);
-const pages = readdirSync(site, { recursive: true }).map((file) => file.replaceAll('\\', '/')).filter((file) => file.endsWith('index.html')).map((file) => file.slice(0, -'index.html'.length));
-const html = Object.fromEntries(pages.map((page) => [page, readFileSync(new URL(`${page}index.html`, site), 'utf8')]));
-const code = Object.fromEntries(readdirSync(new URL('assets/', site)).filter((file) => file.endsWith('.js')).map((file) => [file, readFileSync(new URL(`assets/${file}`, site), 'utf8')]));
+const KOFI = JSON.parse(readFileSync(new URL('data/operator.json', root), 'utf8')).kofi;
+const pages = pagesIn(site);
+const html = Object.fromEntries(pages.map((page) => [page, read(`${page}index.html`)]));
+const code = Object.fromEntries(readdirSync(new URL('assets/', site)).filter((file) => file.endsWith('.js')).map((file) => [file, read(`assets/${file}`)]));
 // Dieselbe Seite in einer anderen Sprache
 const inLanguage = (page, lang) => translationsOf(html[page], HOME)[TAG[lang]];
 const everywhere = (page) => LANGS.map((lang) => inLanguage(page, lang));
 
 test('Alle Seiten sind da und stehen in der Sitemap', () => {
   assert.equal(pages.length, LANGS.length * (14 + 78));
-  const listed = [...readFileSync(new URL('sitemap.xml', site), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].replace(HOME, ''));
+  const listed = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].replace(HOME, ''));
   assert.deepEqual(listed.sort(), [...pages].sort());
 });
 
 test('Die Sitemap nennt für jede Seite, wann sich ihr Inhalt geändert hat', () => {
-  const entries = [...readFileSync(new URL('sitemap.xml', site), 'utf8').matchAll(/<url>(.*?)<\/url>/g)].map(([, entry]) => entry);
+  const entries = [...read('sitemap.xml').matchAll(/<url>(.*?)<\/url>/g)].map(([, entry]) => entry);
   const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
   assert.equal(entries.length, pages.length);
   for (const entry of entries) {
     const [, day] = /<lastmod>(\d{4}-\d\d-\d\d)<\/lastmod>/.exec(entry) ?? [];
     assert.ok(day >= '2026-12-30' && day <= tomorrow, entry);
   }
+});
+
+test('Nur geänderte Seiten bekommen in der Sitemap ein neues Datum', () => {
+  const mark = read('sitemap.xml').match(/<loc>https:\/\/felinopia\.com\/<\/loc>.*<!--(\w+)-->/)[1];
+  const entry = (path, day, note) => `<url><loc>${HOME}${path}</loc><lastmod>${day}</lastmod></url>${note}`;
+  // Unverändert, inhaltlich geändert, aus einer Sitemap ohne Prüfzahlen, und eine Seite, die dort noch fehlt
+  const published = [entry('', '2026-12-30', `<!--${mark}-->`), entry('album/', '2026-12-30', '<!--0123456789ab-->'), entry('karten/', '2026-12-31', '')].join('\n');
+  const script = "import sys; sys.path.insert(0,'tools'); import finish; from pathlib import Path; finish.sitemap(sys.stdin.read(),Path(sys.argv[1]))";
+  const target = join(tmpdir(), `sitemap-${process.pid}.xml`);
+  execFileSync('python3', ['-c', script, target], { cwd: root, input: published });
+  const days = Object.fromEntries([...readFileSync(target, 'utf8').matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)</g)].map(([, url, day]) => [url.replace(HOME, ''), day]));
+  rmSync(target);
+  const today = new Date().toISOString().slice(0, 10);
+  assert.deepEqual([days[''], days['album/'], days['karten/'], days['quiz/']], ['2026-12-30', today, '2026-12-31', today]);
 });
 
 test('Jede Seite nennt ihre eigene Adresse als die richtige', () => {
@@ -47,12 +63,12 @@ test('Suchmaschinen erfahren den Namen der Website und den Weg zu jeder Karte', 
 });
 
 test('Der Nachweis für IndexNow liegt auf der Website', () => {
-  const [, key] = /^KEY='([0-9a-f]{32})'/m.exec(readFileSync(new URL('../tools/indexnow.py', site), 'utf8'));
-  assert.equal(readFileSync(new URL(`${key}.txt`, site), 'utf8'), key);
+  const [, key] = /^KEY='([0-9a-f]{32})'/m.exec(read('../tools/indexnow.py'));
+  assert.equal(read(`${key}.txt`), key);
 });
 
 test('Suchmaschinen dürfen alles lesen und finden die Sitemap', () => {
-  assert.equal(readFileSync(new URL('robots.txt', site), 'utf8'), `User-agent: *\nAllow: /\n\nSitemap: ${HOME}sitemap.xml\n`);
+  assert.equal(read('robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${HOME}sitemap.xml\n`);
 });
 
 test('Nirgends steht noch die alte Adresse', () => {
@@ -139,7 +155,7 @@ test('In jeder Sprache steht nur diese Sprache', () => {
   const foreign = { de: /\b(the|your|les|avec|con|você|gli)\b/i, en: /\b(nicht|deine|und|eine|les|avec|los|você|gli)\b/i };
   for (const page of pages) {
     const lang = language(page);
-    const text = html[page].slice(html[page].indexOf('<main>'), html[page].indexOf('</main>')).replace(/<script.*?<\/script>|<address>.*?<\/address>|<[^>]+>/gs, ' ').replace(/&\w+;|Bayerisches Landesamt für Datenschutzaufsicht|SIL Open Font License|Data Privacy Framework/g, '');
+    const text = html[page].slice(html[page].indexOf('<main>'), html[page].indexOf('</main>')).replace(/<script.*?<\/script>|<address>.*?<\/address>|<[^<>]+>/gs, ' ').replace(/&\w+;|Bayerisches Landesamt für Datenschutzaufsicht|SIL Open Font License|Data Privacy Framework/g, '');
     assert.match(text, typical[lang], page);
     assert.doesNotMatch(text, foreign[lang] ?? /\b(nicht|deine|und|eine|the|your|you|and|with)\b/i, page);
   }
@@ -241,7 +257,10 @@ test('Jede Seite zeigt dasselbe Menü und markiert den passenden Bereich', () =>
     const links = [...menu.matchAll(/<a href="([^"]+)"(?: aria-current="(page|true)")?>/g)].map(([, target, current]) => [new URL(target, HOME + page).href.slice(HOME.length), current]);
     assert.deepEqual(links.map(([target]) => target), sections[language(page)], page);
     const area = areaOf(page);
-    for (const [target, current] of links) assert.equal(current, target === area ? (page === target ? 'page' : 'true') : undefined, `${page}: ${target}`);
+    for (const [target, current] of links) {
+      const expected = page === target ? 'page' : 'true';
+      assert.equal(current, target === area ? expected : undefined, `${page}: ${target}`);
+    }
   }
 });
 
@@ -269,7 +288,7 @@ test('Jede Seite hat Titel, Text und Bild für die Vorschau eines Links', () => 
 
 test('Die Vorschaubilder gehören zum aktuellen Stand der Karten', () => {
   // Nach Änderungen an Bild, Name oder Spruch: node tools/previews.js
-  const made = JSON.parse(readFileSync(new URL('../../data/previews.json', import.meta.url), 'utf8'));
+  const made = JSON.parse(readFileSync(new URL('data/previews.json', root), 'utf8'));
   for (const lang of LANGS) {
     for (const { id, texts: [name, quote] } of dataOf(lang).DECK) {
       const hash = createHash('sha256').update(readFileSync(new URL(`cards/${lang}/${id}.svg`, site))).update(name + quote).digest('hex').slice(0, 12);

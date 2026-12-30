@@ -1,20 +1,17 @@
 // Prüft die Sicherung von Album, Tagebuch und Jahreskarten ohne Browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
+import { plain, run, storage } from '../site.js';
 
-const read = (path) => readFileSync(new URL(`../../site/assets/${path}`, import.meta.url), 'utf8');
-const plain = (value) => JSON.parse(JSON.stringify(value));
 const KEYS = { album: 'katzentarot-album', notes: 'katzentarot-notizen', years: 'katzentarot-jahreskarten' };
 
 function start(data = {}) {
   const store = new Map(Object.entries(data).map(([name, value]) => [KEYS[name], JSON.stringify(value)]));
   const Page = { dateWriter: () => (date) => date, fill: (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]) };
-  const context = { window: { Page }, btoa, atob, TextEncoder, TextDecoder, localStorage: { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, value), removeItem: (key) => store.delete(key) } };
-  for (const file of ['deck-de.js', 'labels-de.js', 'days.js', 'years.js', 'notes.js', 'backup.js']) vm.runInNewContext(read(file), context);
+  const context = { window: { Page }, btoa, atob, TextEncoder, TextDecoder, localStorage: storage(store) };
+  const scripts = run(['deck-de.js', 'labels-de.js', 'days.js', 'years.js', 'notes.js', 'backup.js'], context);
   const stored = () => Object.fromEntries(Object.entries(KEYS).map(([name, key]) => [name, JSON.parse(store.get(key) ?? 'null')]));
-  return { ...context.window, stored };
+  return { ...scripts, stored };
 }
 const FULL = { album: [{ date: '2027-01-05', id: '19-sonne' }, { date: '2027-01-06', id: 'kelche-01' }], notes: { '2027-01-05': 'Zeile 1\nMinka 🐈 „ä“ <b> & ~ #' }, years: { 2027: '19-sonne' } };
 const LINK = '#album=2-m81.36~eyJub3RlcyI6eyIyMDI3LTAxLTA1IjoiWmVpbGUgMVxuTWlua2Eg8J-QiCDigJ7DpOKAnCA8Yj4gJiB-ICMifSwieWVhcnMiOnsiMjAyNyI6IjE5LXNvbm5lIn19~PRUEFZAHL';

@@ -95,7 +95,7 @@ test('Du und deine Katze: Nur die Katze miaut wie ein Kätzchen', async (t) => {
   const { page } = await open(t, '');
   await page.evaluate(() => localStorage.setItem('cat', JSON.stringify({ coat: 'black', pattern: 'bib', eyes: 'green', hair: 'short', age: 'kitten', name: '' })));
   await page.goto(home + PAIR);
-  await page.evaluate(() => { window.heard = []; window.Meow.play = (_, isKitten) => window.heard.push(Boolean(isKitten)); });
+  await page.evaluate(() => { window.heard = []; window.Meow.play = (_, cat) => window.heard.push(cat?.age === 'kitten'); });
   for (let i = 1; i <= 3; i += 1) { await page.locator('.pick').first().click(); await turned(page, i); }
   assert.deepEqual(await page.evaluate(() => window.heard), [false, true, true]);
 });
