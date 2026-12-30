@@ -3,7 +3,7 @@
 LANGUAGE=dict(tag='de',locale='de_DE',name='Deutsch',home='',legal=('impressum','datenschutz'),country='Deutschland')
 
 # Gemeinsames und Kartenübersicht
-T=dict(dir='karten',site='Katzentarot',imprint='Impressum',privacy='Datenschutz',language='Sprache',title='Alle 78 Karten: Katzentarot',h='Alle Karten',lead='78 Katzen, jede mit eigener Meinung. Tippe eine an, um zu hören, was sie sagt.',draw='Karte ziehen',menu='Hauptmenü',foot='Nur zur Unterhaltung. Die Katze übernimmt keine Verantwortung.',
+T=dict(dir='karten',site='Katzentarot',imprint='Impressum',privacy='Datenschutz',language='Sprache',title='Alle 78 Karten: Katzentarot',h='Alle Karten',lead='78 Katzen, jede mit eigener Meinung. Tippe eine an, um zu hören, was sie sagt.',draw='Karte ziehen',menu='Hauptmenü',foot='Nur zur Unterhaltung. Die Katze übernimmt keine Verantwortung.',treat='Spendiere der Katze ein Leckerli auf Ko-fi',
   groups=(('Große Arkana','Die großen Themen des Lebens.'),('Stäbe','Tatendrang, Ideen und nächtliches Rennen. Der Stab ist eine Federangel.'),('Kelche','Gefühle, Nähe und volle Milchschalen.'),('Schwerter','Gedanken, Streit und klare Worte.'),('Münzen','Alltag, Arbeit und Besitz. Vor allem Besitz.')))
 
 # Startseite

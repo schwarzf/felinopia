@@ -1,11 +1,16 @@
 """Rahmen und wiederkehrende Bausteine aller Seiten."""
 import html
 from deck import SITE,cards,slug
+from legal import O as OPERATOR
 from texts import LANGS,LANGUAGE,T,MODES,MORE,CARD,SHARE,ALBUM,EDITOR,APP
 
 HOME_URL='https://schwarzf.github.io/katzentarot/'
 KEYS=(None,'staebe','kelche','schwerter','muenzen') # Reihenfolge der Gruppen in T, None steht für die großen Arkana
 def up(path): return '../'*path.count('/')
+
+def treat(lang):
+    """Trinkgeld über Ko-fi: ein einfacher Link, der nichts von dort lädt"""
+    return f'<p class="treat"><a href="{OPERATOR["kofi"]}" target="_blank" rel="noopener noreferrer">{T[lang]["treat"]}</a></p>'
 
 def menu(lang,path):
     """Hauptmenü. Markiert ist die Seite selbst oder der Bereich, zu dem sie gehört."""
@@ -27,9 +32,9 @@ def languages(lang,paths):
     return f'''<details class="languages"><summary aria-label="{T[lang]['language']}: {own['name']} ({lang.upper()})" data-code="{lang}"><span>{own['name']}</span></summary><div>{links}</div></details>'''
 
 def write(lang,paths,title,description,main,scripts=('page.js',),data='',preview='katzentarot',foot=None):
-    """Schreibt eine Seite mit gemeinsamem Kopf und Fuß. paths nennt ihre Adresse je Sprache: Sie endet mit /, die deutsche Startseite ist leer. foot ersetzt den Satz im Fuß."""
+    """Schreibt eine Seite mit gemeinsamem Kopf und Fuß. paths nennt ihre Adresse je Sprache: Sie endet mit /, die deutsche Startseite ist leer. foot ersetzt den Satz und das Trinkgeld im Fuß."""
     t,own,path=T[lang],LANGUAGE[lang],paths[lang]; base=up(path)
-    foot=f'<p>{t["foot"]}</p>' if foot is None else foot
+    foot=f'<p>{t["foot"]}</p>{treat(lang)}' if foot is None else foot
     alternates=''.join(f'  <link rel="alternate" hreflang="{tag}" href="{HOME_URL}{paths[l]}">\n' for tag,l in (*((LANGUAGE[l]['tag'],l) for l in LANGS),('x-default','en')))
     scripts=''.join(f'  <script src="{base}assets/{s}" defer></script>\n' for s in (f'labels-{lang}.js',*(f'deck-{lang}.js' if s=='deck.js' else s for s in scripts)))
     out=SITE/path; out.mkdir(parents=True,exist_ok=True)
@@ -123,6 +128,7 @@ def sharing(lang):
           <p id="platforms">{s['on']}: {links}</p>
           <p class="hint holding"></p>
           <p class="hint" role="status"></p>
+          {treat(lang)}
         </div>
       </section>'''
 def own_panel(base,lang,slot=0):

@@ -6,6 +6,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { LANGS, TAG, dataOf, languageOf as language, translationsOf } from '../languages.js';
 
 const HOME = 'https://schwarzf.github.io/katzentarot/';
+const KOFI = JSON.parse(readFileSync(new URL('../../data/operator.json', import.meta.url), 'utf8')).kofi;
 const site = new URL('../../site/', import.meta.url);
 const pages = readdirSync(site, { recursive: true }).map((file) => file.replaceAll('\\', '/')).filter((file) => file.endsWith('index.html')).map((file) => file.slice(0, -'index.html'.length));
 const html = Object.fromEntries(pages.map((page) => [page, readFileSync(new URL(`${page}index.html`, site), 'utf8')]));
@@ -138,6 +139,10 @@ test('Die Datenschutzerklärung nennt die Plattformen zum Teilen', () => {
   for (const page of everywhere('datenschutz/')) for (const name of ['WhatsApp', 'Facebook', 'Pinterest']) assert.ok(html[page].includes(name), `${page}: ${name}`);
 });
 
+test('Die Datenschutzerklärung nennt Ko-fi und die Zahlungsdienste', () => {
+  for (const page of everywhere('datenschutz/')) for (const name of ['Ko-fi Labs Limited', 'PayPal', 'Stripe']) assert.ok(html[page].includes(name), `${page}: ${name}`);
+});
+
 test('Die Datenschutzerklärung nennt alles, was von der eigenen Katze gespeichert wird', () => {
   for (const word of ['Fell', 'Muster', 'Felllänge', 'Alter', 'Augenfarbe', 'Halstuch', 'Hut', 'Namen']) assert.ok(html['datenschutz/'].includes(word), word);
   for (const word of ['coat', 'pattern', 'coat length', 'age', 'eye colour', 'scarf', 'hat', 'name']) assert.ok(html['en/privacy/'].includes(word), word);
@@ -232,11 +237,13 @@ test('Die Vorschaubilder gehören zum aktuellen Stand der Karten', () => {
   }
 });
 
-test('Jede Seite verlinkt Impressum und Datenschutz und ist für Suchmaschinen offen', () => {
+test('Jede Seite verlinkt Trinkgeld, Impressum und Datenschutz und ist für Suchmaschinen offen', () => {
   for (const page of pages) {
     const footer = html[page].slice(html[page].indexOf('<footer>'));
     const targets = [...footer.matchAll(/href="([^"]+)"/g)].map(([, target]) => new URL(target, HOME + page).href.replace(HOME, ''));
-    assert.deepEqual(targets, ['impressum/', 'datenschutz/'].map((legal) => inLanguage(legal, language(page))), page);
+    const tip = page === inLanguage('erinnerung/', language(page)) ? [] : [KOFI]; // Wer trauert, soll nicht um Geld gebeten werden.
+    assert.deepEqual(targets, [...tip, ...['impressum/', 'datenschutz/'].map((legal) => inLanguage(legal, language(page)))], page);
+    assert.equal(html[page].includes(KOFI), tip.length > 0, page);
     assert.doesNotMatch(html[page], /noindex/, page);
   }
 });

@@ -324,9 +324,11 @@ textarea { display: block; width: 100%; padding: .6rem .9rem; border: 1.5px soli
 
 footer { padding-block: 1rem 1.5rem; color: var(--soft); font-size: .95rem; text-align: center; }
 footer p { margin: .15rem 0; }
-footer a { display: inline-block; padding: .6rem .5rem; }
-footer a, .prose a { color: inherit; text-decoration-color: var(--line); text-underline-offset: .2em; }
-footer a:hover, .prose a:hover { color: var(--accent); }
+footer a, .treat a { display: inline-block; padding: .6rem .5rem; }
+#sharing .treat { margin-top: .5rem; }
+#sharing .treat a { padding-inline: 0; }
+footer a, .treat a, .prose a { color: inherit; text-decoration-color: var(--line); text-underline-offset: .2em; }
+footer a:hover, .treat a:hover, .prose a:hover { color: var(--accent); }
 
 .prose { max-width: 40rem; margin-inline: auto; overflow-wrap: break-word; }
 .prose h1 { font-size: clamp(2rem, 7.5vw, 3.25rem); text-align: left; }

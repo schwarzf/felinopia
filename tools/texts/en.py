@@ -2,7 +2,7 @@
 
 LANGUAGE=dict(tag='en',locale='en_GB',name='English',home='en/',legal=('en/legal-notice','en/privacy'),country='Germany')
 
-T=dict(dir='en/cards',site='Cat Tarot',imprint='Legal notice',privacy='Privacy',language='Language',title='All 78 cards: Cat Tarot',h='All cards',lead='78 cats, each with an opinion of its own. Tap one to hear what it says.',draw='Draw a card',menu='Main menu',foot='For entertainment only. The cat accepts no responsibility.',
+T=dict(dir='en/cards',site='Cat Tarot',imprint='Legal notice',privacy='Privacy',language='Language',title='All 78 cards: Cat Tarot',h='All cards',lead='78 cats, each with an opinion of its own. Tap one to hear what it says.',draw='Draw a card',menu='Main menu',foot='For entertainment only. The cat accepts no responsibility.',treat='Buy the cat a treat on Ko-fi',
   groups=(('Major Arcana','The big themes of life.'),('Wands','Drive, ideas and running about at night. The wand is a feather toy.'),('Cups','Feelings, closeness and full bowls of milk.'),('Swords','Thoughts, arguments and plain speaking.'),('Pentacles','Daily life, work and possessions. Mostly possessions.')))
 
 HOME=dict(title='Cat Tarot: Draw your card',about='Tarot with cats: draw a card and hear what the cat makes of it.',h='Cat Tarot',lead='A new card is waiting every day. The cat has an opinion about it.',noscript='This page needs JavaScript to draw a card.',

@@ -2,7 +2,7 @@
 
 LANGUAGE=dict(tag='es',locale='es_ES',name='Español',home='es/',legal=('es/aviso-legal','es/privacidad'),country='Alemania')
 
-T=dict(dir='es/cartas',site='Tarot de gatos',imprint='Aviso legal',privacy='Privacidad',language='Idioma',title='Las 78 cartas: Tarot de gatos',h='Todas las cartas',lead='78 gatos, cada uno con su propia opinión. Toca uno para oír lo que dice.',draw='Sacar carta',menu='Menú principal',foot='Solo para entretenerse. El gato no asume ninguna responsabilidad.',
+T=dict(dir='es/cartas',site='Tarot de gatos',imprint='Aviso legal',privacy='Privacidad',language='Idioma',title='Las 78 cartas: Tarot de gatos',h='Todas las cartas',lead='78 gatos, cada uno con su propia opinión. Toca uno para oír lo que dice.',draw='Sacar carta',menu='Menú principal',foot='Solo para entretenerse. El gato no asume ninguna responsabilidad.',treat='Regálale una golosina al gato en Ko-fi',
   groups=(('Arcanos mayores','Los grandes temas de la vida.'),('Bastos','Impulso, ideas y carreras nocturnas. El basto es una caña de plumas.'),('Copas','Sentimientos, cercanía y cuencos de leche bien llenos.'),('Espadas','Pensamientos, discusiones y palabras claras.'),('Oros','Vida diaria, trabajo y posesiones. Sobre todo posesiones.')))
 
 HOME=dict(title='Tarot de gatos: saca tu carta',about='Tarot con gatos: saca una carta gratis y escucha lo que opina el gato.',h='Tarot de gatos',lead='Cada día te espera una carta nueva. El gato tiene su opinión al respecto.',noscript='Esta página necesita JavaScript para sacar cartas.',

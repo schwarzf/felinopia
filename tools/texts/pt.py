@@ -2,7 +2,7 @@
 
 LANGUAGE=dict(tag='pt-BR',locale='pt_BR',name='Português',home='pt/',legal=('pt/aviso-legal','pt/privacidade'),country='Alemanha')
 
-T=dict(dir='pt/cartas',site='Tarô dos gatos',imprint='Aviso legal',privacy='Privacidade',language='Idioma',title='As 78 cartas: Tarô dos gatos',h='Todas as cartas',lead='78 gatos, cada um com a sua opinião. Toque em um para saber o que ele diz.',draw='Tirar carta',menu='Menu principal',foot='Só para diversão. O gato não assume nenhuma responsabilidade.',
+T=dict(dir='pt/cartas',site='Tarô dos gatos',imprint='Aviso legal',privacy='Privacidade',language='Idioma',title='As 78 cartas: Tarô dos gatos',h='Todas as cartas',lead='78 gatos, cada um com a sua opinião. Toque em um para saber o que ele diz.',draw='Tirar carta',menu='Menu principal',foot='Só para diversão. O gato não assume nenhuma responsabilidade.',treat='Dê um petisco ao gato no Ko-fi',
   groups=(('Arcanos maiores','Os grandes temas da vida.'),('Paus','Iniciativa, ideias e correria noturna. O bastão é uma varinha de penas.'),('Copas','Sentimentos, proximidade e tigelas de leite bem cheias.'),('Espadas','Pensamentos, brigas e palavras claras.'),('Ouros','Dia a dia, trabalho e posses. Principalmente posses.')))
 
 HOME=dict(title='Tarô dos gatos: tire a sua carta',about='Tarô com gatos: tire uma carta grátis e veja o que o gato acha disso.',h='Tarô dos gatos',lead='Todo dia uma carta nova espera por você. O gato tem uma opinião sobre isso.',noscript='Esta página precisa de JavaScript para tirar cartas.',

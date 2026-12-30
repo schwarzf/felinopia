@@ -5,7 +5,7 @@ Vor ? ! : ; und in « » stehen hier normale Leerzeichen, geschützte macht typo
 
 LANGUAGE=dict(tag='fr',locale='fr_FR',name='Français',home='fr/',legal=('fr/mentions-legales','fr/confidentialite'),country='Allemagne')
 
-T=dict(dir='fr/cartes',site='Tarot des chats',imprint='Mentions légales',privacy='Confidentialité',language='Langue',title='Les 78 cartes : Tarot des chats',h='Toutes les cartes',lead='78 chats, chacun avec son avis. Touche une carte pour entendre ce qu’il dit.',draw='Tirer une carte',menu='Menu principal',foot='Pour le plaisir uniquement. Le chat décline toute responsabilité.',
+T=dict(dir='fr/cartes',site='Tarot des chats',imprint='Mentions légales',privacy='Confidentialité',language='Langue',title='Les 78 cartes : Tarot des chats',h='Toutes les cartes',lead='78 chats, chacun avec son avis. Touche une carte pour entendre ce qu’il dit.',draw='Tirer une carte',menu='Menu principal',foot='Pour le plaisir uniquement. Le chat décline toute responsabilité.',treat='Offre une friandise au chat sur Ko-fi',
   groups=(('Arcanes majeurs','Les grands thèmes de la vie.'),('Bâtons','L’élan, les idées et les courses nocturnes. Le bâton est une canne à plumes.'),('Coupes','Les sentiments, la proximité et les bols de lait bien pleins.'),('Épées','Les pensées, les disputes et les paroles claires.'),('Deniers','Le quotidien, le travail et les possessions. Surtout les possessions.')))
 
 HOME=dict(title='Tarot des chats : tire ta carte',about='Le tarot avec des chats : tire une carte gratuitement et écoute ce que le chat en pense.',h='Tarot des chats',lead='Une nouvelle carte t’attend chaque jour. Le chat a son avis sur la question.',noscript='Cette page a besoin de JavaScript pour tirer une carte.',

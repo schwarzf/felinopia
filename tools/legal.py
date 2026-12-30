@@ -4,7 +4,7 @@ from basis import ROOT
 from texts import LANGUAGE,LANGS,typography
 
 O={k:html.escape(v.strip()) for k,v in json.loads((ROOT/'data/operator.json').read_text(encoding='utf-8')).items()}
-assert all(O.get(k) for k in ('name','street','city','email')), 'data/operator.json ist unvollständig'
+assert all(O.get(k) for k in ('name','street','city','email','kofi')), 'data/operator.json ist unvollständig'
 
 def read(lang,name):
     text=typography(lang,(ROOT/f'data/legal/{lang}/{name}.html').read_text(encoding='utf-8').rstrip('\n'))

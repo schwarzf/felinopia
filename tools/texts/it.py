@@ -5,7 +5,7 @@ Daten stehen immer hinter einem Doppelpunkt, denn der Artikel hängt vom Tag ab 
 
 LANGUAGE=dict(tag='it',locale='it_IT',name='Italiano',home='it/',legal=('it/note-legali','it/privacy'),country='Germania')
 
-T=dict(dir='it/carte',site='Tarocchi dei gatti',imprint='Note legali',privacy='Privacy',language='Lingua',title='Tutte le 78 carte: Tarocchi dei gatti',h='Tutte le carte',lead='78 gatti, ognuno con la sua opinione. Tocca una carta per sentire che cosa dice.',draw='Pesca carta',menu='Menu principale',foot='Solo per divertimento. Il gatto declina ogni responsabilità.',
+T=dict(dir='it/carte',site='Tarocchi dei gatti',imprint='Note legali',privacy='Privacy',language='Lingua',title='Tutte le 78 carte: Tarocchi dei gatti',h='Tutte le carte',lead='78 gatti, ognuno con la sua opinione. Tocca una carta per sentire che cosa dice.',draw='Pesca carta',menu='Menu principale',foot='Solo per divertimento. Il gatto declina ogni responsabilità.',treat='Offri un bocconcino al gatto su Ko-fi',
   groups=(('Arcani maggiori','I grandi temi della vita.'),('Bastoni','Slancio, idee e corse notturne. Il bastone è una canna con le piume.'),('Coppe','Sentimenti, vicinanza e ciotole di latte ben piene.'),('Spade','Pensieri, litigi e parole chiare.'),('Denari','Vita quotidiana, lavoro e possesso. Soprattutto possesso.')))
 
 HOME=dict(title='Tarocchi dei gatti: pesca la tua carta',about='I tarocchi con i gatti: pesca una carta gratis e ascolta che cosa ne pensa il gatto.',h='Tarocchi dei gatti',lead='Ogni giorno ti aspetta una nuova carta. Il gatto ha un’opinione in merito.',noscript='Per pescare le carte questa pagina ha bisogno di JavaScript.',

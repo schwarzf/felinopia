@@ -13,7 +13,7 @@ Adresse: https://schwarzf.github.io/katzentarot/ (weitere Sprachen: `/en/`, `/fr
 - `tools/texts/`: alle Texte der Seiten, je Sprache eine Datei. Unter `LABELS` stehen dort auch die kurzen Texte, die erst im Browser erscheinen, geordnet nach Skript. Fehlt in einer Sprache etwas, bricht der Bau ab.
 - `tools/previews.js`: malt die Vorschaubilder für Links in sozialen Medien nach `site/assets/previews/`. Nach Änderungen an Kartenbild, Name oder Spruch einmal `node tools/previews.js` starten, ein Test erinnert daran.
 - `tools/app.py`: App auf dem Startbildschirm und Kalenderdateien für die tägliche Erinnerung. Die Symbole zeichnet `node tools/icons.js` aus `favicon.svg`, das ist nur nach einer Änderung am Gesicht nötig.
-- `data/legal/`: Impressum und Datenschutzerklärung je Sprache. `tools/legal.py` setzt die Angaben des Betreibers aus `data/operator.json` ein. Neue Funktionen, die Daten speichern oder übertragen, gehören auch dort hinein.
+- `data/legal/`: Impressum und Datenschutzerklärung je Sprache. `tools/legal.py` setzt die Angaben des Betreibers aus `data/operator.json` ein. Neue Funktionen, die Daten speichern oder übertragen, gehören auch dort hinein. In `operator.json` steht auch die Adresse der Ko-fi-Seite (`kofi`). Der Link dorthin steht im Fuß und im Feld zum Teilen, bewusst nicht auf der Erinnerungskarte.
 - `site/assets/`: Gestaltung und Programm, siehe unten.
 - `tests/`: Prüfungen ohne Browser (`unit`) und im Browser (`browser`).
 
