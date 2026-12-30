@@ -222,6 +222,7 @@ test('Der Ton kommt auch nach App-Wechsel, Sperrbildschirm und ohne Web Audio', 
 test('Der erste Ton kommt bei zehn frischen Besuchen zehnmal', async (t) => {
   for (let visit = 0; visit < 10; visit += 1) {
     const { page } = await open(t, visit % 2 ? 'drei-karten/' : '');
+    await page.waitForLoadState('networkidle'); // die Töne des ersten Aufrufs zählen nicht mit
     const loads = [];
     page.on('request', (request) => { if (request.url().includes('.mp3')) loads.push(request.url()); });
     await countMeows(page);

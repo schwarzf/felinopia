@@ -43,6 +43,8 @@ before(async () => {
       // Safari holt Töne wie auf GitHub Pages in Teilen.
       const [, from, to] = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? '') ?? [];
       if (from === undefined) { response.writeHead(200, headers).end(body); return; }
+      // Hat der Browser schon alles, fragt er hinter dem Ende weiter. Echte Server antworten dann mit 416, sonst lehnt Firefox den Ton ab.
+      if (Number(from) >= body.length) { response.writeHead(416, { 'content-range': `bytes */${body.length}` }).end(); return; }
       const last = to ? Math.min(Number(to), body.length - 1) : body.length - 1;
       response.writeHead(206, { ...headers, 'content-range': `bytes ${from}-${last}/${body.length}` }).end(body.subarray(Number(from), last + 1));
     } catch {
