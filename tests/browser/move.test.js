@@ -42,7 +42,7 @@ async function visitor(t, { store = {}, ...options } = {}) {
   const problems = [];
   page.on('pageerror', (error) => problems.push(error.message));
   await page.goto(`${OLD}leer`);
-  await page.evaluate((entries) => { for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value); }, store);
+  if (Object.keys(store).length > 0) await page.evaluate((entries) => { for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value); }, store);
   return { page, problems, requests };
 }
 const stored = (page) => page.evaluate(() => ({ ...localStorage }));
@@ -169,19 +169,9 @@ test('Die alte App auf dem Startbildschirm erklärt den Umzug und gibt den Link 
 });
 
 test('Ohne JavaScript leitet die alte Adresse trotzdem weiter', async (t) => {
-  const { page } = await visitor(t, {});
-  const context = await browser.newContext({ javaScriptEnabled: false });
-  t.after(() => context.close());
-  await context.route('https://**', (route) => {
-    const url = route.request().url();
-    const root = url.startsWith(OLD) ? [OLD, folder] : [HOME, site];
-    const path = url.slice(root[0].length);
-    return route.fulfill({ body: readFileSync(new URL(path + (path === '' || path.endsWith('/') ? 'index.html' : ''), root[1])), contentType: types[extname(path) || '.html'] });
-  });
-  const plain = await context.newPage();
-  await plain.goto(`${OLD}karten/`, { waitUntil: 'commit' });
-  await plain.waitForURL(`${HOME}karten/`);
-  await page.close();
+  const { page } = await visitor(t, { javaScriptEnabled: false });
+  await follow(page, 'karten/');
+  assert.equal(await page.locator('h1').innerText(), 'Alle Karten');
 });
 
 test('Nach dem Umzug liegt die Karte des Tages offen', async (t) => {
