@@ -44,7 +44,7 @@ Jede Seite lädt nur, was sie braucht. Welche Skripte das sind, steht in `tools/
 | `sound.js` | Miauen abspielen | `Meow` |
 | `picture.js` | malt aus den Karten ein Bild zum Teilen | `Picture` |
 | `share.js` | Feld zum Teilen: Bild, Link und Plattformen | `Sharing` |
-| `stats.js` | Besucherzählung mit Trackboxx, nur auf felinopia.com, und ihr Schalter in der Datenschutzerklärung | |
+| `stats.js` | Eigene Besucherzählung, nur auf felinopia.com, und ihr Schalter in der Datenschutzerklärung | |
 | `draw.js` | Gemeinsames beim Ziehen: Karte zeigen, Tonschalter, frühes Tippen | `Draw` |
 | `home.js`, `spread.js`, `overview.js`, `album.js` mit `diary.js` und `safe.js`, `card.js`, `editor.js`, `year.js`, `app.js` | je eine Seite: Startseite, Legungen, Übersicht, Album, einzelne Karte, „Meine Katze“, Jahreskarte, App und Erinnerung | |
 
@@ -80,7 +80,7 @@ python3 -m http.server -d site 8000
 
 ## Besucherzählung
 
-`src/assets/stats.js` meldet [Trackboxx](https://trackboxx.com/) jeden Seitenaufruf über ein unsichtbares Bild, auf allen Seiten außer Album und Erinnerungskarte (`counted=False` in `tools/`). Übertragen werden nur Seite und Herkunft. Das Programm von Trackboxx (`tracker-ad.js`) ist bewusst nicht eingebunden: Es liest Bildschirmgröße und Zeitzone aus und meldet Klicks. Dafür könnte nach § 25 TDDDG eine Einwilligung nötig sein. `tests/browser/stats.test.js` prüft, dass nichts anderes hinausgeht. Wer der Zählung in der Datenschutzerklärung widerspricht (Eintrag `tbTrackingEnabled`), meldet nichts mehr. Trackboxx antwortet immer mit Erfolg: Ob Aufrufe gezählt werden, zeigt nur das Konto dort.
+`src/assets/stats.js` meldet dem eigenen Zähler (`counter/`, läuft bei Cloudflare) jeden Seitenaufruf über ein unsichtbares Bild, auf allen Seiten außer Album und Erinnerungskarte (`counted=False` in `tools/`). Übertragen werden nur die Seite und der Name der Website, von der jemand kommt. Bildschirmgröße, Zeitzone und Ähnliches liest die Seite bewusst nicht aus, dafür könnte nach § 25 TDDDG eine Einwilligung nötig sein. `tests/browser/stats.test.js` prüft, dass nichts anderes hinausgeht. Wer der Zählung in der Datenschutzerklärung widerspricht (Eintrag `tbTrackingEnabled`, Name vom früheren Dienst Trackboxx), meldet nichts mehr.
 
 ## Fehlerseite und Titel
 

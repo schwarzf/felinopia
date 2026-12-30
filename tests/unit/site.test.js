@@ -195,7 +195,8 @@ test('Die Datenschutzerklärung nennt jeden Eintrag im Browserspeicher', () => {
 test('Album und Erinnerungskarte zählen keine Besuche, alle anderen Seiten schon', () => {
   const quiet = ['album/', 'erinnerung/'].flatMap(everywhere);
   for (const page of pages) assert.equal(html[page].includes('assets/stats.js'), !quiet.includes(page), page);
-  for (const page of everywhere('datenschutz/')) for (const text of ['Trackboxx', 'id="stats"']) assert.ok(html[page].includes(text), `${page}: ${text}`);
+  for (const page of everywhere('datenschutz/')) for (const text of ['Cloudflare, Inc.', 'id="stats"']) assert.ok(html[page].includes(text), `${page}: ${text}`);
+  for (const page of pages) assert.doesNotMatch(html[page], /trackboxx/i, page);
 });
 
 test('Die Datenschutzerklärung nennt die Plattformen zum Teilen', () => {

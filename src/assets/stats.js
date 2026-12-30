@@ -1,9 +1,9 @@
 'use strict';
 
-// Besucherzählung mit Trackboxx, ohne Cookies und ohne fremdes Programm: Ein unsichtbares Bild meldet Seite und Herkunft, sonst nichts.
+// Eigene Besucherzählung (counter/worker.js) ohne Cookies: Ein unsichtbares Bild meldet Seite und Name der Herkunftswebsite, sonst nichts.
 // Bildschirm, Zeitzone und Ähnliches liest die Seite bewusst nicht aus. Album und Erinnerungskarte laden diese Datei nicht.
 (() => {
-  const KEY = 'tbTrackingEnabled'; // Eintrag von Trackboxx: von dort übernommen, „no“ schaltet die Zählung ab
+  const KEY = 'tbTrackingEnabled'; // Name stammt vom früheren Dienst Trackboxx, damit alte Widersprüche weiter gelten. „no“ schaltet die Zählung ab.
   const isOff = () => { try { return localStorage.getItem(KEY) === 'no'; } catch { return false; } };
 
   // Schalter in der Datenschutzerklärung
@@ -20,8 +20,7 @@
 
   if (location.hostname !== 'felinopia.com' || isOff()) return; // Tests und lokale Vorschau zählen nicht.
 
-  // Ohne Anhängsel hinter „?“ und „#“, denn dort können Suchbegriffe, Karten und Namen stehen.
-  const [from] = document.referrer.split(/[?#]/);
-  const visit = new URLSearchParams({ sid: 'TB-71532482', h: location.origin, p: location.pathname, r: from });
-  new Image().src = `https://hit.trackboxx.info/visit-handler?${visit}`;
+  // Nur der Name der Website, denn in ihrer Adresse können Suchbegriffe, Karten und Namen stehen.
+  const from = URL.canParse(document.referrer) ? new URL(document.referrer).hostname : '';
+  new Image().src = `https://felinopia-zaehler.florian-schwarz2.workers.dev/besuch.gif?${new URLSearchParams({ p: location.pathname, r: from })}`;
 })();

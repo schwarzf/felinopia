@@ -7,6 +7,8 @@
 
 GitHub veröffentlicht diesen Ordner nicht. Nach einer Änderung muss `worker.js` bei Cloudflare neu eingefügt werden. Geprüft wird es von `tests/unit/counter.test.js`.
 
+Adresse: https://felinopia-zaehler.florian-schwarz2.workers.dev
+
 ## Einrichtung im Cloudflare-Dashboard
 
 1. **Datenbank:** „D1 SQL database“ → „Create Database“, Name `felinopia-zaehler`. Unter „Data location“ „Specify jurisdiction“ und die EU wählen. Das geht nur beim Anlegen.

@@ -1,4 +1,4 @@
-// Besucherzählung mit Trackboxx: Was übertragen wird und vor allem, was nicht. Trackboxx selbst wird nie erreicht.
+// Besucherzählung: Was übertragen wird und vor allem, was nicht. Der echte Zähler wird nie erreicht.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,7 +7,7 @@ import { browser, drawFreely, open, saveMinka, types } from './helpers.js';
 import { site } from '../site.js';
 
 const LIVE = 'https://felinopia.com/';
-const COUNTER = 'https://hit.trackboxx.info/visit-handler';
+const COUNTER = 'https://felinopia-zaehler.florian-schwarz2.workers.dev/besuch.gif';
 
 // Öffnet eine Seite so, als läge sie unter felinopia.com.
 const openLive = async (t, path, referer) => {
@@ -27,15 +27,15 @@ const openLive = async (t, path, referer) => {
   await page.waitForLoadState('networkidle');
   return { context, page, foreign };
 };
-// Die eine erlaubte Meldung: Seite, Herkunft und Kennung der Website, sonst nichts.
-const visit = (p, r = '') => `${COUNTER}?${new URLSearchParams({ sid: 'TB-71532482', h: 'https://felinopia.com', p, r })}`;
+// Die eine erlaubte Meldung: Seite und Name der Herkunftswebsite, sonst nichts.
+const visit = (p, r = '') => `${COUNTER}?${new URLSearchParams({ p, r })}`;
 
 test('Zählung: Auf der echten Adresse wird nur Seite und Herkunft gemeldet, in der Vorschau nichts', async (t) => {
   const { context, foreign } = await openLive(t, 'karten/?name=Minka#19-sonne&name=Minka', 'https://example.org/suche?q=geheim');
-  assert.deepEqual(foreign, [visit('/karten/', 'https://example.org/suche')]);
+  assert.deepEqual(foreign, [visit('/karten/', 'example.org')]);
   assert.equal((await context.cookies()).length, 0);
   const local = await open(t, '');
-  assert.deepEqual(await local.page.evaluate(() => performance.getEntriesByType('resource').filter(({ name }) => name.includes('trackboxx'))), []);
+  assert.deepEqual(await local.page.evaluate(() => performance.getEntriesByType('resource').filter(({ name }) => name.includes('besuch.gif'))), []);
   assert.deepEqual(local.problems, []);
 });
 
@@ -63,7 +63,7 @@ test('Zählung: Karten, Katze, Notizen und Klicks bleiben geheim', async (t) => 
   assert.equal(foreign.length, 2, 'nichts davon wird gemeldet');
 });
 
-test('Zählung: Wer widerspricht, meldet Trackboxx nichts mehr, bis er es wieder erlaubt', async (t) => {
+test('Zählung: Wer widerspricht, meldet nichts mehr, bis er es wieder erlaubt', async (t) => {
   const { page, foreign } = await openLive(t, 'datenschutz/');
   const button = page.locator('#stats');
   assert.equal(await button.innerText(), 'Besuche nicht mehr zählen');
@@ -81,7 +81,7 @@ test('Zählung: Wer widerspricht, meldet Trackboxx nichts mehr, bis er es wieder
   assert.deepEqual(foreign, [visit('/')]);
 });
 
-test('Zählung: Album und Erinnerungskarte melden Trackboxx nichts', async (t) => {
+test('Zählung: Album und Erinnerungskarte melden nichts', async (t) => {
   for (const path of ['album/', 'erinnerung/']) {
     const { foreign } = await openLive(t, path);
     assert.deepEqual(foreign, [], path);
