@@ -116,7 +116,10 @@ export const fakeShare = (page, { share, clipboard, files }) => page.evaluate((m
 // Öffnet bei Bedarf das Feld zum Teilen und teilt den Link.
 export const shareLink = async (page) => {
   if (!await page.locator('#sharing').isVisible()) await page.click('#share');
+  const known = await page.evaluate(() => window.calls?.length);
   await page.click('#send-link');
+  // Firefox meldet den Klick manchmal als erledigt, bevor die Seite darauf reagiert hat.
+  if (known !== undefined) await page.waitForFunction((count) => window.calls.length > count || document.querySelector('.link'), known);
 };
 // Das Bild zum Teilen ist fertig gezeichnet.
 export const drawn = (page) => page.waitForFunction(() => !document.querySelector('#sharing').hasAttribute('aria-busy') && document.querySelector('#sharing > img').complete && document.querySelector('#sharing > img').naturalWidth > 0);

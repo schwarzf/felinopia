@@ -34,10 +34,12 @@ if (topics.length && !unit.length && !browser.length) {
   process.exit(1);
 }
 const cores = availableParallelism();
+// Chromium wartet viel, deshalb laufen mehr Tests als Kerne. WebKit und Firefox malen langsamer und kämen damit ins Stocken.
+const atOnce = (process.env.BROWSER ?? 'chromium') === 'chromium' ? cores + 2 : Math.max(1, cores - 1);
 const results = await run('Bau', 'python3', 'tools/build.py') && await Promise.all([
   onlyBrowser || run('ESLint', process.execPath, 'node_modules/eslint/bin/eslint.js', '--max-warnings=0', '--cache', '--cache-location=.cache/eslint', '.'),
   onlyBrowser || run('Ruff', 'ruff', 'check', '-q', 'tools'),
   tests('Unit', unit, cores),
-  tests('Browser', browser, cores + 2, ...(part ? [`--test-shard=${part}`] : [])), // Browsertests warten viel, deshalb mehr als Kerne
+  tests('Browser', browser, atOnce, ...(part ? [`--test-shard=${part}`] : [])),
 ]);
 process.exit(results && !results.includes(false) ? 0 : 1);
