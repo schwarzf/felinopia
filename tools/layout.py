@@ -32,12 +32,12 @@ def languages(lang,paths):
     links=''.join(f'''<a href="{base+paths[l] or './'}" lang="{LANGUAGE[l]['tag']}" hreflang="{LANGUAGE[l]['tag']}">{LANGUAGE[l]['name']}</a>''' for l in LANGS if l!=lang)
     return f'''<details class="languages"><summary aria-label="{T[lang]['language']}: {own['name']} ({lang.upper()})" data-code="{lang}"><span>{own['name']}</span></summary><div>{links}</div></details>'''
 
-def write(lang,paths,title,description,main,scripts=('page.js',),data='',preview='katzentarot',foot=None):
-    """Schreibt eine Seite mit gemeinsamem Kopf und Fuß. paths nennt ihre Adresse je Sprache: Sie endet mit /, die deutsche Startseite ist leer. foot ersetzt den Satz und das Trinkgeld im Fuß."""
+def write(lang,paths,title,description,main,scripts=('page.js',),data='',preview='katzentarot',foot=None,counted=True):
+    """Schreibt eine Seite mit gemeinsamem Kopf und Fuß. paths nennt ihre Adresse je Sprache: Sie endet mit /, die deutsche Startseite ist leer. foot ersetzt den Satz und das Trinkgeld im Fuß. counted: Besuche zählen (stats.js)."""
     t,own,path=T[lang],LANGUAGE[lang],paths[lang]; base=up(path)
     foot=f'<p>{t["foot"]}</p>{treat(lang,base)}' if foot is None else foot
     alternates=''.join(f'  <link rel="alternate" hreflang="{tag}" href="{HOME_URL}{paths[l]}">\n' for tag,l in (*((LANGUAGE[l]['tag'],l) for l in LANGS),('x-default','en')))
-    scripts=''.join(f'  <script src="{base}assets/{s}" defer></script>\n' for s in (f'labels-{lang}.js',*(f'deck-{lang}.js' if s=='deck.js' else s for s in scripts)))
+    scripts=''.join(f'  <script src="{base}assets/{s}" defer></script>\n' for s in (f'labels-{lang}.js',*(f'deck-{lang}.js' if s=='deck.js' else s for s in scripts),*(('stats.js',) if counted else ())))
     out=SITE/path; out.mkdir(parents=True,exist_ok=True)
     (out/'index.html').write_text(f'''<!doctype html>
 <html lang="{own['tag']}">

@@ -23,6 +23,7 @@ async function visitor(t, options = {}) {
       return existsSync(file) ? route.fulfill({ body: readFileSync(file), contentType: types[extname(file.pathname)] }) : route.fulfill({ status: 404, contentType: 'text/html', body: '' });
     });
   }
+  await context.route(/trackboxx/, (route) => route.abort()); // Unter der echten Adresse zählt die Website mit, Tests sollen das nicht.
   return context.newPage();
 }
 const follow = async (page, path, target = path) => {

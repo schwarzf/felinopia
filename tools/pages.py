@@ -217,7 +217,7 @@ def album_page(lang):
     <section id="diary" hidden>
       <h2>{a['diary']}</h2>
       <div class="months"></div>
-    </section>''',('deck.js','days.js','years.js','notes.js','page.js','backup.js','rewards.js','album.js','diary.js','safe.js'))
+    </section>''',('deck.js','days.js','years.js','notes.js','page.js','backup.js','rewards.js','album.js','diary.js','safe.js'),counted=False)
 
 def overview_page(lang):
     t=T[lang]; path=t['dir']+'/'; base=up(path)

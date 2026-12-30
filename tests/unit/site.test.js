@@ -140,7 +140,13 @@ test('Startseite und alle Seiten zum Ziehen verweisen auf die weiteren Seiten, n
 });
 
 test('Die Datenschutzerklärung nennt jeden Eintrag im Browserspeicher', () => {
-  for (const page of everywhere('datenschutz/')) for (const key of ['cat', 'cat-2', 'theme', 'sound', 'katzentarot-album', 'katzentarot-notizen', 'katzentarot-rueckseite', 'katzentarot-jahreskarten']) assert.match(html[page], new RegExp(`[„“«]\\s?${key}\\s?[“”»]`), `${page}: ${key}`);
+  for (const page of everywhere('datenschutz/')) for (const key of ['cat', 'cat-2', 'theme', 'sound', 'katzentarot-album', 'katzentarot-notizen', 'katzentarot-rueckseite', 'katzentarot-jahreskarten', 'tbTrackingEnabled']) assert.match(html[page], new RegExp(`[„“«]\\s?${key}\\s?[“”»]`), `${page}: ${key}`);
+});
+
+test('Album und Erinnerungskarte zählen keine Besuche, alle anderen Seiten schon', () => {
+  const quiet = ['album/', 'erinnerung/'].flatMap(everywhere);
+  for (const page of pages) assert.equal(html[page].includes('assets/stats.js'), !quiet.includes(page), page);
+  for (const page of everywhere('datenschutz/')) for (const text of ['Trackboxx', 'id="stats"']) assert.ok(html[page].includes(text), `${page}: ${text}`);
 });
 
 test('Die Datenschutzerklärung nennt die Plattformen zum Teilen', () => {
