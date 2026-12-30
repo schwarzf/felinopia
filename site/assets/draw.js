@@ -3,22 +3,7 @@
 // Gemeinsames der Seiten, auf denen man Karten zieht: Karten finden und zeigen, Miauen, frühes Tippen.
 window.Draw = (() => {
   const { lang, base, home, cardUrl, titleWithCat } = window.Page;
-  const LABELS = {
-    de: {
-      open: '„',
-      close: '“',
-      mute: 'Miauen ausschalten',
-      unmute: 'Miauen einschalten',
-      quiet: 'Nichts zu hören? Mach dein Gerät lauter.',
-    },
-    en: {
-      open: '“',
-      close: '”',
-      mute: 'Turn meowing off',
-      unmute: 'Turn meowing on',
-      quiet: 'Can’t hear anything? Turn up your device.',
-    },
-  }[lang];
+  const LABELS = window.LABELS.draw;
 
   const find = (id) => window.DECK.find((entry) => entry.id === id);
   // Zieht verschiedene Karten. Gibt es weniger als gewünscht, liegen sie mehrfach aus.
@@ -29,7 +14,7 @@ window.Draw = (() => {
   };
   // Bild und Titel einer Karte, mit eigener Katze, wenn es eine gibt.
   const depict = async (card, cat) => {
-    const [name] = card[lang];
+    const [name] = card.texts;
     if (cat) {
       try { return { src: await window.OwnCat.render(base, card.id, cat, name), title: titleWithCat(cat, name) }; } catch { /* Vorlage nicht geladen: normale Karte zeigen */ }
     }
@@ -38,7 +23,7 @@ window.Draw = (() => {
   const quoted = (quote) => LABELS.open + quote + LABELS.close;
   // Schreibt eine Karte in ein Feld der Seite. Gezeigt werden nur die Texte, für die es dort einen Platz gibt.
   const writeCard = (box, card, { src, title }) => {
-    const [, quote, meaning, detail, question, cat, both] = card[lang];
+    const [, quote, meaning, detail, question, cat, both] = card.texts;
     const front = box.querySelector('.front');
     if (front) Object.assign(front, { src, alt: title });
     box.querySelector('h2').textContent = title;
@@ -54,8 +39,8 @@ window.Draw = (() => {
   };
   // Inhalt zum Teilen einer einzelnen Karte. Ohne eigene Katze führt der Link zur Kartenseite, denn nur dort zeigt die Vorschau in Messengern die Karte.
   const shareCard = (card, cat) => {
-    const { id, path, [lang]: [name, quote] } = card;
-    return { cards: [{ id, name, owner: 0 }], cats: [cat], text: quoted(quote), file: path[lang], link: (sharedCat) => (sharedCat ? home + window.OwnCat.toHash(id, sharedCat) : cardUrl(card)) };
+    const { id, path, texts: [name, quote] } = card;
+    return { cards: [{ id, name, owner: 0 }], cats: [cat], text: quoted(quote), file: path, link: (sharedCat) => (sharedCat ? home + window.OwnCat.toHash(id, sharedCat) : cardUrl(card)) };
   };
 
   // Rückseite: an besonderen Tagen die des Anlasses, sonst auf Wunsch die goldene

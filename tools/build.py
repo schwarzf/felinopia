@@ -3,4 +3,4 @@ import pages,pictures
 
 pictures.build()
 pages.build()
-print(f'{len(pages.rows)} Karten in {len(pages.LANGS)} Sprachen gebaut')
+print(f'{len(pages.ids)} Karten in {len(pages.LANGS)} Sprachen gebaut')

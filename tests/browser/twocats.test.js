@@ -1,7 +1,7 @@
 // Zwei Katzen: zweite eigene Katze und ihre Legung.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { axeClean, calls, fakeShare, home, open, overflow, saveMinka, shareLink, turned } from './helpers.js';
+import { axeClean, calls, fakeShare, home, open, overflow, saveMinka, shareLink, turned, switchTo } from './helpers.js';
 
 const TWO = 'zwei-katzen/';
 const CARDS = '#19-sonne,kelche-01,staebe-02';
@@ -9,7 +9,7 @@ const stored = (page, key) => page.evaluate((name) => JSON.parse(localStorage.ge
 const names = (page) => page.locator('.spot-name').allInnerTexts();
 const saveMomo = (page) => page.evaluate(() => localStorage.setItem('cat-2', JSON.stringify({ coat: 'grey', pattern: 'plain', eyes: 'blue', name: 'Momo' })));
 const [CAT, BOTH] = [5, 6];
-const textOf = (page, id, field) => page.evaluate((search) => window.DECK.find((card) => card.id === search.id).de[search.field], { id, field });
+const textOf = (page, id, field) => page.evaluate((search) => window.DECK.find((card) => card.id === search.id).texts[search.field], { id, field });
 
 test('Zwei Katzen: Die zweite lässt sich gestalten, ohne die erste zu ändern', async (t) => {
   const { page, problems } = await open(t, TWO);
@@ -108,7 +108,7 @@ test('Zwei Katzen: englisch, schmal und ohne eigene Katzen', async (t) => {
   await page.goto(`${home}en/my-cat/#2`);
   assert.equal(await page.locator('#which [aria-current]').innerText(), 'Second cat');
   assert.ok(await overflow(page) <= 0);
-  await page.click('header [hreflang=de]');
+  await switchTo(page, 'de');
   await page.waitForURL('**/meine-katze/**');
   assert.deepEqual(problems, []);
 });

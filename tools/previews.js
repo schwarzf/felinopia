@@ -1,14 +1,14 @@
-// Malt die Vorschaubilder für Links in sozialen Medien. Nötig nach Änderungen an Karten, Namen oder Sprüchen: node tools/previews.js
+// Malt die Vorschaubilder für Links in sozialen Medien. Nötig nach Änderungen an Karten, Namen oder Sprüchen: node tools/previews.js. Unverändertes bleibt stehen, mit --all entsteht alles neu.
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { chromium } from 'playwright';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root));
-const { DECK } = vm.runInNewContext(`const window = {}; ${read('site/assets/deck.js')}; window`);
-const SITE = { de: ['Katzentarot', 'Jeden Tag wartet eine neue Karte.', '„', '“'], en: ['Cat Tarot', 'A new card is waiting every day.', '“', '”'] };
+const languages = readdirSync(new URL('site/assets/', root)).flatMap((file) => /^deck-(\w+)\.js$/.exec(file)?.[1] ?? []);
+const known = process.argv.includes('--all') ? {} : JSON.parse(read('data/previews.json'));
 const image = (svg) => `<img src="data:image/svg+xml;base64,${svg.toString('base64')}">`;
 const style = `<style>
   @font-face { font-family: Federo; src: url(data:font/woff2;base64,${read('site/assets/federo-latin-400-normal.woff2').toString('base64')}); }
@@ -25,11 +25,16 @@ const style = `<style>
 
 const made = {};
 const jobs = [];
-for (const [lang, [site, lead, open, close]] of Object.entries(SITE)) {
+for (const lang of languages) {
+  const { DECK, LABELS } = vm.runInNewContext(`const window = {}; ${read(`site/assets/deck-${lang}.js`)} ${read(`site/assets/labels-${lang}.js`)}; window`);
+  const { picture: { site }, draw: { open, close } } = LABELS;
+  const home = read(`site/${lang === 'de' ? '' : `${lang}/`}index.html`).toString();
+  const [, lead] = /<p class="lead">(.*?[.!]) /.exec(home); // nur der erste Satz
   mkdirSync(new URL(`site/assets/previews/${lang}/`, root), { recursive: true });
-  for (const { id, [lang]: [name, quote] } of DECK) {
+  for (const { id, texts: [name, quote] } of DECK) {
     const svg = read(`site/cards/${lang}/${id}.svg`);
     made[`${lang}/${id}`] = createHash('sha256').update(svg).update(name + quote).digest('hex').slice(0, 12);
+    if (made[`${lang}/${id}`] === known[`${lang}/${id}`] && existsSync(new URL(`site/assets/previews/${lang}/${id}.jpg`, root))) continue;
     jobs.push([`${lang}/${id}`, `${image(svg)}<div><h1>${name}</h1><p>${open}${quote}${close}</p><small>${site}</small></div>`]);
   }
   const deck = ['02-hohepriesterin', '19-sonne', '18-mond'].map((id) => image(read(`site/cards/${lang}/${id}.svg`))).join('');

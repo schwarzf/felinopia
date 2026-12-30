@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { LANGS, TAG, dataOf, homeOf } from '../languages.js';
 
 const HOME = 'https://schwarzf.github.io/katzentarot/';
 const site = new URL('../../site/', import.meta.url);
@@ -12,13 +13,14 @@ const size = (path) => {
   return `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`;
 };
 
-test('Das Manifest beschreibt die App in beiden Sprachen', () => {
-  for (const [lang, start, name] of [['de', '', 'Katzentarot'], ['en', 'en/', 'Cat Tarot']]) {
+test('Das Manifest beschreibt die App in jeder Sprache', () => {
+  for (const lang of LANGS) {
+    const start = homeOf(lang);
     const path = `assets/app-${lang}.webmanifest`;
     const manifest = JSON.parse(read(path));
     const resolve = (url) => new URL(url, HOME + path).href;
-    assert.equal(manifest.lang, lang);
-    assert.equal(manifest.name, name);
+    assert.equal(manifest.lang, TAG[lang]);
+    assert.equal(manifest.name, dataOf(lang).LABELS.picture.site);
     assert.ok(manifest.short_name.length <= 12, 'sonst kürzt der Startbildschirm den Namen');
     assert.equal(resolve(manifest.start_url), HOME + start);
     assert.equal(resolve(manifest.scope), HOME, 'beim Sprachwechsel bleibt man in der App');
@@ -35,7 +37,10 @@ test('Das Manifest beschreibt die App in beiden Sprachen', () => {
 
 test('Die Kalenderdateien sind gültig und passen zur Auswahl', () => {
   const uids = new Set();
-  for (const [folder, page] of [['app/erinnerung/', 'app/'], ['en/app/reminder/', 'en/app/']]) {
+  for (const lang of LANGS) {
+    const page = `${homeOf(lang)}app/`;
+    const [, name] = /id="remind" href="([^"]+)0800\.ics"/.exec(read(`${page}index.html`));
+    const folder = page + name;
     const files = readdirSync(new URL(folder, site)).sort();
     const offered = [...read(`${page}index.html`).matchAll(/<option value="(\d{4})"/g)].map(([, time]) => `${time}.ics`);
     assert.equal(files.length, 33);
@@ -48,9 +53,9 @@ test('Die Kalenderdateien sind gültig und passen zur Auswahl', () => {
       assert.deepEqual([lines[0], lines.at(-2), lines.at(-1)], ['BEGIN:VCALENDAR', 'END:VCALENDAR', '']);
       for (const part of ['VERSION:2.0', 'RRULE:FREQ=DAILY', 'BEGIN:VALARM', 'TRIGGER:PT0S', 'TRANSP:TRANSPARENT']) assert.ok(lines.includes(part), `${file}: ${part}`);
       assert.ok(lines.some((line) => line.startsWith('DTSTART:') && line.endsWith(`T${file.slice(0, 4)}00`)), file);
-      assert.ok(lines.find((line) => line.startsWith('DESCRIPTION:')).includes(`${HOME}${page === 'app/' ? '' : 'en/'}`));
+      assert.ok(lines.find((line) => line.startsWith('DESCRIPTION:')).includes(`${HOME}${homeOf(lang)}`));
       uids.add(lines.find((line) => line.startsWith('UID:')));
     }
   }
-  assert.equal(uids.size, 66, 'jeder Eintrag hat eine eigene Kennung');
+  assert.equal(uids.size, 33 * LANGS.length, 'jeder Eintrag hat eine eigene Kennung');
 });

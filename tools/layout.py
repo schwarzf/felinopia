@@ -1,32 +1,40 @@
 """Rahmen und wiederkehrende Bausteine aller Seiten."""
 import html
-from deck import SITE,slug
-from legal import PAGES
-from texts import T,MODES,MORE,CARD,SHARE,ALBUM,EDITOR,APP
+from deck import SITE,cards,slug
+from texts import LANGS,LANGUAGE,T,MODES,MORE,CARD,SHARE,ALBUM,EDITOR,APP
 
 HOME_URL='https://schwarzf.github.io/katzentarot/'
-OTHER={'de':'en','en':'de'}
 KEYS=(None,'staebe','kelche','schwerter','muenzen') # Reihenfolge der Gruppen in T, None steht für die großen Arkana
 def up(path): return '../'*path.count('/')
 
 def menu(lang,path):
     """Hauptmenü. Markiert ist die Seite selbst oder der Bereich, zu dem sie gehört."""
-    t=T[lang]; home='en/' if lang=='en' else ''; cards=t['dir']+'/'
+    t=T[lang]; home=LANGUAGE[lang]['home']; overview=t['dir']+'/'
     drawing_pages=(*(page for page,_ in MODES[lang][1]),*(page for page,_,_ in MORE[lang][1]))
-    area=home if path in drawing_pages else cards if path.startswith(cards) else path
+    area=home if path in drawing_pages else overview if path.startswith(overview) else path
     links=''.join(f'''<a href="{up(path)+target or './'}"{f' aria-current="{"page" if target==path else "true"}"' if target==area else ''}>{name}</a>'''
-        for target,name in ((home,t['draw']),(ALBUM[lang]['dir']+'/',ALBUM[lang]['nav']),(cards,t['h'])))
+        for target,name in ((home,t['draw']),(ALBUM[lang]['dir']+'/',ALBUM[lang]['nav']),(overview,t['h'])))
     return f'<nav class="menu" aria-label="{t["menu"]}">{links}</nav>'
 
-def write(lang,path,other,title,description,main,scripts=('page.js',),data='',preview='katzentarot',foot=None):
-    """Schreibt eine Seite mit gemeinsamem Kopf und Fuß. Pfade enden mit /, die deutsche Startseite ist leer. foot ersetzt den Satz im Fuß."""
-    t=T[lang]; base=up(path)
+def folders(texts):
+    """Adresse einer Seite in jeder Sprache"""
+    return {lang:texts[lang]['dir']+'/' for lang in LANGS}
+
+def languages(lang,paths):
+    """Auswahl der Sprache. Sie klappt auch ohne JavaScript auf."""
+    base,own=up(paths[lang]),LANGUAGE[lang]
+    links=''.join(f'''<a href="{base+paths[l] or './'}" lang="{LANGUAGE[l]['tag']}" hreflang="{LANGUAGE[l]['tag']}">{LANGUAGE[l]['name']}</a>''' for l in LANGS if l!=lang)
+    return f'''<details class="languages"><summary aria-label="{T[lang]['language']}: {own['name']} ({lang.upper()})" data-code="{lang}"><span>{own['name']}</span></summary><div>{links}</div></details>'''
+
+def write(lang,paths,title,description,main,scripts=('page.js',),data='',preview='katzentarot',foot=None):
+    """Schreibt eine Seite mit gemeinsamem Kopf und Fuß. paths nennt ihre Adresse je Sprache: Sie endet mit /, die deutsche Startseite ist leer. foot ersetzt den Satz im Fuß."""
+    t,own,path=T[lang],LANGUAGE[lang],paths[lang]; base=up(path)
     foot=f'<p>{t["foot"]}</p>' if foot is None else foot
-    de,en=(path,other) if lang=='de' else (other,path)
-    scripts=''.join(f'  <script src="{base}assets/{s}" defer></script>\n' for s in scripts)
+    alternates=''.join(f'  <link rel="alternate" hreflang="{tag}" href="{HOME_URL}{paths[l]}">\n' for tag,l in (*((LANGUAGE[l]['tag'],l) for l in LANGS),('x-default','en')))
+    scripts=''.join(f'  <script src="{base}assets/{s}" defer></script>\n' for s in (f'labels-{lang}.js',*(f'deck-{lang}.js' if s=='deck.js' else s for s in scripts)))
     out=SITE/path; out.mkdir(parents=True,exist_ok=True)
     (out/'index.html').write_text(f'''<!doctype html>
-<html lang="{lang}">
+<html lang="{own['tag']}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -36,15 +44,13 @@ def write(lang,path,other,title,description,main,scripts=('page.js',),data='',pr
   <meta property="og:description" content="{description}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{t['site']}">
-  <meta property="og:locale" content="{'de_DE' if lang=='de' else 'en_GB'}">
+  <meta property="og:locale" content="{own['locale']}">
   <meta property="og:url" content="{HOME_URL}{path}">
   <meta property="og:image" content="{HOME_URL}assets/previews/{lang}/{preview}.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="alternate" hreflang="de" href="{HOME_URL}{de}">
-  <link rel="alternate" hreflang="en" href="{HOME_URL}{en}">
-  <link rel="icon" href="{base}assets/favicon.svg" type="image/svg+xml">
+{alternates}  <link rel="icon" href="{base}assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="{base}assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="{base}assets/app-{lang}.webmanifest">
   <meta name="theme-color" content="#f1e8d4" media="(prefers-color-scheme: light)">
@@ -55,18 +61,18 @@ def write(lang,path,other,title,description,main,scripts=('page.js',),data='',pr
 <body data-base="{base}"{data}>
   <header>
     {menu(lang,path)}
-    <a href="{base}{other}" lang="{t['other_lang']}" hreflang="{t['other_lang']}" aria-label="{t['other_name']}"><span>{t['other_name']}</span></a>
+    {languages(lang,paths)}
     <button id="theme" type="button" hidden></button>
   </header>
   <main>
 {main}
   </main>
-  <footer>{foot}<p><a href="{base}{PAGES[lang][0][0]}/">{t['imprint']}</a> <a href="{base}{PAGES[lang][1][0]}/">{t['privacy']}</a></p></footer>
+  <footer>{foot}<p><a href="{base}{own['legal'][0]}/">{t['imprint']}</a> <a href="{base}{own['legal'][1]}/">{t['privacy']}</a></p></footer>
 </body>
 </html>
 ''',encoding='utf-8')
 
-def folder(r,lang): return f"{T[lang]['dir']}/{slug(r[lang+'_name'])}/"
+def folder(key,lang): return f"{T[lang]['dir']}/{slug(cards[lang][key]['name'])}/" # Seite einer Karte
 def facedown(base,label): return f'<button class="pick" type="button" aria-label="{label}"><img src="{base}cards/back.svg" alt="" width="700" height="1200"></button>'
 def open_card(base): return f'<div class="card"><img class="front" alt="" width="700" height="1200"><img class="back" src="{base}cards/back.svg" alt="" width="700" height="1200"></div>'
 def drawing(*own):

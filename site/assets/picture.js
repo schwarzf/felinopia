@@ -3,7 +3,7 @@
 // Malt aus Karten, Text und eigener Katze ein Bild zum Teilen.
 window.Picture = (() => {
   const { lang, base } = window.Page;
-  const SITE_NAME = { de: 'Katzentarot', en: 'Cat Tarot' }[lang];
+  const LABELS = window.LABELS.picture;
   const ADDRESS = 'schwarzf.github.io/katzentarot';
   const WIDTH = 1080;
   // Bei Storys verdecken die Apps oben und unten einen Streifen, dort steht nichts Wichtiges.
@@ -89,7 +89,7 @@ window.Picture = (() => {
       pen.fillStyle = color;
       pen.fillText(words, x, y, maxWidth);
     };
-    write(title ?? SITE_NAME, WIDTH / 2, top + 58, 68, GOLD);
+    write(title ?? LABELS.site, WIDTH / 2, top + 58, 68, GOLD);
     if (!title) write(ADDRESS, WIDTH / 2, bottom, 38, GOLD);
 
     // Karten, Beschriftung und Text sitzen zusammen in der Mitte zwischen Titel und Adresse.

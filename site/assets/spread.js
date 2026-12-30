@@ -3,7 +3,7 @@
 // Legungen: Jeder Platz hat eine eigene Bedeutung. Im Link stehen die Karten, durch Kommas getrennt.
 // data-owner am Platz ist die Nummer der eigenen Katze, die dort zu sehen ist. Mit data-named trägt der Platz auch ihren Namen.
 (() => {
-  const { lang, home, suitOf, setHash } = window.Page;
+  const { home, suitOf, setHash } = window.Page;
   const { attach, close } = window.Sharing;
   const { find, pickRandom, depict, writeCard, expect, backUrl, replayEarly } = window.Draw;
   const spread = document.getElementById('spread');
@@ -109,7 +109,7 @@
     if (spread.getBoundingClientRect().top < 0) spread.scrollIntoView();
   });
   attach(document.getElementById('share'), () => ({
-    cards: drawn.map(({ id, [lang]: [name] }, i) => ({ id, name, placeOf: (sharedCats) => placeOf(i, sharedCats), owner: ownerOf(i) })),
+    cards: drawn.map(({ id, texts: [name] }, i) => ({ id, name, placeOf: (sharedCats) => placeOf(i, sharedCats), owner: ownerOf(i) })),
     cats,
     text: summarise(),
     file: location.pathname.split('/').at(-2),

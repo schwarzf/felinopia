@@ -10,9 +10,9 @@ const KEYS = { album: 'katzentarot-album', notes: 'katzentarot-notizen', years: 
 
 function start(data = {}) {
   const store = new Map(Object.entries(data).map(([name, value]) => [KEYS[name], JSON.stringify(value)]));
-  const Page = { lang: 'de', dateWriter: () => (date) => date, fill: (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]) };
+  const Page = { dateWriter: () => (date) => date, fill: (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]) };
   const context = { window: { Page }, btoa, atob, TextEncoder, TextDecoder, localStorage: { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, value), removeItem: (key) => store.delete(key) } };
-  for (const file of ['deck.js', 'days.js', 'years.js', 'notes.js', 'backup.js']) vm.runInNewContext(read(file), context);
+  for (const file of ['deck-de.js', 'labels-de.js', 'days.js', 'years.js', 'notes.js', 'backup.js']) vm.runInNewContext(read(file), context);
   const stored = () => Object.fromEntries(Object.entries(KEYS).map(([name, key]) => [name, JSON.parse(store.get(key) ?? 'null')]));
   return { ...context.window, stored };
 }

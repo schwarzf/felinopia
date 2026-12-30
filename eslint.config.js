@@ -16,7 +16,7 @@ const rules = {
 };
 
 export default [
-  { ignores: ['site/assets/deck.js'] }, // erzeugt aus data/cards.tsv
+  { ignores: ['site/assets/deck-*.js', 'site/assets/labels-*.js'] }, // erzeugt aus data/ und tools/texts/
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
   js.configs.recommended,
   // Skripte teilen sich nur, was sie ausdrücklich an window hängen.

@@ -1,7 +1,7 @@
 // Keltisches Kreuz: zehn Karten.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { IDS, MINKA, axeClean, fakeShare, home, open, overflow, saveMinka, turned } from './helpers.js';
+import { IDS, MINKA, axeClean, fakeShare, home, open, overflow, saveMinka, turned, switchTo } from './helpers.js';
 
 const CROSS = 'keltisches-kreuz/';
 const TEN = `#${IDS.slice(0, 10).join()}`;
@@ -73,7 +73,7 @@ test('Keltisches Kreuz: Alle zehn Karten kommen auf das Bild und in den Link', a
     assert.ok(golden.every((count) => count > 5), `${format}: ${golden}`);
   }
   assert.equal((await page.locator('#sharing img').getAttribute('alt')).split(', ').length, 10);
-  await page.click('header a[hreflang=de]');
+  await switchTo(page, 'de');
   await page.waitForURL(`${home}${CROSS}${TEN}${MINKA}`);
   await turned(page, 10);
   assert.deepEqual(problems, []);

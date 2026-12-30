@@ -3,37 +3,10 @@
 // Startseite: Die erste Karte eines Tages ist die Karte des Tages, danach zieht man frei.
 // Freie und geteilte Karten stehen mit der eigenen Katze im Link. Die Tageskarte nicht, sonst zeigte ein Lesezeichen morgen noch die alte.
 (() => {
-  const { lang, dateWriter, fill, setHash } = window.Page;
+  const { dateWriter, fill, setHash } = window.Page;
   const { attach, close } = window.Sharing;
   const { find, pickRandom, depict, writeCard, focusCard, shareCard, expect, setOpen, turnBacks, replayEarly } = window.Draw;
-  const LABELS = {
-    de: {
-      day: 'Karte des Tages, {date}',
-      noted: 'Gespeichert, nur auf diesem Gerät.',
-      unnoted: 'Dein Browser konnte die Notiz nicht speichern.',
-      free: 'Frei ziehen',
-      shuffle: 'Neu mischen',
-      mine: 'Eigene Karte des Tages ziehen',
-      pickDay: 'Such dir deine Karte des Tages aus.',
-      pickFree: 'Zieh, so oft du magst.',
-      newCard: 'Neu in deinem Album: {n} von {total}.',
-      oldCard: 'In deinem Album: {n} von {total}.',
-      allCards: 'Geschafft! Alle {total} Katzen sind in deinem Album.',
-    },
-    en: {
-      day: 'Card of the day, {date}',
-      noted: 'Saved, on this device only.',
-      unnoted: 'Your browser could not save the note.',
-      free: 'Draw freely',
-      shuffle: 'Shuffle again',
-      mine: 'Draw your own card of the day',
-      pickDay: 'Choose your card of the day.',
-      pickFree: 'Draw as often as you like.',
-      newCard: 'New in your album: {n} of {total}.',
-      oldCard: 'In your album: {n} of {total}.',
-      allCards: 'You did it! All {total} cats are in your album.',
-    },
-  }[lang];
+  const LABELS = window.LABELS.home;
 
   const deck = document.getElementById('deck');
   const { load, toHash, fromHash } = window.OwnCat;

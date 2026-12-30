@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import { MINKA, all, axeClean, calls, fakeShare, heading, home, open, opened, overflow, ownPicture, saveMinka, shareLink, serveOutdated, site } from './helpers.js';
+import { MINKA, all, axeClean, calls, fakeShare, heading, home, open, opened, overflow, ownPicture, saveMinka, shareLink, serveOutdated, site, switchTo } from './helpers.js';
+import { LANGS, homeOf } from '../languages.js';
 
 // Die Kartenseiten haben denselben Aufbau, deshalb genügen im Browser einige mit kurzem und langem Namen.
 const samples = ['karten/der-narr/', 'karten/das-rad-des-schicksals/', 'karten/koenigin-der-schwerter/', 'en/cards/the-high-priestess/', 'en/cards/king-of-pentacles/'];
@@ -29,9 +30,9 @@ test('Handyansicht: nichts ragt über den Rand', async (t) => {
   }
 });
 
-for (const lang of ['de', 'en']) {
+for (const lang of LANGS) {
   test(`Alle 78 Karten zeigen Bild und Texte (${lang})`, async (t) => {
-    const { page, problems } = await open(t, lang === 'en' ? 'en/' : '');
+    const { page, problems } = await open(t, homeOf(lang));
     const wrong = await page.evaluate(async (language) => {
       const missing = [];
       for (const card of window.DECK) {
@@ -41,7 +42,7 @@ for (const lang of ['de', 'en']) {
         await front.decode().catch(() => missing.push(`${card.id}: Bild`));
         if (!front.src.endsWith(`/cards/${language}/${card.id}.svg`)) missing.push(`${card.id}: falsches Bild`);
         const shown = ['h2', 'blockquote', '.meaning', '.detail', '.question'].map((part) => document.querySelector(`#reading ${part}`).textContent);
-        card[language].slice(0, shown.length).forEach((text, i) => { if (!shown[i].includes(text)) missing.push(`${card.id}: Text ${i}`); });
+        card.texts.slice(0, shown.length).forEach((text, i) => { if (!shown[i].includes(text)) missing.push(`${card.id}: Text ${i}`); });
       }
       return missing;
     }, lang);
@@ -66,7 +67,7 @@ test('Übersicht zeigt 78 Karten und öffnet die Seite der gewählten', async (t
   assert.equal(await page.locator('h1').innerText(), 'Die Sonne');
   await page.click('[rel=next]');
   await page.waitForURL('**/karten/das-gericht/');
-  await page.click('header [hreflang]');
+  await switchTo(page, 'en');
   await page.waitForURL('**/en/cards/judgement/');
   assert.deepEqual(problems, []);
 });
@@ -177,9 +178,9 @@ test('Ohne JavaScript erscheint ein Hinweis statt einer leeren Seite', async (t)
 
 for (const width of [320, 360, 390, 820, 1280]) {
   test(`Das Menü passt in eine Zeile und führt überall hin: ${width}`, async (t) => {
-    for (const path of ['', 'en/']) {
+    for (const path of LANGS.map(homeOf)) {
       const { page, problems } = await open(t, path, { viewport: { width, height: 800 } });
-      const boxes = await page.locator('header a, header button').evaluateAll((items) => items.map((one) => { const { y, height, width: w, right } = one.getBoundingClientRect(); return { y: Math.round(y + height / 2), height, w, right }; }));
+      const boxes = await page.locator('header .menu a, header summary, header button').evaluateAll((items) => items.map((one) => { const { y, height, width: w, right } = one.getBoundingClientRect(); return { y: Math.round(y + height / 2), height, w, right }; }));
       assert.equal(boxes.length, 5);
       assert.equal(new Set(boxes.map(({ y }) => y)).size, 1, 'eine Zeile');
       assert.ok(boxes.every(({ height, w, right }) => height >= 44 && w >= 24 && right <= width), JSON.stringify(boxes));

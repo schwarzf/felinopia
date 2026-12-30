@@ -4,36 +4,7 @@
 (() => {
   const { lang, fill, enableShare, hideLink, isApp } = window.Page;
   const { Backup, Days, Notes, Years } = window;
-  const LABELS = {
-    de: {
-      cards: ['eine Karte', '{n} Karten'],
-      notes: ['eine Notiz', '{n} Notizen'],
-      years: ['eine Jahreskarte', '{n} Jahreskarten'],
-      ask: 'Diese Sicherung bringt dir {what}. Möchtest du sie auf dieses Gerät übernehmen? Was du hier schon hast, bleibt erhalten.',
-      brokenLink: 'Der Link ist unvollständig. Kopiere ihn noch einmal ganz und versuch es erneut.',
-      brokenFile: 'Diese Datei lässt sich nicht lesen. Nimm die ganze Datei, so wie du sie gespeichert hast.',
-      nothing: 'Alles aus dieser Sicherung ist hier schon vorhanden.',
-      added: 'Übernommen: {what}.',
-      blocked: 'Dein Browser erlaubt das Speichern nicht.',
-      erased: 'Album, Jahreskarten und Notizen sind gelöscht.',
-      title: 'Mein Katzentarot-Album',
-      link: 'Sicherungslink',
-    },
-    en: {
-      cards: ['one card', '{n} cards'],
-      notes: ['one note', '{n} notes'],
-      years: ['one card of the year', '{n} cards of the year'],
-      ask: 'This backup brings you {what}. Would you like to add it to this device? Everything you already have here will stay.',
-      brokenLink: 'The link is incomplete. Copy the whole link and try again.',
-      brokenFile: 'This file cannot be read. Use the whole file, just as you saved it.',
-      nothing: 'Everything in this backup is already here.',
-      added: 'Added: {what}.',
-      blocked: 'Your browser does not allow saving.',
-      erased: 'Your album, cards of the year and notes have been deleted.',
-      title: 'My Cat Tarot album',
-      link: 'Backup link',
-    },
-  }[lang];
+  const LABELS = window.LABELS.safe;
 
   const box = document.getElementById('album');
   const find = (selector) => box.querySelector(selector);

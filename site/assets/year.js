@@ -2,14 +2,11 @@
 
 // Jahreskarte: einmal ziehen, danach zeigt die Seite sie das ganze Jahr.
 (() => {
-  const { lang, fill } = window.Page;
+  const { fill } = window.Page;
   const { find, pickRandom, depict, writeCard, focusCard, shareCard, expect, setOpen, replayEarly } = window.Draw;
   const { yearOf, get, keep, choices } = window.Years;
   const { load } = window.OwnCat;
-  const LABELS = {
-    de: { title: 'Deine Jahreskarte {year}', mine: 'Meine Karte für {year}: {quote}' },
-    en: { title: 'Your card for {year}', mine: 'My card for {year}: {quote}' },
-  }[lang];
+  const LABELS = window.LABELS.year;
   const deck = document.getElementById('deck');
   const reading = document.getElementById('reading');
   const picks = [...deck.querySelectorAll('.pick')];

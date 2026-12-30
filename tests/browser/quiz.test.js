@@ -1,7 +1,7 @@
 // Quiz „Welche Karte ist deine Katze?“
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MINKA, axeClean, calls, fakeShare, heading, home, open, opened, overflow, ownPicture, saveMinka, shareLink } from './helpers.js';
+import { MINKA, axeClean, calls, fakeShare, heading, home, open, opened, overflow, ownPicture, saveMinka, shareLink, switchTo } from './helpers.js';
 
 const step = (page) => page.locator('.ask:visible .day').innerText();
 const answer = async (page, digits) => { for (const digit of digits) await page.locator('.ask:visible button').nth(Number(digit)).click(); };
@@ -54,7 +54,7 @@ test('Quiz: Ein geteiltes Ergebnis zeigt die fremde Katze und lädt zum eigenen 
   assert.equal(await heading(other.page), 'Minka als „Der Teufel“');
   assert.equal(await other.page.evaluate(() => localStorage.getItem('cat')), null);
   assert.equal(await other.page.locator('#again').innerText(), 'Und deine Katze?');
-  await other.page.click('header [hreflang=en]');
+  await switchTo(other.page, 'en');
   await other.page.waitForURL(`${home}en/quiz/#15-teufel${MINKA}`);
   await opened(other.page);
   assert.equal(await heading(other.page), 'Minka as The Devil');

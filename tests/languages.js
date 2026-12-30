@@ -1,0 +1,13 @@
+// Sprachen der gebauten Website, erkannt an ihren Kartentexten. Eine neue Sprache prüfen die Tests damit von selbst.
+import { readFileSync, readdirSync } from 'node:fs';
+import vm from 'node:vm';
+
+const assets = new URL('../site/assets/', import.meta.url);
+export const LANGS = readdirSync(assets).flatMap((file) => /^deck-(\w+)\.js$/.exec(file)?.[1] ?? []).sort((a, b) => (a !== 'de') - (b !== 'de') || a.localeCompare(b));
+export const TAG = Object.fromEntries(LANGS.map((lang) => [lang, lang === 'pt' ? 'pt-BR' : lang]));
+export const languageOf = (page) => LANGS.find((lang) => page.startsWith(`${lang}/`)) ?? 'de';
+export const homeOf = (lang) => (lang === 'de' ? '' : `${lang}/`);
+// Über JSON, damit Vergleiche nicht an der fremden Umgebung scheitern
+export const dataOf = (lang) => JSON.parse(JSON.stringify(vm.runInNewContext(`const window = {}; ${['deck', 'labels'].map((name) => readFileSync(new URL(`${name}-${lang}.js`, assets), 'utf8')).join('\n')}; window`)));
+// Adressen aller Sprachen, wie sie im Kopf einer Seite stehen
+export const translationsOf = (html, home) => Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([\w-]+)" href="([^"]+)">/g)].map(([, tag, url]) => [tag, url.replace(home, '')]));

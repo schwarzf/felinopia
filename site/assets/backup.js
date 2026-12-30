@@ -3,16 +3,13 @@
 // Sicherung von Album, Notizen und Jahreskarten: als Link, solange alles hineinpasst, sonst als Textdatei.
 // Alle Fassungen müssen lesbar bleiben, weil Leute alte Links und Dateien aufheben.
 window.Backup = (() => {
-  const { lang, dateWriter, fill } = window.Page;
+  const { dateWriter, fill } = window.Page;
   const { Days, Notes, Years } = window;
-  const LABELS = {
-    de: { heading: 'Mein Katzentarot-Tagebuch', yearCard: 'Jahreskarte {year}: {name}' },
-    en: { heading: 'My Cat Tarot diary', yearCard: 'Card for {year}: {name}' },
-  }[lang];
+  const LABELS = window.LABELS.backup;
   const LONGEST_LINK = 1900; // Längere Adressen schneiden manche Apps ab.
 
   const fullDate = dateWriter({ day: 'numeric', month: 'long', year: 'numeric' });
-  const names = new Map(window.DECK.map((card) => [card.id, card[lang][0]]));
+  const names = new Map(window.DECK.map((card) => [card.id, card.texts[0]]));
   const isBlank = (data) => Object.keys(data).length === 0;
   const isEmpty = () => [Days.entries(), Notes.all(), Years.all()].every(isBlank);
 

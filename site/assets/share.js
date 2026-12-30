@@ -3,18 +3,7 @@
 // Feld zum Teilen: das Bild der gezeigten Karten (picture.js), der Link und am Computer einzelne Plattformen.
 window.Sharing = (() => {
   const { lang, base, fill, titleWithCat, enableShare, hideLink } = window.Page;
-  const LABELS = {
-    de: {
-      failed: 'Das Teilen hat nicht geklappt. Speichere das Bild und teile es von dort.',
-      unmade: 'Das Bild ließ sich nicht erstellen. Der Link funktioniert trotzdem.',
-      holding: 'Auf dem Handy kannst du das Bild auch gedrückt halten, um es zu sichern.',
-    },
-    en: {
-      failed: 'Sharing did not work. Save the picture and share it from there.',
-      unmade: 'The picture could not be created. The link still works.',
-      holding: 'On a phone you can also press and hold the picture to save it.',
-    },
-  }[lang];
+  const LABELS = window.LABELS.share;
   const box = document.getElementById('sharing');
   const find = (selector) => box.querySelector(selector);
   const picture = find('img');

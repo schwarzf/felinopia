@@ -2,27 +2,8 @@
 
 // Sammelalbum: Es zeigt nur gesammelte Karten, die fehlenden sollen eine Überraschung bleiben. Sichern und Löschen: safe.js
 (() => {
-  const { lang, dateWriter, fill, enableShare } = window.Page;
-  const LABELS = {
-    de: {
-      collected: '{n} von {total} gesammelt',
-      since: 'Angefangen am {date}.',
-      full: 'Geschafft! Alle {total} Katzen haben zu dir gefunden. Mit der nächsten Karte des Tages beginnt ein neues Album, dieses bleibt gespeichert.',
-      finished: 'Volle Alben: {n}',
-      on: 'gesammelt am {date}',
-      praise: 'Geschafft: In meinem Katzentarot-Album sind alle {total} Katzen!',
-      title: 'Mein Katzentarot-Album',
-    },
-    en: {
-      collected: '{n} of {total} collected',
-      since: 'Started on {date}.',
-      full: 'You did it! All {total} cats have found their way to you. Your next card of the day starts a new album, and this one stays saved.',
-      finished: 'Full albums: {n}',
-      on: 'collected on {date}',
-      praise: 'I did it: all {total} cats are in my Cat Tarot album!',
-      title: 'My Cat Tarot album',
-    },
-  }[lang];
+  const { dateWriter, fill, enableShare } = window.Page;
+  const LABELS = window.LABELS.album;
 
   const albumBox = document.getElementById('album');
   const { today, album, isUsable } = window.Days;

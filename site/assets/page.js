@@ -3,49 +3,20 @@
 // Auf jeder Seite: Sprache, Hell-Dunkel-Umschalter, Teilen und das Feld der eigenen Katze.
 window.Page = (() => {
   const root = document.documentElement;
-  const lang = root.lang === 'en' ? 'en' : 'de';
+  const lang = root.lang.slice(0, 2); // Kürzel für Dateien, „pt-BR“ wird zu „pt“
   const { base } = document.body.dataset;
-  const LABELS = {
-    de: {
-      toDark: 'Dunkler Modus',
-      toLight: 'Heller Modus',
-      as: '{name} als „{card}“',
-      copied: 'Link kopiert',
-      link: 'Link zur Karte',
-      starring: '{name} spielt die Hauptrolle',
-      unnamed: 'Deine Katze',
-      joining: '{name} ist auch dabei',
-      second: 'Deine zweite Katze',
-      place: 'Du siehst sie in dieser Legung auf ihrem Platz.',
-      note: 'Du siehst sie auf jeder Karte, die du ziehst.',
-      change: 'Katze ändern',
-    },
-    en: {
-      toDark: 'Dark mode',
-      toLight: 'Light mode',
-      as: '{name} as {card}',
-      copied: 'Link copied',
-      link: 'Link to the card',
-      starring: '{name} is playing the leading role',
-      unnamed: 'Your cat',
-      joining: '{name} is here too',
-      second: 'Your second cat',
-      place: 'You will see it in its place in this spread.',
-      note: 'You will see it on every card you draw.',
-      change: 'Change cat',
-    },
-  }[lang];
+  const LABELS = window.LABELS.page;
 
   // Adressen der Startseite und der Kartenseiten in der Sprache dieser Seite
-  const home = `${base}${lang === 'en' ? 'en/' : ''}`;
-  const cardUrl = ({ path }) => `${home}${lang === 'en' ? 'cards' : 'karten'}/${path[lang]}/`;
+  const home = `${base}${lang === 'de' ? '' : `${lang}/`}`;
+  const cardUrl = ({ path }) => `${home}${LABELS.cards}/${path}/`;
 
   // Gruppe einer Karte: die Farbe oder „major“ für die großen Arkana
   const suitOf = (id) => (/^\d/.test(id) ? 'major' : id.split('-')[0]);
 
   // Schreibt einen Tag aus, ob als Date oder als '2027-01-05'. Gerechnet wird mittags, damit keine Zeitumstellung das Datum verschiebt.
   const dateWriter = (options) => {
-    const format = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'de-DE', options);
+    const format = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : root.lang, options);
     return (day) => format.format(typeof day === 'string' ? new Date(`${day}T12:00:00`) : day);
   };
 
@@ -72,7 +43,7 @@ window.Page = (() => {
   themeButton.hidden = false;
 
   const titleWithCat = (cat, name) => (cat?.name
-    ? fill(LABELS.as, { name: cat.name, card: name }) : name);
+    ? fill(LABELS.named, { name: cat.name, card: name }) : name);
 
   // Teilen-Menü, sonst Zwischenablage, sonst ein Feld mit dem Link: Eingebettete Browser sperren oft eines davon.
   const enableShare = (button, describe) => button.addEventListener('click', async () => {
@@ -101,13 +72,21 @@ window.Page = (() => {
     if (button.parentElement.nextElementSibling?.matches('.link')) button.parentElement.nextElementSibling.remove();
   };
 
-  // Schreibt Karten und Katze hinter die Adresse, auch in den Link zur anderen Sprache. Leer: nichts davon.
-  const languageLink = document.querySelector('header [hreflang]');
-  const languageUrl = languageLink.getAttribute('href');
+  // Schreibt Karten und Katze hinter die Adresse, auch in die Links zu den anderen Sprachen. Leer: nichts davon.
+  const languages = document.querySelector('.languages');
+  const translations = [...languages.querySelectorAll('[hreflang]')].map((link) => ({ link, url: link.getAttribute('href') }));
   const setHash = (hash) => {
     history.replaceState(null, '', hash || location.pathname);
-    languageLink.href = languageUrl + hash;
+    for (const { link, url } of translations) link.href = url + hash;
   };
+
+  // Die Sprachauswahl schließt sich, wenn man woanders hintippt oder Escape drückt.
+  addEventListener('click', ({ target }) => { if (!languages.contains(target)) languages.open = false; });
+  languages.addEventListener('keydown', ({ key }) => {
+    if (key !== 'Escape' || !languages.open) return;
+    languages.open = false;
+    languages.querySelector('summary').focus();
+  });
 
   // Felder für die eigenen Katzen: zeigen, welche gespeichert ist.
   const describeCat = async (own) => {

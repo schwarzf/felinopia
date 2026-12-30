@@ -2,28 +2,9 @@
 
 // Belohnungen fürs Sammeln: Halstuch und Hut für die eigene Katze, zum Schluss eine goldene Kartenrückseite.
 window.Rewards = (() => {
-  const { lang, fill } = window.Page;
+  const { fill } = window.Page;
   const KEY = 'katzentarot-rueckseite';
-  const LABELS = {
-    de: {
-      names: {
-        scarf: ['ein Halstuch für deine Katze', 'zum Halstuch für deine Katze'],
-        hat: ['ein Zauberhut für deine Katze', 'zum Zauberhut für deine Katze'],
-        gold: ['die goldene Kartenrückseite', 'zur goldenen Kartenrückseite'],
-      },
-      unlocked: 'Freigeschaltet: {what}.',
-      left: ['Noch eine Karte bis {what}.', 'Noch {n} Karten bis {what}.'],
-    },
-    en: {
-      names: {
-        scarf: ['a scarf for your cat', 'a scarf for your cat'],
-        hat: ['a wizard hat for your cat', 'a wizard hat for your cat'],
-        gold: ['the golden card back', 'the golden card back'],
-      },
-      unlocked: 'Unlocked: {what}.',
-      left: ['One more card until {what}.', '{n} more cards until {what}.'],
-    },
-  }[lang];
+  const LABELS = window.LABELS.rewards;
   const NEEDED = { scarf: 7, hat: 30, gold: 78 };
 
   // Es zählen verschiedene Karten, auch aus früheren Runden.

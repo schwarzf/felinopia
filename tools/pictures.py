@@ -2,8 +2,10 @@
 import json
 import majors
 from basis import star,el,card,rueckseite,face_icon,_glyphs,_cmap,_upm,SVGPathPen
-from deck import SITE,LANGS,MAIN,rows,art,slug
+from deck import SITE,MAIN,FIELDS,art,ids,slug
+from deck import cards as texts_of
 from kit import COATS,OWN,TEXTURES,cat,crescent,heart,rect
+from texts import LANGS,LABELS,T
 
 def save(path,text): (SITE/path).write_text(text,encoding='utf-8')
 def compact(data): return json.dumps(data,ensure_ascii=False,separators=(',',':'))
@@ -11,9 +13,10 @@ def compact(data): return json.dumps(data,ensure_ascii=False,separators=(',',':'
 def pumpkin(x,y,f): return el(x-6,y,7,9,f)+el(x+6,y,7,9,f)+el(x,y,6,10,f)+rect(x-1.5,y-14,3,6,f,'none',0,1)
 
 def cards():
-    for r in rows:
-        num,draw,top=art[r['id']]; picture=draw()
-        for lang in LANGS: save(f'cards/{lang}/{r["id"]}.svg',card(num,r[f'{lang}_name'],picture,top))
+    for lang in LANGS: (SITE/f'cards/{lang}').mkdir(parents=True,exist_ok=True)
+    for key,(num,draw,top) in art.items():
+        picture=draw()
+        for lang in LANGS: save(f'cards/{lang}/{key}.svg',card(num,texts_of[lang][key]['name'],picture,top))
     save('cards/back.svg',rueckseite())
     save('cards/back-gold.svg',rueckseite('#c8963c',field='#e9c97c',pattern='#d9ae5a',line='#4a2f12',cat=('#fff6dc','#eeb49c','#7fae72','#fffdf8')))
     # Besondere Tage (occasions.js)
@@ -41,9 +44,8 @@ def alone(picture): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1
 def templates():
     """Vorlagen für die eigene Katze: ohne Titel, mit umfärbbarer Hauptkatze"""
     (SITE/'cards/own').mkdir(parents=True,exist_ok=True)
-    for r in rows:
-        num,draw,top=art[r['id']]
-        save(f'cards/own/{r["id"]}.svg',card(num,'',with_own(MAIN[r['id']],draw,r['id'] in FREE,('x-h',) if r['id'] in HEADWEAR else ()),top,title=False))
+    for key,(num,draw,top) in art.items():
+        save(f'cards/own/{key}.svg',card(num,'',with_own(MAIN[key],draw,key in FREE,('x-h',) if key in HEADWEAR else ()),top,title=False))
     save('cards/own/preview.svg',card('','',with_own('calico',majors.preview,True),'<g/>',title=False))
     save('cards/own/memorial.svg',card('','',with_own('calico',majors.memorial,True),'<g/>',title=False))
     save('cards/own/cat.svg',alone(with_own('calico',lambda:cat('sit','calico',0,0),True)))
@@ -56,8 +58,12 @@ def letters():
     save('assets/letters.json',compact({'upm':_upm,'glyphs':{chr(c):outline(c) for c in sorted(_cmap) if c>=32}}))
 
 def texts():
-    """Kartentexte für den Browser"""
-    deck=[{'id':r['id'],**{l:[r[f'{l}_{k}'] for k in ('name','quote','meaning','detail','question','cat','both')] for l in LANGS},'path':{l:slug(r[f'{l}_name']) for l in LANGS}} for r in rows]
-    save('assets/deck.js','// Erzeugt aus data/cards.tsv, nicht von Hand ändern.\nwindow.DECK = '+compact(deck)+';\n')
+    """Kartentexte und kurze Texte für den Browser, je Sprache eine Datei"""
+    note='// Erzeugt aus {}, nicht von Hand ändern.\n'
+    for lang in LANGS:
+        deck=[{'id':key,'texts':[texts_of[lang][key][k] for k in FIELDS],'path':slug(texts_of[lang][key]['name'])} for key in ids]
+        save(f'assets/deck-{lang}.js',note.format(f'data/cards/{lang}.tsv')+'window.DECK = '+compact(deck)+';\n')
+        labels=LABELS[lang]|{'page':LABELS[lang]['page']|{'cards':T[lang]['dir'].split('/')[-1]}}
+        save(f'assets/labels-{lang}.js',note.format(f'tools/texts/{lang}.py')+'window.LABELS = '+compact(labels)+';\n')
 
 def build(): cards(); templates(); letters(); texts()

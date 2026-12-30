@@ -1,7 +1,7 @@
 // Startseite: Karte des Tages und freies Ziehen.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MINKA, album, axeClean, calls, drawFirst, drawFreely, eyebrow, fakeShare, heading, home, open, openAt, opened, overflow, saveMinka, shareLink, turned } from './helpers.js';
+import { MINKA, album, axeClean, calls, drawFirst, drawFreely, eyebrow, fakeShare, heading, home, open, openAt, opened, overflow, saveMinka, shareLink, turned, switchTo } from './helpers.js';
 
 test('Karte ziehen, Sprache wechseln, neu mischen', async (t) => {
   const { page, problems } = await open(t, '');
@@ -9,7 +9,7 @@ test('Karte ziehen, Sprache wechseln, neu mischen', async (t) => {
   const { hash } = new URL(page.url());
   assert.match(hash, /^#[a-z\d]+-[a-z\d]+$/);
   assert.equal(await page.evaluate(() => document.activeElement.tagName), 'H2');
-  await page.click('header [hreflang]');
+  await switchTo(page, 'en');
   await opened(page);
   assert.equal(page.url(), `${home}en/${hash}`);
   await page.click('#again');
@@ -73,10 +73,10 @@ test('Karte des Tages bleibt nach Neuladen und Sprachwechsel dieselbe', async (t
   await page.reload();
   await opened(page);
   assert.equal(await heading(page), title);
-  await page.click('header [hreflang]');
+  await switchTo(page, 'en');
   await page.waitForURL('**/en/');
   await opened(page);
-  assert.equal(await heading(page), await page.evaluate((id) => window.DECK.find((card) => card.id === id).en[0], entry.id));
+  assert.equal(await heading(page), await page.evaluate((id) => window.DECK.find((card) => card.id === id).texts[0], entry.id));
   assert.match(await eyebrow(page).innerText(), /^Card of the day, Tuesday,? 5 January$/i);
   assert.deepEqual(problems, []);
 });

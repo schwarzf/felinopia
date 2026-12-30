@@ -2,12 +2,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import vm from 'node:vm';
+import { LANGS, dataOf, homeOf } from '../languages.js';
 
 const root = new URL('../../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
-const [head, ...lines] = read('data/cards.tsv').trimEnd().split('\n').map((line) => line.split('\t'));
-const cards = lines.map((line) => Object.fromEntries(head.map((key, i) => [key, line[i]])));
+const table = (lang) => {
+  const [head, ...lines] = read(`data/cards/${lang}.tsv`).trimEnd().split('\n').map((line) => line.split('\t'));
+  return lines.map((line) => Object.fromEntries(head.map((key, i) => [key, line[i]])));
+};
+const tables = Object.fromEntries(LANGS.map((lang) => [lang, table(lang)]));
+const cards = tables.de;
+const CAT = { de: 'Deine Katze ', en: 'Your cat ', fr: 'Ton chat ', es: 'Tu gato ', pt: 'Seu gato ', it: 'Il tuo gatto ' };
 const FIELDS = ['name', 'quote', 'meaning', 'detail', 'question', 'cat', 'both'];
 
 test('78 Karten: 22 große und je 14 in vier Farben', () => {
@@ -19,41 +24,40 @@ test('78 Karten: 22 große und je 14 in vier Farben', () => {
   }
 });
 
-test('Jede Karte hat vollständige Texte in beiden Sprachen', () => {
-  for (const card of cards) {
-    for (const lang of ['de', 'en']) {
-      for (const field of FIELDS) {
-        const text = card[`${lang}_${field}`];
-        assert.ok(text && text === text.trim(), `${card.id}: ${lang}_${field} fehlt oder hat Leerraum am Rand`);
-      }
-      assert.match(card[`${lang}_question`], /\?$/, `${card.id}: Frage ohne Fragezeichen`);
-      assert.ok(card[`${lang}_cat`].startsWith(lang === 'de' ? 'Deine Katze ' : 'Your cat '), `${card.id}: ${lang}_cat`);
-      const words = card[`${lang}_detail`].split(' ').length;
-      assert.ok(words >= 35 && words <= 100, `${card.id}: ${lang}_detail hat ${words} Wörter`);
+test('Jede Karte hat vollständige Texte in jeder Sprache', () => {
+  for (const [lang, list] of Object.entries(tables)) {
+    assert.deepEqual(list.map(({ id }) => id), cards.map(({ id }) => id), lang);
+    for (const card of list) {
+      for (const field of FIELDS) assert.ok(card[field] && card[field] === card[field].trim() && !/ {2}|\.\.$/.test(card[field]), `${card.id}: ${lang}, ${field} fehlt oder hat Leerraum`);
+      for (const field of FIELDS.filter((one) => one !== 'name')) assert.match(card[field], /[.?!]$/, `${card.id}: ${lang}, ${field} endet ohne Satzzeichen`);
+      assert.match(card.question, /\?$/, `${card.id}: ${lang}, Frage ohne Fragezeichen`);
+      assert.ok(card.cat.startsWith(CAT[lang]), `${card.id}: ${lang}, cat`);
+      const words = card.detail.split(' ').length;
+      assert.ok(words >= 35 && words <= 100, `${card.id}: ${lang}, detail hat ${words} Wörter`);
     }
   }
 });
 
+test('Spanische Fragen und Ausrufe beginnen auch mit einem Zeichen', () => {
+  for (const text of (tables.es ?? []).flatMap((card) => Object.values(card))) for (const [start, end] of ['¿?', '¡!']) assert.equal(text.split(start).length, text.split(end).length, text);
+});
+
 test('Kein Text kommt doppelt vor', () => {
-  for (const key of head) {
-    assert.equal(new Set(cards.map((card) => card[key])).size, cards.length, key);
+  for (const [lang, list] of Object.entries(tables)) for (const field of FIELDS) assert.equal(new Set(list.map((card) => card[field])).size, list.length, `${lang}: ${field}`);
+});
+
+test('Die Kartendaten der Website entsprechen den Tabellen', () => {
+  const plain = (text) => text.replaceAll('\u00a0', ' '); // geschützte Leerzeichen im Französischen
+  for (const [lang, list] of Object.entries(tables)) {
+    const { DECK, LABELS } = dataOf(lang);
+    assert.deepEqual(DECK.map(({ id, texts }) => [id, ...texts.map(plain)].join('|')), list.map((card) => [card.id, ...FIELDS.map((field) => card[field])].join('|')));
+    for (const { id, path } of DECK) assert.ok(existsSync(new URL(`site/${homeOf(lang)}${LABELS.page.cards}/${path}/index.html`, root)), `${lang}: ${id}`);
   }
 });
 
-test('Die Kartendaten der Website entsprechen der Tabelle', () => {
-  const context = { window: {} };
-  vm.runInNewContext(read('site/assets/deck.js'), context);
-  const expected = cards.map((card) => ({
-    id: card.id,
-    ...Object.fromEntries(['de', 'en'].map((lang) => [lang, FIELDS.map((field) => card[`${lang}_${field}`])])),
-    path: Object.fromEntries(['de', 'en'].map((lang) => [lang, card[`${lang}_name`].toLowerCase().replace(/[äöüß ]/g, (c) => ({ ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss', ' ': '-' })[c])])),
-  }));
-  assert.deepEqual(JSON.parse(JSON.stringify(context.window.DECK)), expected);
-});
-
-test('Zu jeder Karte gibt es drei Bilder', () => {
+test('Zu jeder Karte gibt es ein Bild je Sprache und eine Vorlage', () => {
   for (const { id } of cards) {
-    for (const folder of ['de', 'en', 'own']) assert.ok(existsSync(new URL(`site/cards/${folder}/${id}.svg`, root)), `${folder}/${id}`);
+    for (const folder of [...LANGS, 'own']) assert.ok(existsSync(new URL(`site/cards/${folder}/${id}.svg`, root)), `${folder}/${id}`);
   }
 });
 

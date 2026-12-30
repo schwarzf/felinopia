@@ -1,16 +1,15 @@
-"""Vorlagen aller Seiten. Den Rahmen liefert layout.py, die Texte stehen in texts.py und legal.py."""
+"""Vorlagen aller Seiten. Den Rahmen liefert layout.py, die Texte stehen in texts/ und data/."""
 import hashlib,html,re,shutil
-import app,memorial,quiz
-from deck import SITE,LANGS,rows,art,slug
-from layout import HOME_URL,OTHER,KEYS,EARLY,SOUND,up,write,folder,facedown,open_card,drawing,choice,modes,more,invite,sharing,own_panel
-from legal import PAGES
-from texts import T,HOME,CARD,SPREAD,YEAR,ALBUM,EDITOR,APP
+import app,legal,memorial,quiz
+from deck import SITE,cards,ids,art,slug
+from layout import HOME_URL,KEYS,EARLY,SOUND,up,write,folder,folders,facedown,open_card,drawing,choice,modes,more,invite,sharing,own_panel
+from texts import LANGS,LANGUAGE,T,HOME,CARD,SPREAD,YEAR,ALBUM,EDITOR,APP,QUIZ,MEMORIAL,LABELS
 
 def home_page(lang):
-    x=HOME[lang]; path='en/' if lang=='en' else ''; base=up(path)
+    x=HOME[lang]; path=LANGUAGE[lang]['home']; base=up(path)
     album_dir=ALBUM[lang]['dir'].removeprefix(path)+'/'
     picks='\n'.join(f'''        {facedown(base,x['turn'].format(i))}''' for i in range(1,5))
-    write(lang,path,'' if lang=='en' else 'en/',x['title'],x['about'],f'''    <h1>{x['h']}</h1>
+    write(lang,{l:LANGUAGE[l]['home'] for l in LANGS},x['title'],x['about'],f'''    <h1>{x['h']}</h1>
     <p class="lead">{x['lead']}</p>
     {modes(lang,path)}
     <noscript><p>{x['noscript']}</p></noscript>
@@ -47,12 +46,12 @@ def home_page(lang):
 {own_panel(base,lang)}{more(base,lang)}''',drawing('years.js','notes.js','home.js'))
 
 def card_page(i,lang):
-    r,t,c=rows[i],T[lang],CARD[lang]; path=folder(r,lang); base=up(path)
-    text={k:html.escape(r[f'{lang}_{k}']) for k in ('name','quote','meaning','detail','question')}
-    suit=r['id'].split('-')[0]; place=c['major'].format(art[r['id']][0]) if suit.isdigit() else c['minor'].format(t['groups'][KEYS.index(suit)][0])
-    before,after=(rows[(i+d)%len(rows)] for d in (-1,1)); opening,closing='„“' if lang=='de' else '“”'
-    write(lang,path,folder(r,OTHER[lang]),f"{c['title'].format(text['name'])} | {t['site']}",c['about'].format(text['name'],text['meaning']),f'''    <article class="reading" data-card="{r['id']}" data-name="{text['name']}">
-      <div class="card"><img src="{base}cards/{lang}/{r['id']}.svg" alt="{c['alt'].format(text['name'])}" width="700" height="1200"></div>
+    key,t,c=ids[i],T[lang],CARD[lang]; path=folder(key,lang); base=up(path)
+    text={k:html.escape(v) for k,v in cards[lang][key].items()}
+    suit=key.split('-')[0]; place=c['major'].format(art[key][0]) if suit.isdigit() else c['minor'].format(t['groups'][KEYS.index(suit)][0])
+    before,after=(cards[lang][ids[(i+d)%len(ids)]]['name'] for d in (-1,1)); opening,closing=(LABELS[lang]['draw'][k] for k in ('open','close'))
+    write(lang,{l:folder(key,l) for l in LANGS},f"{c['title'].format(text['name'])} | {t['site']}",c['about'].format(text['name'],text['meaning']),f'''    <article class="reading" data-card="{key}" data-name="{text['name']}">
+      <div class="card"><img src="{base}cards/{lang}/{key}.svg" alt="{c['alt'].format(text['name'])}" width="700" height="1200"></div>
       <div class="text">
         <h1>{text['name']}</h1>
         <p class="place">{place}</p>
@@ -67,10 +66,10 @@ def card_page(i,lang):
     </article>
 {own_panel(base,lang)}
     <nav class="pages" aria-label="{c['nav']}">
-      <a href="../{slug(before[lang+'_name'])}/" rel="prev">{html.escape(before[lang+'_name'])}</a>
+      <a href="../{slug(before)}/" rel="prev">{html.escape(before)}</a>
       <a href="../">{c['all']}</a>
-      <a href="../{slug(after[lang+'_name'])}/" rel="next">{html.escape(after[lang+'_name'])}</a>
-    </nav>''',('cat.js','page.js','picture.js','share.js','card.js'),preview=r['id'])
+      <a href="../{slug(after)}/" rel="next">{html.escape(after)}</a>
+    </nav>''',('cat.js','page.js','picture.js','share.js','card.js'),preview=key)
 
 # Art eines Platzes: welche eigene Katze dort steht, ob er ihren Namen trägt und welcher Text zur Karte passt
 SPOTS={'own':(' data-owner="0"','detail'),'you':('','detail'),'cat':(' data-owner="0" data-named','cat'),'second':(' data-owner="1" data-named','cat'),'both':('','both')}
@@ -103,7 +102,7 @@ def spread_page(lang,number):
     vet=f'''
         <p class="hint">{x['vet']}</p>''' if 'vet' in x else ''
     panels='\n'.join(own_panel(base,lang,slot) for slot in ((0,1) if any(kind=='second' for kind,_,_ in x['spots']) else (0,)))
-    write(lang,path,SPREAD[OTHER[lang]]['layouts'][number]['dir']+'/',f"{x['title']} | {T[lang]['site']}",x['about'],f'''    <h1>{x['h']}</h1>
+    write(lang,{l:SPREAD[l]['layouts'][number]['dir']+'/' for l in LANGS},f"{x['title']} | {T[lang]['site']}",x['about'],f'''    <h1>{x['h']}</h1>
     <p class="lead">{x['lead']}</p>
     {modes(lang,path)}
     <noscript><p>{s['noscript']}</p></noscript>
@@ -125,7 +124,7 @@ def year_page(lang):
     y,x=YEAR[lang],HOME[lang]; path=y['dir']+'/'; base=up(path); album_url=f"{base}{ALBUM[lang]['dir']}/"
     picks=''.join(f'''
       {facedown(base,x['turn'].format(i))}''' for i in range(1,5))
-    write(lang,path,YEAR[OTHER[lang]]['dir']+'/',f"{y['title']} | {T[lang]['site']}",y['about'],f'''    <h1>{y['h']}</h1>
+    write(lang,folders(YEAR),f"{y['title']} | {T[lang]['site']}",y['about'],f'''    <h1>{y['h']}</h1>
     <p class="lead">{y['lead']}</p>
     <noscript><p>{x['noscript']}</p></noscript>
     {EARLY}
@@ -153,7 +152,7 @@ def groups(lang,base,hidden=''):
     t=T[lang]; sections=''
     for key,(name,about) in zip(KEYS,t['groups']):
         items=''.join(f'''
-        <li data-id="{r['id']}"{hidden}><a href="{base}{folder(r,lang)}"><img src="{base}cards/{lang}/{r['id']}.svg" alt="" width="700" height="1200" loading="lazy"><span>{html.escape(r[lang+'_name'])}</span></a></li>''' for r in rows if (r['id'].split('-')[0] if not r['id'][0].isdigit() else None)==key)
+        <li data-id="{card}"{hidden}><a href="{base}{folder(card,lang)}"><img src="{base}cards/{lang}/{card}.svg" alt="" width="700" height="1200" loading="lazy"><span>{html.escape(cards[lang][card]['name'])}</span></a></li>''' for card in ids if (None if card[0].isdigit() else card.split('-')[0])==key)
         sections+=f'''
     <section class="suit"{f' data-suit="{key or "major"}"' if hidden else ''}{hidden}>
       <h2>{name}</h2>
@@ -165,7 +164,7 @@ def groups(lang,base,hidden=''):
 
 def album_page(lang):
     a=ALBUM[lang]; path=a['dir']+'/'; base=up(path)
-    write(lang,path,ALBUM[OTHER[lang]]['dir']+'/',a['title'],a['lead'],f'''    <h1 tabindex="-1">{a['h']}</h1>
+    write(lang,folders(ALBUM),a['title'],a['lead'],f'''    <h1 tabindex="-1">{a['h']}</h1>
     <p class="lead">{a['lead']}</p>
     <noscript><p class="lead">{a['noscript']}</p></noscript>
     <p id="blocked" class="lead" hidden>{a['blocked']}</p>
@@ -222,14 +221,13 @@ def album_page(lang):
 
 def overview_page(lang):
     t=T[lang]; path=t['dir']+'/'; base=up(path)
-    write(lang,path,t['other_dir']+'/',t['title'],t['lead'],f"""    <h1>{t['h']}</h1>
+    write(lang,folders(T),t['title'],t['lead'],f"""    <h1>{t['h']}</h1>
     <p class="lead">{t['lead']}</p>{groups(lang,base).replace(f'href="{base}{path}','href="')}""",('page.js','overview.js'))
 
 def legal_pages(lang):
-    t=T[lang]
-    for path,body,other in PAGES[lang]:
-        name=body[4:body.index('</h1>')]
-        write(lang,path+'/',other+'/',f"{name}: {t['site']}",f"{name}: {t['site']}",f'    <article class="prose">\n{body}\n    </article>')
+    for number,texts in enumerate((legal.IMPRINT,legal.PRIVACY)):
+        body,t=texts[lang],T[lang]; name=body[4:body.index('</h1>')]
+        write(lang,{l:LANGUAGE[l]['legal'][number]+'/' for l in LANGS},f"{name}: {t['site']}",f"{name}: {t['site']}",f'    <article class="prose">\n{body}\n    </article>')
 
 def editor_page(lang):
     e=EDITOR[lang]; path=e['dir']+'/'; base=up(path)
@@ -242,7 +240,7 @@ def editor_page(lang):
           </div>
         </fieldset>'''
     data=''.join(f' data-{k}="{html.escape(e[k])}"' for k in ('draw','draw-named','draw-both','cleared','blocked','failed'))
-    write(lang,path,EDITOR[OTHER[lang]]['dir']+'/',e['title'],e['lead'],f'''    <h1>{e['h']}</h1>
+    write(lang,folders(EDITOR),e['title'],e['lead'],f'''    <h1>{e['h']}</h1>
     <p class="lead">{e['lead']}</p>
     <noscript><p>{e['noscript']}</p></noscript>
     <nav class="modes which" id="which" aria-label="{e['which']}" hidden><a href="#1">{e['first']}</a><a href="#2">{e['second']}</a></nav>
@@ -256,12 +254,12 @@ def editor_page(lang):
         <p class="hint">{e['hint']}</p>
       </form>
     </div>
-    <p class="remember">{e['remember'][0]} <a href="{base}{memorial.MEMORIAL[lang]['dir']}/">{e['remember'][1]}</a></p>''',('deck.js','cat.js','days.js','page.js','rewards.js','chooser.js','editor.js'),data)
+    <p class="remember">{e['remember'][0]} <a href="{base}{MEMORIAL[lang]['dir']}/">{e['remember'][1]}</a></p>''',('deck.js','cat.js','days.js','page.js','rewards.js','chooser.js','editor.js'),data)
 
 def app_page(lang):
-    a=APP[lang]; path=a['dir']+'/'
+    a=APP[lang]
     times=''.join(f'<option value="{t}"{" selected" if t=="0800" else ""}>{a["clock"].format(f"{int(t[:2])}:{t[2:]}")}</option>' for t in app.TIMES)
-    write(lang,path,APP[OTHER[lang]]['dir']+'/',f"{a['title']} | {T[lang]['site']}" if T[lang]['site'] not in a['title'] else a['title'],a['about'],f'''    <article class="prose guide">
+    write(lang,folders(APP),f"{a['title']} | {T[lang]['site']}" if T[lang]['site'] not in a['title'] else a['title'],a['about'],f'''    <article class="prose guide">
       <h1>{a['h']}</h1>
       <p>{a['lead']}</p>
       <p id="inside" hidden>{a['inside']}</p>
@@ -298,7 +296,7 @@ def app_page(lang):
     </article>''',('deck.js','days.js','years.js','notes.js','page.js','backup.js','app.js'))
 
 def sitemap():
-    urls=['','en/']+[url for l in LANGS for url in (*(f'{d}/' for d in (*(x['dir'] for x in SPREAD[l]['layouts']),YEAR[l]['dir'],quiz.QUIZ[l]['dir'],memorial.MEMORIAL[l]['dir'],EDITOR[l]['dir'],APP[l]['dir'],ALBUM[l]['dir'],T[l]['dir'],*(p[0] for p in PAGES[l]))),*(folder(r,l) for r in rows))]
+    urls=[LANGUAGE[l]['home'] for l in LANGS]+[url for l in LANGS for url in (*(f'{d}/' for d in (*(x['dir'] for x in SPREAD[l]['layouts']),YEAR[l]['dir'],QUIZ[l]['dir'],MEMORIAL[l]['dir'],EDITOR[l]['dir'],APP[l]['dir'],ALBUM[l]['dir'],T[l]['dir'],*LANGUAGE[l]['legal'])),*(folder(key,l) for key in ids))]
     (SITE/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{HOME_URL}{u}</loc></url>\n' for u in urls)+'</urlset>\n',encoding='utf-8')
 
 def stamp():
@@ -320,12 +318,12 @@ def build():
         quiz.page(lang)
         overview_page(lang)
         album_page(lang)
-        for i in range(len(rows)): card_page(i,lang)
+        for i in range(len(ids)): card_page(i,lang)
         editor_page(lang)
         memorial.page(lang)
         app_page(lang)
         app.manifest(lang)
-        app.reminders(lang,HOME_URL+('en/' if lang=='en' else ''))
+        app.reminders(lang,HOME_URL+LANGUAGE[lang]['home'])
         legal_pages(lang)
     sitemap()
     stamp()

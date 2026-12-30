@@ -2,20 +2,7 @@
 
 // Besondere Tage: Jeder hat einen eigenen Spruch und eine eigene Kartenrückseite (cards/back-<Anlass>.svg).
 window.Occasions = (() => {
-  const LABELS = {
-    de: {
-      newyear: 'Frohes neues Jahr! Die Katze hat sich nichts vorgenommen. Es läuft ja.',
-      catday: 'Heute ist Weltkatzentag. Die Katze fragt, was an den anderen Tagen war.',
-      halloween: 'Heute ist Halloween. Die Katze kommt ausdrücklich von links.',
-      fullmoon: ['Heute ist Vollmond. Die Katze hat nachts um drei noch etwas vor.', 'Heute ist Vollmond. Die Katze sagt, sie habe ihn aufgehängt.', 'Heute ist Vollmond. Die Katze schläft erst, wenn du aufstehst.'],
-    },
-    en: {
-      newyear: 'Happy New Year! The cat has made no resolutions. Things are fine as they are.',
-      catday: 'It’s International Cat Day. The cat asks what all the other days were.',
-      halloween: 'It’s Halloween. The cat will be crossing your path on purpose.',
-      fullmoon: ['It’s a full moon. The cat has plans for three in the morning.', 'It’s a full moon. The cat says it hung it up there.', 'It’s a full moon. The cat will sleep once you get up.'],
-    },
-  }[window.Page.lang];
+  const LABELS = window.LABELS.occasions;
   const FIXED = { '1-1': ['newyear', LABELS.newyear], '8-8': ['catday', LABELS.catday], '10-31': ['halloween', LABELS.halloween] };
 
   // Zeitpunkt des Vollmonds Nummer k, gezählt ab Januar 2000. Größte Glieder nach Jean Meeus, Astronomical Algorithms, Kapitel 49.

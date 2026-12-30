@@ -1,7 +1,7 @@
 """Manifest für den Startbildschirm und Kalenderdateien für die tägliche Erinnerung."""
 import json
 from deck import SITE
-from texts import APP
+from texts import APP,LANGUAGE,T
 
 TIMES=[f'{h:02}{m}' for h in range(6,23) for m in ('00','30')][:-1] # 6 bis 22 Uhr
 FIRST_DAY='20261229' # fester Beginn, damit jeder Bau dieselben Dateien ergibt
@@ -9,8 +9,9 @@ FIRST_DAY='20261229' # fester Beginn, damit jeder Bau dieselben Dateien ergibt
 def manifest(lang):
     """Die Symbole zeichnet tools/icons.js."""
     icon=lambda name,size,**more: {'src':f'icons/{name}-{size}.png','sizes':f'{size}x{size}','type':'image/png',**more}
-    data={'id':'../' if lang=='de' else '../en/','name':APP[lang]['short'],'short_name':APP[lang]['short'],'description':APP[lang]['about'],'lang':lang,
-      'start_url':'../' if lang=='de' else '../en/','scope':'../','display':'standalone','background_color':'#f1e8d4','theme_color':'#f1e8d4',
+    home='../'+LANGUAGE[lang]['home']
+    data={'id':home,'name':T[lang]['site'],'short_name':APP[lang]['short'],'description':APP[lang]['about'],'lang':LANGUAGE[lang]['tag'],
+      'start_url':home,'scope':'../','display':'standalone','background_color':'#f1e8d4','theme_color':'#f1e8d4',
       'icons':[icon('app',192),icon('app',512),icon('maskable',512,purpose='maskable')]}
     (SITE/f'assets/app-{lang}.webmanifest').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 

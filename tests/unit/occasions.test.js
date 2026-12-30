@@ -5,8 +5,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const root = new URL('../../', import.meta.url);
-const context = { window: { Page: { lang: 'de' } } };
-vm.runInNewContext(readFileSync(new URL('site/assets/occasions.js', root), 'utf8'), context);
+const context = { window: {} };
+for (const file of ['labels-de.js', 'occasions.js']) vm.runInNewContext(readFileSync(new URL(`site/assets/${file}`, root), 'utf8'), context);
 const { of } = context.window.Occasions;
 const key = (year, month, day, hour = 12) => of(new Date(year, month - 1, day, hour))?.key ?? null;
 

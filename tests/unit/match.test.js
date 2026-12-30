@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { LANGS, homeOf } from '../languages.js';
 
 const read = (path) => readFileSync(new URL(`../../site/${path}`, import.meta.url), 'utf8');
 const context = { window: {} };
@@ -37,10 +38,11 @@ test('Jede Karte kommt vor, keine drängt sich vor, „Der Tod“ ist nicht dabe
   assert.ok(!counts.has('13-tod'));
 });
 
-test('Das Quiz ist in beiden Sprachen gleich aufgebaut', () => {
-  const english = quizOf('en/quiz/index.html');
-  assert.deepEqual([english.weights, english.cards], [weights, cards]);
+test('Das Quiz ist in jeder Sprache gleich aufgebaut', () => {
   const answers = (html) => [...html.matchAll(/<div class="answers">(.*?)<\/div>/gs)].map(([, list]) => list.match(/<button/g).length);
   assert.deepEqual(answers(page), [4, 4, 4, 4, 4, 4]);
-  assert.deepEqual(answers(english.page), answers(page));
+  for (const lang of LANGS) {
+    const other = quizOf(`${homeOf(lang)}quiz/index.html`);
+    assert.deepEqual([other.weights, other.cards, answers(other.page)], [weights, cards, answers(page)], lang);
+  }
 });

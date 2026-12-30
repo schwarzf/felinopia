@@ -2,35 +2,16 @@
 
 // Tagebuch im Album: alle Tageskarten nach Monaten, mit Notizen und kurzem Rückblick.
 (() => {
-  const { lang, cardUrl, suitOf, dateWriter, fill } = window.Page;
+  const { cardUrl, suitOf, dateWriter, fill } = window.Page;
   const { entries, isUsable } = window.Days;
   const { LONGEST, get, set } = window.Notes;
-  const LABELS = {
-    de: {
-      cards: ['Eine Karte', '{n} Karten'],
-      most: '{cards}, am häufigsten {group}: {times}-mal.',
-      mixed: '{cards}.',
-      add: 'Notiz schreiben',
-      change: 'Notiz ändern',
-      done: 'Fertig',
-      noteFor: 'Notiz vom {date}',
-    },
-    en: {
-      cards: ['One card', '{n} cards'],
-      most: '{cards}, most often {group}: {times} times.',
-      mixed: '{cards}.',
-      add: 'Write a note',
-      change: 'Change note',
-      done: 'Done',
-      noteFor: 'Note from {date}',
-    },
-  }[lang];
+  const LABELS = window.LABELS.diary;
 
   const diary = document.getElementById('diary');
   const list = diary.querySelector('.months');
   const [monthOf, dayOf] = [{ month: 'long', year: 'numeric' }, { day: 'numeric', month: 'long' }].map(dateWriter);
   const cards = new Map(window.DECK.map((card) => [card.id, card]));
-  const nameOf = (id) => cards.get(id)[lang][0];
+  const nameOf = (id) => cards.get(id).texts[0];
   const make = (tag, values = {}, ...children) => { const element = Object.assign(document.createElement(tag), values); element.append(...children); return element; };
 
   // Welche Gruppe kam am häufigsten? Bei Gleichstand keine.

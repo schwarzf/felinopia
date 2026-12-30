@@ -81,6 +81,11 @@ export const drawFreely = async (page, index = 0) => {
   await page.locator('.pick').nth(index).click();
   await opened(page);
 };
+// Öffnet die Sprachauswahl und wechselt.
+export const switchTo = async (page, tag) => {
+  await page.click('.languages summary');
+  await page.click(`.languages [hreflang=${tag}]`);
+};
 export const heading = (page) => page.locator('#reading h2').innerText();
 export const saveMinka = (page, called = 'Minka') => page.evaluate((name) => localStorage.setItem('cat', JSON.stringify({ coat: 'black', pattern: 'bib', eyes: 'green', name })), called);
 export const ownPicture = (page, selector) => page.waitForFunction((target) => document.querySelector(target).src.startsWith('data:image/svg+xml'), selector);
@@ -122,6 +127,6 @@ export async function openAt(t, time, path = '', options = {}) {
 }
 
 // Füllt das Album mit einer Karte je Tag.
-export const IDS = readFileSync(new URL('../../data/cards.tsv', import.meta.url), 'utf8').trim().split('\n').slice(1).map((line) => line.split('\t')[0]);
+export const IDS = readFileSync(new URL('../../data/cards/de.tsv', import.meta.url), 'utf8').trim().split('\n').slice(1).map((line) => line.split('\t')[0]);
 const dayAfter = (start, days) => new Date(Date.parse(`${start}T12:00Z`) + days * 864e5).toISOString().slice(0, 10);
 export const collect = (page, ids, start = '2027-01-05') => page.evaluate((entries) => localStorage.setItem('katzentarot-album', JSON.stringify(entries)), ids.map((id, i) => ({ date: dayAfter(start, i), id })));

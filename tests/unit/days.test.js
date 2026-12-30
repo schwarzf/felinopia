@@ -11,7 +11,7 @@ const KEY = 'katzentarot-album';
 function start(entries) {
   const store = new Map(entries ? [[KEY, typeof entries === 'string' ? entries : JSON.stringify(entries)]] : []);
   const context = { window: {}, localStorage: { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, value), removeItem: (key) => store.delete(key) } };
-  vm.runInNewContext(read('deck.js'), context);
+  vm.runInNewContext(read('deck-de.js'), context);
   vm.runInNewContext(read('days.js'), context);
   return { Days: context.window.Days, ids: plain(context.window.DECK.map(({ id }) => id)), stored: () => JSON.parse(store.get(KEY)) };
 }

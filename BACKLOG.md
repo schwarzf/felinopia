@@ -153,7 +153,7 @@ Heute teilt der Knopf nur einen Link ohne Bild. In sozialen Medien zählt aber d
 
 ## 9. Legung „Du und deine Katze“
 
-**Umgesetzt am 29. Dezember 2026** (`site/assets/spread.js`, Texte unter `SPREAD` in `tools/texts.py`, Katzentexte in den Spalten `de_cat` und `en_cat` von `data/cards.tsv`).
+**Umgesetzt am 29. Dezember 2026** (`site/assets/spread.js`, Texte unter `SPREAD` in `tools/texts/`, Katzentexte in den Spalten `de_cat` und `en_cat` von `data/cards.tsv`).
 
 **Ziel:** Eine Legung, die es nur hier gibt und die zur eigenen Katze passt.
 
@@ -180,7 +180,7 @@ Heute teilt der Knopf nur einen Link ohne Bild. In sozialen Medien zählt aber d
 ## Gilt für alle Punkte
 
 - **Speicher:** Alle Projekte unter `schwarzf.github.io` teilen sich denselben Browserspeicher. Neue Einträge brauchen eindeutige Namen, zum Beispiel `katzentarot-album`.
-- **Datenschutzerklärung:** Jeden neuen Eintrag in `tools/legal.py` in beiden Sprachen ergänzen. Der Test in `tests/unit/site.test.js` prüft eine feste Liste von Einträgen, neue gehören auch dort hinein.
+- **Datenschutzerklärung:** Jeden neuen Eintrag in `data/legal/` in allen Sprachen ergänzen. Der Test in `tests/unit/site.test.js` prüft eine feste Liste von Einträgen, neue gehören auch dort hinein.
 - **Tests:** Datum und Tageswechsel mit gestellter Uhr prüfen, auch die Zeitumstellung und eine zurückgestellte Uhr.
 - **Erfolg:** Es gibt keine Besucherzählung. Ob mehr Besucher wiederkommen, lässt sich deshalb nur über Rückmeldungen erkennen.
 

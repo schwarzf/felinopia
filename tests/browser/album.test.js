@@ -1,7 +1,7 @@
 // Sammelalbum und Sicherungslink.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { IDS, album, axeClean, calls, collect, drawFirst, eyebrow, fakeShare, heading, home, open, openAt, opened, overflow, saveMinka } from './helpers.js';
+import { IDS, album, axeClean, calls, collect, drawFirst, eyebrow, fakeShare, heading, home, open, openAt, opened, overflow, saveMinka, switchTo } from './helpers.js';
 
 const shown = (page) => page.locator('.cards li:visible');
 const albumText = (page) => page.locator('#album').innerText();
@@ -39,7 +39,7 @@ test('Die Karte des Tages kommt ins Album', async (t) => {
   assert.match(await albumText(page), /1 von 78 gesammelt/);
   assert.equal(await shown(page).count(), 1);
   assert.match(await shown(page).innerText(), new RegExp(`${title}\\s+gesammelt am 5\\. Januar`));
-  await page.click('header [hreflang]');
+  await switchTo(page, 'en');
   await page.waitForURL('**/en/album/');
   assert.match(await albumText(page), /1 of 78 collected/);
   assert.deepEqual(problems, []);
