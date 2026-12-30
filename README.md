@@ -98,7 +98,7 @@ npm test
 ruff check tools
 ```
 
-Die Browsertests laufen bei jedem Push in Chromium, WebKit (Safari) und Firefox, lokal nur in Chromium. Mit `BROWSER=webkit` oder `BROWSER=firefox` lässt sich ein anderer wählen. Fehlt der Browser dafür, einmalig `npx playwright install chromium` ausführen oder mit `BROWSER_PATH` einen schon installierten angeben. Jede Datei in `tests/browser/` gehört zu einem Thema, Gemeinsames steht in `helpers.js`.
+Die Browsertests laufen bei jedem Push in Chromium, WebKit (Safari) und Firefox, lokal nur in Chromium. Mit `BROWSER=webkit` oder `BROWSER=firefox` lässt sich ein anderer wählen. Fehlt der Browser dafür, einmalig `npx playwright install chromium` ausführen oder mit `BROWSER_PATH` einen schon installierten angeben. Firefox läuft nach bestem Bemühen mit: Schlägt dort etwas fehl, wird trotzdem veröffentlicht, denn Firefox lehnt manchmal den ersten Ton einer Seite ab. Ein Blick in das Protokoll lohnt sich trotzdem. Jede Datei in `tests/browser/` gehört zu einem Thema, Gemeinsames steht in `helpers.js`.
 
 ## Stand
 
