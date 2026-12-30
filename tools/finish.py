@@ -18,13 +18,13 @@ def content(text):
 
 ENTRY=re.compile(r'<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod></url>(?:<!--(\w+)-->)?')
 def sitemap(published,target=SITE/'sitemap.xml'):
-    """Nennt jede Seite und den Tag, an dem sich ihr Inhalt zuletzt geändert hat. published: Text der veröffentlichten Sitemap. Dort steht zu jeder Seite auch die Prüfzahl ihres Inhalts."""
-    known={url:(day,mark) for url,day,mark in ENTRY.findall(published)}
-    today=datetime.datetime.now(datetime.timezone.utc).date().isoformat(); lines=[]
+    """Nennt jede Seite und den Zeitpunkt, zu dem sich ihr Inhalt zuletzt geändert hat. Die Uhrzeit zählt, damit indexnow.py auch die zweite Änderung eines Tages bemerkt. published: Text der veröffentlichten Sitemap. Dort steht zu jeder Seite auch die Prüfzahl ihres Inhalts."""
+    known={url:(moment,mark) for url,moment,mark in ENTRY.findall(published)}
+    now=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'); lines=[]
     for page in sorted(SITE.rglob('index.html'),key=lambda f:(len(f.parts),f)):
         path=page.parent.relative_to(SITE).as_posix(); url=HOME_URL+('' if path=='.' else path+'/')
-        mark=content(page.read_text(encoding='utf-8')); day,before=known.get(url,(today,mark))
-        lines.append(f'  <url><loc>{url}</loc><lastmod>{day if before in ("",mark) else today}</lastmod></url><!--{mark}-->\n')
+        mark=content(page.read_text(encoding='utf-8')); moment,before=known.get(url,(now,mark))
+        lines.append(f'  <url><loc>{url}</loc><lastmod>{moment if before in ("",mark) else now}</lastmod></url><!--{mark}-->\n')
     target.write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(lines)+'</urlset>\n',encoding='utf-8')
 
 def robots():

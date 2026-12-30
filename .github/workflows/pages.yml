@@ -26,7 +26,7 @@ jobs:
       # Die veröffentlichte Sitemap sagt, wann sich welche Seite zuletzt geändert hat, und später, was zu melden ist.
       - run: |
           curl -sSf --retry 5 --retry-all-errors --max-time 30 -o published.xml https://felinopia.com/sitemap.xml \
-            || { rm -f published.xml; echo '::warning::Sitemap nicht erreichbar, alle Seiten gelten als heute geändert'; }
+            || { rm -f published.xml; echo '::warning::Sitemap nicht erreichbar, alle Seiten gelten als gerade geändert'; }
           python3 tools/build.py published.xml
           python3 tools/indexnow.py --list published.xml site/sitemap.xml > "$RUNNER_TEMP/changed.txt"
           wc -l < "$RUNNER_TEMP/changed.txt"

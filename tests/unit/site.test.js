@@ -27,7 +27,7 @@ test('Die Sitemap nennt für jede Seite, wann sich ihr Inhalt geändert hat', ()
   const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
   assert.equal(entries.length, pages.length);
   for (const entry of entries) {
-    const [, day] = /<lastmod>(\d{4}-\d\d-\d\d)<\/lastmod>/.exec(entry) ?? [];
+    const [, day] = /<lastmod>(\d{4}-\d\d-\d\d)(?:T\d\d:\d\d:\d\d\+00:00)?<\/lastmod>/.exec(entry) ?? [];
     assert.ok(day >= '2026-12-30' && day <= tomorrow, entry);
   }
 });

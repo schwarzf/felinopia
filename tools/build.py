@@ -1,6 +1,6 @@
 """Baut die Website aus src/, data/ und tools/ neu nach site/.
 
-Aufruf: python3 tools/build.py [veröffentlichte Sitemap]. Aus ihr stammen die Änderungsdaten unveränderter Seiten, ohne sie gilt überall heute."""
+Aufruf: python3 tools/build.py [veröffentlichte Sitemap]. Aus ihr stammen die Änderungsdaten unveränderter Seiten, ohne sie gilt überall jetzt."""
 import shutil,sys
 from pathlib import Path
 import finish,pages,pictures
