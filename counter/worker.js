@@ -2,7 +2,10 @@
 // Gespeichert werden nur Tag, Seite, Herkunft und Anzahl. IP-Adresse und Browserkennung liest das Programm nicht.
 // Einrichtung und Aktualisierung: README.md in diesem Ordner.
 
+// Je Projekt ein eigener Worker mit eigener Datenbank: Für ein anderes Projekt nur diese zwei Zeilen ändern.
+const NAME = 'Felinopia';
 const SITE = 'https://felinopia.com/';
+
 const RANGES = [7, 30, 90, 365];
 const MIN_PASSWORD = 16;
 const OTHER = '(andere)';
@@ -86,7 +89,7 @@ const report = async (url, db, now) => {
   const allDays = Array.from({ length: range }, (_, i) => daysBefore(today, i)).map((day) => [germanDay(day), byDay.get(day) ?? 0]);
   const links = RANGES.map((days_) => (days_ === range ? `<strong>${days_} Tage</strong>` : `<a href="?tage=${days_}">${days_} Tage</a>`)).join(' · ');
   return new Response(`<!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Besuche auf Felinopia</title>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Besuche auf ${NAME}</title>
 <style>
 :root { color-scheme: light dark; }
 body { font: 1rem/1.5 system-ui, sans-serif; max-width: 70rem; margin: 0 auto; padding: 1rem; }
@@ -95,7 +98,7 @@ table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: .35rem 0; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); overflow-wrap: anywhere; }
 th:last-child, td:last-child { text-align: right; font-variant-numeric: tabular-nums; padding-left: 1rem; }
 </style></head><body>
-<h1>Besuche auf Felinopia</h1>
+<h1>Besuche auf ${NAME}</h1>
 <p>Heute <strong>${number(byDay.get(today) ?? 0)}</strong>, gestern <strong>${number(byDay.get(daysBefore(today, 1)) ?? 0)}</strong>, in ${range} Tagen <strong>${number(total)}</strong> Seitenaufrufe.</p>
 <p>Zeitraum: ${links}</p>
 <main>${table('Seiten', 'Seite', pages)}${table('Herkunft', 'Website', sources)}${table('Tage', 'Tag', allDays)}</main>
@@ -112,7 +115,7 @@ export default {
     if (url.pathname === '/besuch.gif') return count(request, url, db, now);
     if (url.pathname !== '/') return message(404, 'Nicht gefunden');
     if (!password || password.length < MIN_PASSWORD) return message(503, `Es fehlt das Passwort: Lege ein Secret mit dem Namen PASSWORT und mindestens ${MIN_PASSWORD} Zeichen an.`);
-    if (!await isSame(givenPassword(request), password)) return message(401, 'Bitte anmelden', { 'www-authenticate': 'Basic realm="Felinopia", charset="UTF-8"' });
+    if (!await isSame(givenPassword(request), password)) return message(401, 'Bitte anmelden', { 'www-authenticate': `Basic realm="${NAME}", charset="UTF-8"` });
     return report(url, db, now);
   },
 };

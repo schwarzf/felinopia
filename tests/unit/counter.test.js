@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import worker from '../../counter/worker.js';
 
-const HOST = 'https://zaehler.example.workers.dev';
+const HOST = 'https://felinopia-zaehler.example.workers.dev';
 const PASSWORT = 'nur-für-den-Test-geheim';
 const NOON = new Date('2026-12-30T12:00:00Z');
 
@@ -93,6 +93,7 @@ test('Zähler: Die Auswertung zeigt Tage, Seiten und Herkunft im gewählten Zeit
   await visit({ p: '/album-alt/' }, { now: new Date('2026-12-20T12:00:00Z') });
   const answer = await look(env, { query: '?tage=7' });
   const page = await answer.text();
+  assert.match(page, /<h1>Besuche auf Felinopia<\/h1>/);
   assert.match(page, /Heute <strong>3<\/strong>, gestern <strong>1<\/strong>, in 7 Tagen <strong>4<\/strong>/);
   assert.ok(page.indexOf('/quiz/') < page.indexOf('<td>/</td>'), 'häufigste Seite zuerst');
   assert.match(page, /<td>28\.12\.2026<\/td><td>0<\/td>/, 'auch leere Tage');

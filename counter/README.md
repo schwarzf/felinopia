@@ -10,9 +10,11 @@ GitHub veröffentlicht diesen Ordner nicht. Nach einer Änderung muss `worker.js
 ## Einrichtung im Cloudflare-Dashboard
 
 1. **Datenbank:** „D1 SQL database“ → „Create Database“, Name `felinopia-zaehler`. Unter „Data location“ „Specify jurisdiction“ und die EU wählen. Das geht nur beim Anlegen.
-2. **Worker:** „Workers & Pages“ → „Create application“ → „Start with Hello World!“, Name `zaehler`, „Deploy“. Danach „Edit code“, den ganzen Inhalt durch `worker.js` ersetzen und „Deploy“.
+2. **Worker:** „Workers & Pages“ → „Create application“ → „Start with Hello World!“, Name `felinopia-zaehler`, „Deploy“. Danach „Edit code“, den ganzen Inhalt durch `worker.js` ersetzen und „Deploy“.
 3. **Verbindung:** im Worker „Bindings“ → „Add binding“ → „D1 database“, Variable name `DB`, Datenbank `felinopia-zaehler`.
 4. **Passwort:** „Settings“ → „Variables and Secrets“ → „Add“, Typ „Secret“, Name `PASSWORT`, mindestens 16 Zeichen. Es gehört nie in dieses Repo.
 5. **Protokolle aus:** unter „Observability“ Logs und Traces abschalten. Sie können IP-Adressen enthalten.
+
+Datenbank und Worker tragen den Namen des Projekts. Ein weiteres Projekt bekommt beides noch einmal unter eigenem Namen, dazu oben in `worker.js` eigene Werte für `NAME` und `SITE`.
 
 Die Tabelle legt das Programm selbst an. Fehlt etwas, sagt die Adresse des Workers, was.
