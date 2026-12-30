@@ -97,17 +97,8 @@ MEMORIAL=dict(dir='pt/lembranca',title='Criar um cartão de lembrança para o se
   hint='Nada disso é salvo nem transmitido. Salve a imagem antes de sair da página.',
   help='Se a tristeza estiver pesada demais agora: o CVV escuta você em sigilo, dia e noite, gratuitamente, pelo número <a href="tel:188">188</a> (Brasil).')
 
-# Umzug von der alten Adresse nach felinopia.com (umzug.html und tools/old_address.py)
-MOVE=dict(h='O Tarô dos gatos mudou de endereço',
- text='Agora ele está em felinopia.com.',
- app='Este app ainda pertence ao endereço antigo. Abra o novo: o seu álbum, o seu diário e o seu gato vão junto, e lá está explicado como colocar o app de novo na tela inicial. Se não funcionar, copie o link e abra-o no seu navegador. Ele também contém as suas anotações, por isso não o compartilhe.',
- open='Ir para felinopia.com',
- copy='Copiar link',
- copied='Link copiado',
- failed='Não foi possível copiar.',
- ask='Este link traz um álbum, anotações ou um gato do endereço antigo. Quer salvá-los neste navegador? O que já está aqui continua guardado.',
- yes='Salvar',
- no='Não salvar')
+# Hinweis unter der alten Adresse (tools/old_address.py)
+MOVE=dict(h='O Tarô dos gatos mudou de endereço',text='Agora ele está em felinopia.com.',open='Ir para felinopia.com')
 LABELS=dict(
  album=dict(
   collected='{n} de {total} reunidas',

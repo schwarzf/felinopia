@@ -1,6 +1,6 @@
 'use strict';
 
-// Besucherzählung mit Trackboxx, ohne Cookies. Album, Erinnerungskarte und Umzugsseite laden diese Datei nicht.
+// Besucherzählung mit Trackboxx, ohne Cookies. Album und Erinnerungskarte laden diese Datei nicht.
 // tracker-ad.js meldet auch Klicks mit Beschriftung. Alles mit der Klasse „um-no-capture“ lässt es aus: der Inhalt der Seite und die Sprachauswahl,
 // denn dort stehen gezogene Karten, Katzennamen und Notizen.
 (() => {

@@ -100,17 +100,8 @@ MEMORIAL=dict(dir='fr/souvenir',title='Créer une carte du souvenir pour ton cha
   hint='Rien de tout cela n’est enregistré ni transmis. Enregistre l’image avant de quitter la page.',
   help='Si le chagrin est trop lourd en ce moment : SOS Amitié t’écoute de façon anonyme, jour et nuit, au <a href="tel:+33972394050">09 72 39 40 50</a> (France).')
 
-# Umzug von der alten Adresse nach felinopia.com (umzug.html und tools/old_address.py)
-MOVE=dict(h='Le Tarot des chats a déménagé',
- text='Tu le trouves maintenant sur felinopia.com.',
- app='Cette app est encore liée à l’ancienne adresse. Ouvre la nouvelle : ton album, ton journal et ton chat te suivent, et tu y verras comment remettre l’app sur ton écran d’accueil. Si cela ne marche pas, copie le lien et ouvre-le dans ton navigateur. Il contient aussi tes notes, ne le transmets donc à personne.',
- open='Continuer vers felinopia.com',
- copy='Copier le lien',
- copied='Lien copié',
- failed='La copie n’a pas fonctionné.',
- ask='Ce lien apporte un album, des notes ou un chat depuis l’ancienne adresse. Faut-il les enregistrer dans ce navigateur ? Ce qui s’y trouve déjà est conservé.',
- yes='Enregistrer',
- no='Ne pas enregistrer')
+# Hinweis unter der alten Adresse (tools/old_address.py)
+MOVE=dict(h='Le Tarot des chats a déménagé',text='Tu le trouves maintenant sur felinopia.com.',open='Continuer vers felinopia.com')
 LABELS=dict(
  album=dict(
   collected='{n} sur {total} réunies',

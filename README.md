@@ -2,7 +2,7 @@
 
 Das Katzentarot unter [felinopia.com](https://felinopia.com/): Tarot mit Katzen in sechs Sprachen (Deutsch, Englisch, Französisch, Spanisch, brasilianisches Portugiesisch, Italienisch), mit hellem und dunklem Modus.
 
-Adresse: https://felinopia.com/ (weitere Sprachen: `/en/`, `/fr/`, `/es/`, `/pt/`, `/it/`). Früher lag es unter https://schwarzf.github.io/katzentarot/, siehe „Umzug von der alten Adresse“.
+Adresse: https://felinopia.com/ (weitere Sprachen: `/en/`, `/fr/`, `/es/`, `/pt/`, `/it/`). Früher lag es unter https://schwarzf.github.io/katzentarot/, siehe „Alte Adresse“.
 
 ## Aufbau
 
@@ -68,23 +68,19 @@ python3 -m http.server -d site 8000
 
 ## Besucherzählung
 
-`site/assets/stats.js` lädt [Trackboxx](https://trackboxx.com/) auf allen Seiten außer Album, Erinnerungskarte und Umzugsseite (`counted=False` in `tools/`). `tracker-ad.js` von Trackboxx meldet neben Seitenaufrufen auch Klicks mit Beschriftung. Damit keine gezogenen Karten, Katzennamen oder Notizen dabei sind, bleiben der Inhalt der Seiten und die Sprachauswahl davon ausgenommen (Klasse `um-no-capture`), ebenso die Links zum Teilen. `tests/browser/stats.test.js` prüft das. Wer der Zählung in der Datenschutzerklärung widerspricht (Eintrag `tbTrackingEnabled`), lädt nichts mehr von Trackboxx. Kommen neue Funktionen dazu, darf außerhalb von `main` nichts Persönliches stehen.
+`site/assets/stats.js` lädt [Trackboxx](https://trackboxx.com/) auf allen Seiten außer Album und Erinnerungskarte (`counted=False` in `tools/`). `tracker-ad.js` von Trackboxx meldet neben Seitenaufrufen auch Klicks mit Beschriftung. Damit keine gezogenen Karten, Katzennamen oder Notizen dabei sind, bleiben der Inhalt der Seiten und die Sprachauswahl davon ausgenommen (Klasse `um-no-capture`), ebenso die Links zum Teilen. `tests/browser/stats.test.js` prüft das. Wer der Zählung in der Datenschutzerklärung widerspricht (Eintrag `tbTrackingEnabled`), lädt nichts mehr von Trackboxx. Kommen neue Funktionen dazu, darf außerhalb von `main` nichts Persönliches stehen.
 
-## Umzug von der alten Adresse
+## Alte Adresse
 
-Jede Adresse hat ihren eigenen Browserspeicher. Damit Album, Tagebuch, Jahreskarten, eigene Katzen und Einstellungen nicht verloren gehen, soll im Repo `katzentarot` eine Weiterleitung für jede alte Seite liegen. Sie entsteht aus der gebauten Website:
+Im Repo `katzentarot` liegt für jede alte Seite eine Weiterleitung auf dieselbe Seite hier. Sie entsteht aus der gebauten Website und muss bestehen bleiben, denn alte Links und Lesezeichen gibt es weiter:
 
 ```bash
-python3 tools/old_address.py <Ordner>
+python3 tools/old_address.py ../katzentarot/site
 ```
 
-- `tools/old-address.js` läuft unter der alten Adresse. Hat der Browser dort nichts gespeichert, geht es direkt zur selben Seite der neuen. Sonst stehen die Einträge hinter dem `#` von `umzug.html`, also dort, wo sie kein Server sieht.
-- `site/assets/arrival.js` übernimmt sie auf `umzug.html`, ohne Vorhandenes zu überschreiben, und jede Sendung nur einmal (Eintrag `katzentarot-umzug`). Kommt der Aufruf nicht nachweislich von der alten Adresse, fragt die Seite erst nach.
-- Die alte App auf dem Startbildschirm leitet nicht weiter, sondern erklärt den Umzug.
+Was der Browser unter der alten Adresse gespeichert hat, wird bewusst nicht mitgenommen. Die Einträge im Browserspeicher und die Kennung im Kalender (`tools/app.py`) behalten ihre Namen, damit Gespeichertes erhalten bleibt und nichts doppelt entsteht.
 
-Die Einträge im Browserspeicher und die Kennung im Kalender (`tools/app.py`) behalten ihre alten Namen, damit nichts doppelt entsteht. Die Weiterleitung muss dauerhaft bestehen bleiben, denn alte Links und Lesezeichen gibt es weiter.
-
-Die Adresse selbst steht in `tools/address.py`, `site/assets/picture.js`, `site/assets/stats.js`, `tools/old-address.js` und `tests/languages.js`. Eingetragen wird die Domain in den Einstellungen des Repos unter „Pages“, eine Datei `CNAME` ist dafür nicht nötig.
+Die Adresse steht in `tools/address.py`, `site/assets/picture.js`, `site/assets/stats.js` und `tests/languages.js`. Eingetragen ist die Domain in den Einstellungen des Repos unter „Pages“, eine Datei `CNAME` ist dafür nicht nötig.
 
 ## Tests
 
@@ -114,7 +110,7 @@ Die erste Karte, die man an einem Tag auf der Startseite umdreht, ist die Karte 
 
 Alle Karten des Tages kommen ins Sammelalbum unter `/album/`. Es zeigt nur gesammelte Karten, die Übersicht unter `/karten/` alle. Alte Links mit `karten/#album` leitet `overview.js` weiter. Nach 78 verschiedenen Karten ist es voll, dann beginnt eine neue Runde. Eine Sicherung bringt Karten, Notizen und Jahreskarten auf ein anderes Gerät: als Link, solange alles hineinpasst, sonst als Datei. Ihr Aufbau steht in `site/assets/backup.js` und `days.js` und muss lesbar bleiben, weil Leute alte Links und Dateien aufheben. Weitere Ideen stehen in `BACKLOG.md`.
 
-Legungen gibt es vier: `/drei-karten/`, `/du-und-deine-katze/`, `/zwei-katzen/` und `/keltisches-kreuz/` mit zehn Karten. Alle laufen mit `site/assets/spread.js`, ihre Plätze und Texte stehen unter `SPREAD` in `tools/texts/`. Für `/zwei-katzen/` lässt sich unter `/meine-katze/#2` eine zweite Katze gestalten, die Texte über beide stehen in den Spalten `de_both` und `en_both` von `data/cards.tsv`. Das Quiz unter `/quiz/` steht mit Fragen und Ergebnissen in `tools/quiz.py`: Jede Karte hat eine Antwortfolge, `site/assets/match.js` wählt die ähnlichste. Die Erinnerungskarte unter `/erinnerung/` steht in `tools/memorial.py`. Sie bleibt bewusst ohne Scherze, speichert nichts und ist nur auf `/meine-katze/` verlinkt. Beim Umdrehen miaut es leise, wenn man den Ton einschaltet, abgespielt von `site/assets/sound.js`.
+Legungen gibt es vier: `/drei-karten/`, `/du-und-deine-katze/`, `/zwei-katzen/` und `/keltisches-kreuz/` mit zehn Karten. Alle laufen mit `site/assets/spread.js`, ihre Plätze und Texte stehen unter `SPREAD` in `tools/texts/`. Für `/zwei-katzen/` lässt sich unter `/meine-katze/#2` eine zweite Katze gestalten, die Texte über beide stehen in den Spalten `de_both` und `en_both` von `data/cards.tsv`. Das Quiz unter `/quiz/` steht mit Fragen und Ergebnissen in `tools/quiz.py`: Jede Karte hat eine Antwortfolge, `site/assets/match.js` wählt die ähnlichste. Die Erinnerungskarte unter `/erinnerung/` steht in `tools/memorial.py`. Sie bleibt bewusst ohne Scherze, speichert nichts und ist nur auf `/meine-katze/` verlinkt. Beim Umdrehen miaut es leise, solange man den Ton nicht ausschaltet, abgespielt von `site/assets/sound.js`.
 
 Es gibt 26 Töne in `site/assets/meows/`: einen für jede große Karte und einen je Farbe. `python3 tools/sounds.py [Name …]` mischt sie neu (braucht numpy und ffmpeg), nur `02-hohepriesterin.mp3` ist fertig abgelegt. Die Aufnahmen in `data/meows/` stammen von Wikimedia Commons und sind frei nutzbar (CC0 oder gemeinfrei):
 
@@ -128,4 +124,4 @@ Es gibt 26 Töne in `site/assets/meows/`: einen für jede große Karte und einen
 | `bitte`, `hoch` | [Meow of a pleading cat](https://commons.wikimedia.org/wiki/File:Meow_of_a_pleading_cat.oga), Heismark, gemeinfrei |
 | `schnurren` | [Whiskers' purr](https://commons.wikimedia.org/wiki/File:Whiskers%27_purr_edit.ogg), gemeinfrei |
 
-Gespeichert werden nur die Wahl zwischen hell und dunkel, ein eingeschaltetes Miauen, die Karten des Tages und die eigene Katze, und zwar im Browser. Beim Teilen stehen Karte und Katze im Link hinter dem `#`. Die Schrift Federo steht unter der SIL Open Font License und wird mitgeliefert.
+Gespeichert werden nur die Wahl zwischen hell und dunkel, ein ausgeschaltetes Miauen, die Karten des Tages und die eigene Katze, und zwar im Browser. Beim Teilen stehen Karte und Katze im Link hinter dem `#`. Die Schrift Federo steht unter der SIL Open Font License und wird mitgeliefert.

@@ -100,17 +100,8 @@ MEMORIAL=dict(dir='it/ricordo',title='Crea una carta del ricordo per il tuo gatt
   hint='Niente di tutto questo viene salvato o trasmesso. Salva l’immagine prima di lasciare la pagina.',
   help='Se in questo momento il dolore è troppo grande: Telefono Amico Italia ti ascolta in forma anonima, ogni giorno dalle 9 a mezzanotte, al numero <a href="tel:+390223272327">02 2327 2327</a> (Italia).')
 
-# Umzug von der alten Adresse nach felinopia.com (umzug.html und tools/old_address.py)
-MOVE=dict(h='I Tarocchi dei gatti hanno traslocato',
- text='Ora li trovi su felinopia.com.',
- app='Questa app appartiene ancora al vecchio indirizzo. Apri quello nuovo: il tuo album, il tuo diario e il tuo gatto ti seguono, e lì trovi come rimettere l’app nella schermata Home. Se non funziona, copia il link e aprilo nel tuo browser. Contiene anche le tue note, quindi non condividerlo.',
- open='Vai a felinopia.com',
- copy='Copia link',
- copied='Link copiato',
- failed='Non è stato possibile copiare.',
- ask='Questo link porta un album, delle note o un gatto dal vecchio indirizzo. Vuoi salvarli in questo browser? Quello che c’è già resta.',
- yes='Salva',
- no='Non salvare')
+# Hinweis unter der alten Adresse (tools/old_address.py)
+MOVE=dict(h='I Tarocchi dei gatti hanno traslocato',text='Ora li trovi su felinopia.com.',open='Vai a felinopia.com')
 LABELS=dict(
  album=dict(
   collected='{n} di {total} raccolte',
