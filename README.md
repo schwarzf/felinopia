@@ -49,7 +49,7 @@ Jede Seite lädt nur, was sie braucht. Welche Skripte das sind, steht in `tools/
 
 `cat.js`: Die eigene Katze (Farben, Muster, Speicher, Link). Sie färbt die Vorlagen aus `site/cards/own/` im Browser ein. Welche Katze einer Karte ersetzt wird, steht unter `MAIN` in `majors.py` und `minors.py`. Muster, Langhaar und runde Kätzchenaugen sind Ebenen (`class="l-…"`) aus `tools/kit.py`, die `cat.js` ein- und ausblendet. Auf den Karten in `FREE` (`tools/pictures.py`) ist ein Kätzchen im Ganzen kleiner.
 
-Erzeugt und nicht von Hand zu ändern: alles in `site/` außer `site/assets/`, und dort `deck-*.js`, `labels-*.js`, `letters.json`, `favicon.svg`, `own-cat.svg`, die `.webmanifest`-Dateien und `icons/`. Nach einer Änderung an `data/`, `tools/` oder `site/assets/` neu bauen (der Bau setzt auch den Stempel `?v=…`, damit Browser keine alten Dateien verwenden) und mit einchecken:
+Erzeugt und nicht von Hand zu ändern: alles in `site/` außer `site/assets/`, und dort `deck-*.js`, `labels-*.js`, `letters.json`, `favicon.svg`, `own-cat.svg`, `treat-cat.svg`, die `.webmanifest`-Dateien und `icons/`. Nach einer Änderung an `data/`, `tools/` oder `site/assets/` neu bauen (der Bau setzt auch den Stempel `?v=…`, damit Browser keine alten Dateien verwenden) und mit einchecken:
 
 ```bash
 pip install -r tools/requirements.txt

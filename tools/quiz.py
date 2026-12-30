@@ -38,7 +38,7 @@ def page(lang):
         <p class="day">{q['day']}</p>
         <h2 tabindex="-1"></h2>{results}
         <blockquote></blockquote>
-        <p class="actions"><button id="share" type="button" data-label="{CARD[lang]['share']}">{CARD[lang]['share']}</button> <button id="again" type="button" data-again="{q['again']}" data-yours="{q['yours']}">{q['again']}</button></p>{sharing(lang)}
+        <p class="actions"><button id="share" type="button" data-label="{CARD[lang]['share']}">{CARD[lang]['share']}</button> <button id="again" type="button" data-again="{q['again']}" data-yours="{q['yours']}">{q['again']}</button></p>{sharing(lang,base)}
         <p><a class="more" href="../">{q['more']}</a></p>
       </div>
     </section>

@@ -4,7 +4,7 @@ import majors
 from basis import star,el,card,rueckseite,face_icon,_glyphs,_cmap,_upm,SVGPathPen
 from deck import SITE,MAIN,FIELDS,art,ids,slug
 from deck import cards as texts_of
-from kit import COATS,OWN,TEXTURES,cat,crescent,heart,rect
+from kit import COATS,OWN,TEXTURES,cat,crescent,heart,pawsover,peeking,rect
 from texts import LANGS,LABELS,T
 
 def save(path,text): (SITE/path).write_text(text,encoding='utf-8')
@@ -50,6 +50,8 @@ def templates():
     save('cards/own/memorial.svg',card('','',with_own('calico',majors.memorial,True),'<g/>',title=False))
     save('cards/own/cat.svg',alone(with_own('calico',lambda:cat('sit','calico',0,0),True)))
     save('assets/own-cat.svg',alone(cat('sit','ginger',0,0)))
+    # Bettelnde Katze, die über den Rand des Trinkgeld-Links schaut
+    save('assets/treat-cat.svg',f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-112 -192 224 222"><clipPath id="edge"><path d="M-112,-192H112V2H-112Z"/></clipPath><g clip-path="url(#edge)">{peeking("ginger","wide")}</g>{pawsover("ginger")}</svg>')
 
 def letters():
     """Kartenschrift als Umrisse, damit der Name der eigenen Katze auf die Karte kann"""

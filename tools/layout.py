@@ -8,9 +8,10 @@ HOME_URL='https://schwarzf.github.io/katzentarot/'
 KEYS=(None,'staebe','kelche','schwerter','muenzen') # Reihenfolge der Gruppen in T, None steht für die großen Arkana
 def up(path): return '../'*path.count('/')
 
-def treat(lang):
-    """Trinkgeld über Ko-fi: ein einfacher Link, der nichts von dort lädt"""
-    return f'<p class="treat"><a href="{OPERATOR["kofi"]}" target="_blank" rel="noopener noreferrer">{T[lang]["treat"]}</a></p>'
+def treat(lang,base):
+    """Trinkgeld über Ko-fi: ein einfacher Link mit einer Katze, der nichts von dort lädt"""
+    text=T[lang]["treat"].replace('Ko-fi','Ko-&#8288;fi') # kein Umbruch im Namen
+    return f'<p class="treat"><a href="{OPERATOR["kofi"]}" target="_blank" rel="noopener noreferrer"><img src="{base}assets/treat-cat.svg" alt="" width="224" height="222"><span>{text}</span></a></p>'
 
 def menu(lang,path):
     """Hauptmenü. Markiert ist die Seite selbst oder der Bereich, zu dem sie gehört."""
@@ -34,7 +35,7 @@ def languages(lang,paths):
 def write(lang,paths,title,description,main,scripts=('page.js',),data='',preview='katzentarot',foot=None):
     """Schreibt eine Seite mit gemeinsamem Kopf und Fuß. paths nennt ihre Adresse je Sprache: Sie endet mit /, die deutsche Startseite ist leer. foot ersetzt den Satz und das Trinkgeld im Fuß."""
     t,own,path=T[lang],LANGUAGE[lang],paths[lang]; base=up(path)
-    foot=f'<p>{t["foot"]}</p>{treat(lang)}' if foot is None else foot
+    foot=f'<p>{t["foot"]}</p>{treat(lang,base)}' if foot is None else foot
     alternates=''.join(f'  <link rel="alternate" hreflang="{tag}" href="{HOME_URL}{paths[l]}">\n' for tag,l in (*((LANGUAGE[l]['tag'],l) for l in LANGS),('x-default','en')))
     scripts=''.join(f'  <script src="{base}assets/{s}" defer></script>\n' for s in (f'labels-{lang}.js',*(f'deck-{lang}.js' if s=='deck.js' else s for s in scripts)))
     out=SITE/path; out.mkdir(parents=True,exist_ok=True)
@@ -114,7 +115,7 @@ def more(base,lang,path=''):
 EARLY="""<script>var early=[];function keepEarly(e){var p=e.target.closest('.pick');if(p&&early.indexOf(p)<0)early.push(p)}addEventListener('click',keepEarly)</script>"""
 SOUND='<p class="sound"><button id="sound" type="button" hidden></button></p>'
 def invite(base,lang): return f'''<p class="invite" hidden><a href="{base}{APP[lang]['dir']}/">{APP[lang]['invite']}</a></p>'''
-def sharing(lang):
+def sharing(lang,base):
     s=SHARE[lang]
     formats=''.join(f'''<label><input type="radio" name="format" value="{v}"{' checked' if v=='story' else ''}><span>{s[v]}</span></label>''' for v in ('story','post'))
     links=' '.join(f'<a target="_blank" rel="noopener noreferrer">{name}</a>' for name in ('WhatsApp','Facebook','Pinterest'))
@@ -128,7 +129,7 @@ def sharing(lang):
           <p id="platforms">{s['on']}: {links}</p>
           <p class="hint holding"></p>
           <p class="hint" role="status"></p>
-          {treat(lang)}
+          {treat(lang,base)}
         </div>
       </section>'''
 def own_panel(base,lang,slot=0):

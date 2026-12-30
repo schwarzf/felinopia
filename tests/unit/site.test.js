@@ -244,6 +244,7 @@ test('Jede Seite verlinkt Trinkgeld, Impressum und Datenschutz und ist für Such
     const tip = page === inLanguage('erinnerung/', language(page)) ? [] : [KOFI]; // Wer trauert, soll nicht um Geld gebeten werden.
     assert.deepEqual(targets, [...tip, ...['impressum/', 'datenschutz/'].map((legal) => inLanguage(legal, language(page)))], page);
     assert.equal(html[page].includes(KOFI), tip.length > 0, page);
+    assert.equal(footer.includes('treat-cat.svg'), tip.length > 0, page);
     assert.doesNotMatch(html[page], /noindex/, page);
   }
 });

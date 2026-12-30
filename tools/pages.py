@@ -25,7 +25,7 @@ def home_page(lang):
         <h2 tabindex="-1"></h2>
         <blockquote></blockquote>
         <p class="meaning"></p>
-        <p class="actions"><button id="share" type="button" data-label="{x['share']}">{x['share']}</button> <button id="again" type="button">{x['again']}</button> <button class="today" type="button" hidden>{x['today']}</button></p>{sharing(lang)}
+        <p class="actions"><button id="share" type="button" data-label="{x['share']}">{x['share']}</button> <button id="again" type="button">{x['again']}</button> <button class="today" type="button" hidden>{x['today']}</button></p>{sharing(lang,base)}
         <p class="asleep" hidden>{x['asleep']}</p>
         <p class="collected" hidden><span></span> <a href="{album_dir}">{x['album']}</a></p>
         <p class="reward" hidden><span></span> <a href="{EDITOR[lang]['dir'].removeprefix(path)}/#extras">{x['reward']}</a></p>
@@ -57,7 +57,7 @@ def card_page(i,lang):
         <p class="place">{place}</p>
         <blockquote>{opening}{text['quote']}{closing}</blockquote>
         <p class="meaning">{text['meaning']}</p>
-        <p class="actions"><button id="share" type="button" data-label="{c['share']}" hidden>{c['share']}</button></p>{sharing(lang)}
+        <p class="actions"><button id="share" type="button" data-label="{c['share']}" hidden>{c['share']}</button></p>{sharing(lang,base)}
         <h2>{c['detail']}</h2>
         <p>{text['detail']}</p>
         <h2>{c['question']}</h2>
@@ -115,7 +115,7 @@ def spread_page(lang,number):
         <h2>{x['sum']}</h2>
         <p></p>{vet}
       </section>
-      <p class="actions" hidden><button id="share" type="button" data-label="{s['share']}">{s['share']}</button> <button id="again" type="button">{s['again']}</button></p>{sharing(lang)}
+      <p class="actions" hidden><button id="share" type="button" data-label="{s['share']}">{s['share']}</button> <button id="again" type="button">{s['again']}</button></p>{sharing(lang,base)}
     </div>
     {SOUND}
 {panels}{more(base,lang,path)}''',drawing('spread.js'))
@@ -136,7 +136,7 @@ def year_page(lang):
       <div class="text">
         <h2 tabindex="-1"></h2>
         <blockquote></blockquote>
-        <p class="actions"><button id="share" type="button" data-label="{x['share']}">{x['share']}</button> <a href="{album_url}">{y['to_album']}</a></p>{sharing(lang)}
+        <p class="actions"><button id="share" type="button" data-label="{x['share']}">{x['share']}</button> <a href="{album_url}">{y['to_album']}</a></p>{sharing(lang,base)}
         <p class="unsaved" hidden>{y['unsaved']}</p>
         <h3>{x['detail']}</h3>
         <p class="detail"></p>
