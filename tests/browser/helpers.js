@@ -135,6 +135,18 @@ export const blockStorage = (page) => page.addInitScript(() => {
 });
 export const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 export const turned = (page, count) => page.waitForFunction((n) => document.querySelectorAll('#spread .readings section:not([hidden])').length === n, count);
+// Legungen: Namen über den Plätzen, Feld einer Karte in DECK, drei Karten umdrehen und ihre Kennungen aus der Adresse lesen
+export const names = (page) => page.locator('.spot-name').allInnerTexts();
+export const headings = (page) => page.locator('.readings h2').allInnerTexts();
+export const FIELD = { detail: 3, cat: 5, both: 6 };
+export const textOf = (page, id, field) => page.evaluate((search) => window.DECK.find((card) => card.id === search.id).texts[search.field], { id, field });
+export const turnThree = async (page) => {
+  for (let i = 1; i <= 3; i += 1) {
+    await page.locator('.pick').first().click();
+    await turned(page, i);
+  }
+  return decodeURIComponent(new URL(page.url()).hash).slice(1).split('&')[0].split(',');
+};
 
 // Karte des Tages: gestellte Uhr, Ortszeit Berlin
 export const BERLIN = { timezoneId: 'Europe/Berlin' };

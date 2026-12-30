@@ -1,15 +1,12 @@
 // Zwei Katzen: zweite eigene Katze und ihre Legung.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { axeClean, calls, fakeShare, home, open, overflow, saveMinka, shareLink, turned, switchTo } from './helpers.js';
+import { FIELD, axeClean, calls, fakeShare, headings, home, names, open, overflow, saveMinka, shareLink, switchTo, textOf, turnThree, turned } from './helpers.js';
 
 const TWO = 'zwei-katzen/';
 const CARDS = '#19-sonne,kelche-01,staebe-02';
 const stored = (page, key) => page.evaluate((name) => JSON.parse(localStorage.getItem(name)), key);
-const names = (page) => page.locator('.spot-name').allInnerTexts();
 const saveMomo = (page) => page.evaluate(() => localStorage.setItem('cat-2', JSON.stringify({ coat: 'grey', pattern: 'plain', eyes: 'blue', name: 'Momo' })));
-const [CAT, BOTH] = [5, 6];
-const textOf = (page, id, field) => page.evaluate((search) => window.DECK.find((card) => card.id === search.id).texts[search.field], { id, field });
 
 test('Zwei Katzen: Die zweite lässt sich gestalten, ohne die erste zu ändern', async (t) => {
   const { page, problems } = await open(t, TWO);
@@ -47,17 +44,13 @@ test('Zwei Katzen: Jede steht auf ihrer Karte, der dritte Text handelt von beide
   await saveMinka(page);
   await saveMomo(page);
   await page.reload();
-  for (let i = 1; i <= 3; i += 1) {
-    await page.locator('.pick').first().click();
-    await turned(page, i);
-  }
-  const [first, second, both] = await page.locator('.readings h2').allInnerTexts();
+  const ids = await turnThree(page);
+  const [first, second, both] = await headings(page);
   assert.match(first, /^Minka als/);
   assert.match(second, /^Momo als/);
   assert.doesNotMatch(both, /Minka|Momo/);
-  const ids = decodeURIComponent(new URL(page.url()).hash).slice(1).split('&')[0].split(',');
-  assert.deepEqual(await page.locator('.readings .cat').allInnerTexts(), [await textOf(page, ids[0], CAT), await textOf(page, ids[1], CAT)]);
-  assert.equal(await page.locator('.readings .both').innerText(), await textOf(page, ids[2], BOTH));
+  assert.deepEqual(await page.locator('.readings .cat').allInnerTexts(), [await textOf(page, ids[0], FIELD.cat), await textOf(page, ids[1], FIELD.cat)]);
+  assert.equal(await page.locator('.readings .both').innerText(), await textOf(page, ids[2], FIELD.both));
   assert.match(await page.locator('.sum').innerText(), /Tierarztpraxis/);
   await axeClean(page, 'offen');
   assert.deepEqual(problems, []);

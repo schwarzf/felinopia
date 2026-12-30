@@ -1,14 +1,10 @@
 // Legung „Du und deine Katze“.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MINKA, axeClean, calls, fakeShare, home, open, overflow, saveMinka, shareLink, turned, switchTo } from './helpers.js';
+import { FIELD, MINKA, axeClean, calls, fakeShare, headings, home, names, open, overflow, saveMinka, shareLink, switchTo, textOf, turnThree, turned } from './helpers.js';
 
 const PAIR = 'du-und-deine-katze/';
 const TRIO = '#19-sonne,kelche-01,staebe-02';
-const names = (page) => page.locator('.spot-name').allInnerTexts();
-const headings = (page) => page.locator('.readings h2').allInnerTexts();
-const textOf = (page, id, field) => page.evaluate((search) => window.DECK.find((card) => card.id === search.id).texts[search.field], { id, field });
-const [DETAIL, CAT] = [3, 5];
 
 test('Du und deine Katze: Die eigene Katze steht auf ihrem Platz, nicht auf deinem', async (t) => {
   const { page, problems } = await open(t, '');
@@ -17,10 +13,7 @@ test('Du und deine Katze: Die eigene Katze steht auf ihrem Platz, nicht auf dein
   await page.waitForURL(`**/${PAIR}`);
   assert.deepEqual(await names(page), ['Du', 'Minka', 'Ihr beide']);
   assert.equal(await page.locator('.pick').nth(1).getAttribute('aria-label'), 'Minka: Karte umdrehen');
-  for (let i = 1; i <= 3; i += 1) {
-    await page.locator('.pick').first().click();
-    await turned(page, i);
-  }
+  const ids = await turnThree(page);
   const [you, cat, both] = await headings(page);
   assert.doesNotMatch(you, /Minka/);
   assert.match(cat, /^Minka als/);
@@ -28,9 +21,8 @@ test('Du und deine Katze: Die eigene Katze steht auf ihrem Platz, nicht auf dein
   assert.match(await page.locator('.front').first().getAttribute('src'), /cards\/de\/.+\.svg$/);
   for (const i of [1, 2]) assert.match(await page.locator('.front').nth(i).getAttribute('src'), /^data:image\/svg/);
   assert.match(await page.locator('.readings .place').nth(1).innerText(), /^Minka: /);
-  const ids = decodeURIComponent(new URL(page.url()).hash).slice(1).split('&')[0].split(',');
-  assert.equal(await page.locator('.readings section').nth(0).locator('.detail').innerText(), await textOf(page, ids[0], DETAIL));
-  assert.equal(await page.locator('.readings section').nth(1).locator('.cat').innerText(), await textOf(page, ids[1], CAT));
+  assert.equal(await page.locator('.readings section').nth(0).locator('.detail').innerText(), await textOf(page, ids[0], FIELD.detail));
+  assert.equal(await page.locator('.readings section').nth(1).locator('.cat').innerText(), await textOf(page, ids[1], FIELD.cat));
   assert.equal(await page.locator('.readings section').nth(1).locator('.detail').count(), 0, 'Deutungen für Menschen stehen nicht bei der Katze');
   await axeClean(page, 'offen');
   assert.deepEqual(problems, []);
@@ -43,7 +35,7 @@ test('Du und deine Katze: ohne eigene Katze und auf Englisch', async (t) => {
   await turned(page, 3);
   assert.deepEqual(await names(page), ['You', 'Your cat', 'You two']);
   assert.deepEqual(await headings(page), ['The Sun', 'Ace of Cups', 'Two of Wands']);
-  assert.equal(await page.locator('.readings .cat').innerText(), await textOf(page, 'kelche-01', CAT));
+  assert.equal(await page.locator('.readings .cat').innerText(), await textOf(page, 'kelche-01', FIELD.cat));
   await switchTo(page, 'de');
   await page.waitForURL(`${home}${PAIR}${TRIO}`);
   await turned(page, 3);

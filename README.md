@@ -9,6 +9,7 @@ Adresse: https://felinopia.com/ (weitere Sprachen: `/en/`, `/fr/`, `/es/`, `/pt/
 - `src/`: alles, was unverändert auf die Website kommt: Programm, Gestaltung, Schrift, Töne und fertige Bilder.
 - `site/`: die gebaute Website. Sie entsteht bei jedem Bau neu und steht nicht in git. Jeder Push auf `main` baut, prüft und veröffentlicht sie über GitHub Pages.
 - `data/cards/`: Namen und Texte aller 78 Karten, je Sprache eine Tabelle (Tabulator-getrennt): Katzenspruch, Kurzdeutung, ausführliche Deutung, eine Frage, ein Text über die Katze für die Legung „Du und deine Katze“ und einer über zwei Katzen.
+- `data/topics/`: zu den 22 großen Karten je ein Text über Liebe und Beruf und eine Antwort auf Ja-oder-Nein-Fragen. Sie stehen nur auf der Seite der Karte.
 - `tools/`: zeichnet die Karten. `kit.py` enthält Posen, Fellfarben, Symbole und Kulissen, `majors.py` die großen und `minors.py` die kleinen Arkana.
 - `tools/build.py` baut alles. `pictures.py` schreibt die Bilder, `pages.py` die Seiten mit dem Rahmen aus `layout.py`, `finish.py` Sitemap und Stempel, `deck.py` verbindet Texte und Zeichnungen.
 - `tools/texts/`: alle Texte der Seiten, je Sprache eine Datei. Unter `LABELS` stehen dort auch die kurzen Texte, die erst im Browser erscheinen, geordnet nach Skript. Fehlt in einer Sprache etwas, bricht der Bau ab.
@@ -19,7 +20,7 @@ Adresse: https://felinopia.com/ (weitere Sprachen: `/en/`, `/fr/`, `/es/`, `/pt/
 
 ### Eine weitere Sprache
 
-1. `tools/texts/<Sprache>.py`, `data/cards/<Sprache>.tsv` und `data/legal/<Sprache>/` nach dem Vorbild einer vorhandenen Sprache anlegen.
+1. `tools/texts/<Sprache>.py`, `data/cards/<Sprache>.tsv`, `data/topics/<Sprache>.tsv` und `data/legal/<Sprache>/` nach dem Vorbild einer vorhandenen Sprache anlegen.
 2. Das Kürzel in `LANGS` in `tools/texts/__init__.py` ergänzen.
 3. `npm run previews` für die Vorschaubilder.
 
@@ -108,13 +109,11 @@ npm run check
 
 prüft alles: Bau, ESLint (JavaScript, CSS, JSON), Ruff (Python) und Tests. Gezeigt werden nur Fehler und je Schritt eine Zeile. `npm run check sound day` beschränkt die Tests auf diese Themen, `npm run check -- --quick` lässt die Browsertests weg.
 
-Dasselbe läuft bei jedem Push, die Browsertests in Chromium, WebKit (Safari) und Firefox, jeweils auf drei Rechner verteilt. Schlägt etwas fehl, wird nicht veröffentlicht. Nur Firefox läuft nach bestem Bemühen mit und hält nichts auf, ein Blick in das Protokoll lohnt sich trotzdem.
+Dasselbe läuft bei jedem Push, die Browsertests in Chromium, WebKit (Safari) und Firefox, jeweils auf drei Rechner verteilt. Schlägt etwas fehl, wird nicht veröffentlicht.
 
 Lokal gilt Chromium. `BROWSER=webkit` oder `BROWSER=firefox` wählt einen anderen Browser. Fehlt er, einmalig `npx playwright install chromium` ausführen oder mit `BROWSER_PATH` einen schon installierten angeben.
 
-## Stand
-
-Alle 78 Karten sind da. Impressum und Datenschutzerklärung sind online. Seit dem 28. Dezember 2026 ist die Seite vom Betreiber für Suchmaschinen freigegeben.
+## Funktionen
 
 Besucher können ihre eigene Katze zusammenstellen, sie ersetzt dann auf jeder Karte die Hauptkatze.
 
@@ -123,6 +122,8 @@ Die erste Karte, die man an einem Tag auf der Startseite umdreht, ist die Karte 
 Alle Karten des Tages kommen ins Sammelalbum unter `/album/`. Es zeigt nur gesammelte Karten, die Übersicht unter `/karten/` alle. Alte Links mit `karten/#album` leitet `overview.js` weiter. Nach 78 verschiedenen Karten ist es voll, dann beginnt eine neue Runde. Eine Sicherung bringt Karten, Notizen und Jahreskarten auf ein anderes Gerät: als Link, solange alles hineinpasst, sonst als Datei. Ihr Aufbau steht in `src/assets/backup.js` und `days.js` und muss lesbar bleiben, weil Leute alte Links und Dateien aufheben. Leitlinien und Entscheidungen stehen in `BACKLOG.md`.
 
 Legungen gibt es vier: `/drei-karten/`, `/du-und-deine-katze/`, `/zwei-katzen/` und `/keltisches-kreuz/` mit zehn Karten. Alle laufen mit `src/assets/spread.js`, ihre Plätze und Texte stehen unter `SPREAD` in `tools/texts/`. Für `/zwei-katzen/` lässt sich unter `/meine-katze/#2` eine zweite Katze gestalten, die Texte über beide stehen in der Spalte `both` von `data/cards/`. Das Quiz unter `/quiz/` steht mit Fragen und Ergebnissen in `tools/quiz.py`: Jede Karte hat eine Antwortfolge, `src/assets/match.js` wählt die ähnlichste. Die Erinnerungskarte unter `/erinnerung/` steht in `tools/memorial.py`. Sie bleibt bewusst ohne Scherze, speichert nichts und ist nur auf `/meine-katze/` verlinkt. Beim Umdrehen miaut es leise, solange man den Ton nicht ausschaltet, abgespielt von `src/assets/sound.js`.
+
+## Töne
 
 Es gibt 26 Töne in `src/assets/meows/`: einen für jede große Karte und einen je Farbe. `python3 tools/sounds.py [Name …]` mischt sie neu (braucht numpy und ffmpeg), nur `02-hohepriesterin.mp3` ist fertig abgelegt. Die Aufnahmen in `data/meows/` stammen von Wikimedia Commons und sind frei nutzbar (CC0 oder gemeinfrei):
 
@@ -136,4 +137,6 @@ Es gibt 26 Töne in `src/assets/meows/`: einen für jede große Karte und einen 
 | `bitte`, `hoch` | [Meow of a pleading cat](https://commons.wikimedia.org/wiki/File:Meow_of_a_pleading_cat.oga), Heismark, gemeinfrei |
 | `schnurren` | [Whiskers' purr](https://commons.wikimedia.org/wiki/File:Whiskers%27_purr_edit.ogg), gemeinfrei |
 
-Gespeichert werden nur die Wahl zwischen hell und dunkel, ein ausgeschaltetes Miauen, die Karten des Tages und die eigene Katze, und zwar im Browser. Beim Teilen stehen Karte und Katze im Link hinter dem `#`. Die Schrift Federo steht unter der SIL Open Font License und wird mitgeliefert.
+## Speicher und Lizenzen
+
+Karten, Notizen, Katzen und Einstellungen bleiben im Browser. Die vollständige Liste steht in der Datenschutzerklärung (`data/legal/`), ein Test achtet darauf, dass kein bekannter Eintrag fehlt. Beim Teilen stehen Karte und Katze im Link hinter dem `#`. Die Schrift Federo steht unter der SIL Open Font License und wird mitgeliefert.
