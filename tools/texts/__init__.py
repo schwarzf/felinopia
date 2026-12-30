@@ -4,7 +4,7 @@ Eine neue Sprache braucht eine Datei hier, einen Eintrag in LANGS sowie data/car
 """
 import importlib,re
 
-LANGS=('de','en')
+LANGS=('de','en','fr','es','pt','it')
 SECTIONS=('LANGUAGE','T','HOME','CARD','MODES','MORE','SPREAD','SHARE','YEAR','ALBUM','EDITOR','APP','QUIZ','MEMORIAL','LABELS')
 
 def typography(lang,value):

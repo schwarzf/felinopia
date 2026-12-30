@@ -19,7 +19,7 @@ Dabei gilt:
 - Kein Konto, kein Server, keine Übertragung. Alles bleibt im Browser.
 - Kein Druck: Wer einen Tag auslässt, verliert nichts. Gezählt werden gesammelte Karten, keine Serien.
 - Freies Ziehen und drei Karten bleiben ohne Einschränkung.
-- Alles gibt es auf Deutsch und Englisch.
+- Alles gibt es in allen Sprachen aus `tools/texts/`.
 
 ## 1. Karte des Tages
 

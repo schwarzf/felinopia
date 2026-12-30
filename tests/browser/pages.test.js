@@ -1,34 +1,9 @@
-// Alle Seiten: Barrierefreiheit, Handyansicht, alle Karten, Teilen und frische Dateien.
+// Alle Seiten: alle Karten, Menü, Teilen und frische Dateien.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import { MINKA, all, axeClean, calls, fakeShare, heading, home, open, opened, overflow, ownPicture, saveMinka, shareLink, serveOutdated, site, switchTo } from './helpers.js';
+import { MINKA, calls, fakeShare, heading, home, open, opened, ownPicture, saveMinka, shareLink, serveOutdated, site, switchTo } from './helpers.js';
 import { LANGS, homeOf } from '../languages.js';
-
-// Die Kartenseiten haben denselben Aufbau, deshalb genügen im Browser einige mit kurzem und langem Namen.
-const samples = ['karten/der-narr/', 'karten/das-rad-des-schicksals/', 'karten/koenigin-der-schwerter/', 'en/cards/the-high-priestess/', 'en/cards/king-of-pentacles/'];
-const paths = [...all.filter((path) => !/^(karten|en\/cards)\/./.test(path)), ...samples];
-
-for (const colorScheme of ['light', 'dark']) {
-  test(`Barrierefreiheit aller Seiten (${colorScheme})`, async (t) => {
-    for (const path of [...paths, '#19-sonne', `en/#19-sonne${MINKA}`]) {
-      const { page, problems } = await open(t, path, { colorScheme });
-      if (path.includes('#')) await opened(page);
-      await axeClean(page, path);
-      assert.deepEqual(problems, [], path);
-    }
-  });
-}
-
-test('Handyansicht: nichts ragt über den Rand', async (t) => {
-  for (const width of [320, 390]) {
-    for (const path of [...paths, '#10-rad', `en/#02-hohepriesterin&cat=black.bib.green&name=${'W'.repeat(16)}`]) {
-      const { page } = await open(t, path, { viewport: { width, height: 740 } });
-      if (path.includes('#')) await opened(page);
-      assert.ok(await overflow(page) <= 0, `${path || 'Startseite'} bei ${width} px`);
-    }
-  }
-});
 
 for (const lang of LANGS) {
   test(`Alle 78 Karten zeigen Bild und Texte (${lang})`, async (t) => {

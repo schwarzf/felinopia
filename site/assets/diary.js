@@ -10,6 +10,8 @@
   const diary = document.getElementById('diary');
   const list = diary.querySelector('.months');
   const [monthOf, dayOf] = [{ month: 'long', year: 'numeric' }, { day: 'numeric', month: 'long' }].map(dateWriter);
+  // In vielen Sprachen beginnen Monate klein, am Anfang einer Überschrift aber groß.
+  const capital = (text) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
   const cards = new Map(window.DECK.map((card) => [card.id, card]));
   const nameOf = (id) => cards.get(id).texts[0];
   const make = (tag, values = {}, ...children) => { const element = Object.assign(document.createElement(tag), values); element.append(...children); return element; };
@@ -65,7 +67,7 @@
       months.get(month).push(day);
     }
     list.replaceChildren(...[...months.values()].map((ofMonth, i) => make('details', { open: i === 0 },
-      make('summary', { textContent: monthOf(ofMonth[0].date) }), make('p', { className: 'review', textContent: review(ofMonth) }), make('ul', {}, ...ofMonth.map(entry)))));
+      make('summary', { textContent: capital(monthOf(ofMonth[0].date)) }), make('p', { className: 'review', textContent: review(ofMonth) }), make('ul', {}, ...ofMonth.map(entry)))));
   };
 
   addEventListener('albumchange', render);

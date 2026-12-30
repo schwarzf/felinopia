@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { extname } from 'node:path';
+import { dataOf, languageOf } from '../languages.js';
 
 const require = createRequire(import.meta.url);
 export const ENGINE = process.env.BROWSER ?? 'chromium'; // chromium (Chrome, Edge, Android), webkit (Safari) oder firefox
@@ -16,6 +17,14 @@ const BASE = '/katzentarot/';
 export const site = new URL('../../site/', import.meta.url);
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.txt': 'text/plain', '.png': 'image/png', '.jpg': 'image/jpeg', '.ics': 'text/calendar', '.webmanifest': 'application/manifest+json' };
 export const all = readdirSync(site, { recursive: true }).map((file) => file.replaceAll('\\', '/')).filter((file) => file.endsWith('index.html')).map((file) => file.slice(0, -'index.html'.length));
+// Die Kartenseiten haben denselben Aufbau, deshalb genügen im Browser je Sprache einige mit kurzem und langem Namen.
+const samples = ['karten/der-narr/', 'karten/koenigin-der-schwerter/', 'en/cards/the-high-priestess/', 'en/cards/king-of-pentacles/'];
+export const pagesOf = (lang) => {
+  const byLength = dataOf(lang).DECK.toSorted((a, b) => a.texts[0].length - b.texts[0].length).map(({ path }) => path);
+  const isCard = (page) => byLength.some((path) => page.endsWith(`/${path}/`));
+  const chosen = (page) => samples.includes(page) || [byLength.at(0), byLength.at(-1)].some((path) => page.endsWith(`/${path}/`));
+  return all.filter((page) => languageOf(page) === lang && (!isCard(page) || chosen(page)));
+};
 export const MINKA = '&cat=black.bib.green&name=Minka';
 export let home;
 let server;

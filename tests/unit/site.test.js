@@ -116,7 +116,7 @@ test('Startseite und Legungen verweisen aufeinander', () => {
 });
 
 test('Die Legung für Mensch und Katze verweist bei Krankheit an die Tierarztpraxis', () => {
-  for (const page of ['du-und-deine-katze/', 'zwei-katzen/'].flatMap(everywhere)) assert.match(html[page], /Tierarztpraxis|\bvet\b|vétérinaire|veterinari/, page);
+  for (const page of ['du-und-deine-katze/', 'zwei-katzen/'].flatMap(everywhere)) assert.match(html[page], /Tierarztpraxis|\bvet\b|vétérinaire|veterin[aá]ri/, page);
 });
 
 test('Startseite und alle Seiten zum Ziehen verweisen auf die weiteren Seiten, nur nicht auf sich selbst', () => {

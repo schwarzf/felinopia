@@ -1,8 +1,8 @@
 # Katzentarot
 
-Tarot mit Katzen, auf Deutsch und Englisch, mit hellem und dunklem Modus.
+Tarot mit Katzen in sechs Sprachen (Deutsch, Englisch, Französisch, Spanisch, brasilianisches Portugiesisch, Italienisch), mit hellem und dunklem Modus.
 
-Adresse: https://schwarzf.github.io/katzentarot/ (Englisch: `/en/`)
+Adresse: https://schwarzf.github.io/katzentarot/ (weitere Sprachen: `/en/`, `/fr/`, `/es/`, `/pt/`, `/it/`)
 
 ## Aufbau
 

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pesca la tua carta dell’anno: tarocchi con i gatti | Tarocchi dei gatti</title>
+  <meta name="description" content="Pesca la tua carta dei tarocchi per tutto l’anno. Gratis, senza registrazione e con un gatto che ha qualcosa da dire.">
+  <meta property="og:title" content="Pesca la tua carta dell’anno: tarocchi con i gatti">
+  <meta property="og:description" content="Pesca la tua carta dei tarocchi per tutto l’anno. Gratis, senza registrazione e con un gatto che ha qualcosa da dire.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tarocchi dei gatti">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:url" content="https://schwarzf.github.io/katzentarot/it/carta-dell-anno/">
+  <meta property="og:image" content="https://schwarzf.github.io/katzentarot/assets/previews/it/katzentarot.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="de" href="https://schwarzf.github.io/katzentarot/jahreskarte/">
+  <link rel="alternate" hreflang="en" href="https://schwarzf.github.io/katzentarot/en/year-card/">
+  <link rel="alternate" hreflang="fr" href="https://schwarzf.github.io/katzentarot/fr/carte-de-l-annee/">
+  <link rel="alternate" hreflang="es" href="https://schwarzf.github.io/katzentarot/es/carta-del-ano/">
+  <link rel="alternate" hreflang="pt-BR" href="https://schwarzf.github.io/katzentarot/pt/carta-do-ano/">
+  <link rel="alternate" hreflang="it" href="https://schwarzf.github.io/katzentarot/it/carta-dell-anno/">
+  <link rel="alternate" hreflang="x-default" href="https://schwarzf.github.io/katzentarot/en/year-card/">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="../../assets/app-it.webmanifest">
+  <meta name="theme-color" content="#f1e8d4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1222" media="(prefers-color-scheme: dark)">
+  <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="../../assets/style.css?v=037ef48e8f">
+  <script src="../../assets/labels-it.js?v=037ef48e8f" defer></script>
+  <script src="../../assets/deck-it.js?v=037ef48e8f" defer></script>
+  <script src="../../assets/cat.js?v=037ef48e8f" defer></script>
+  <script src="../../assets/days.js?v=037ef48e8f" defer></script>
+  <script src="../../assets/years.js?v=037ef48e8f" defer></script>
+  <script src="../../assets/sound.js?v=037ef48e8f" defer></script>
+  <script src="../../assets/page.js?v=037ef48e8f" defer></script>
+  <script src="../../assets/picture.js?v=037ef48e8f" defer></script>
+  <script src="../../assets/share.js?v=037ef48e8f" defer></script>
+  <script src="../../assets/occasions.js?v=037ef48e8f" defer></script>
+  <script src="../../assets/rewards.js?v=037ef48e8f" defer></script>
+  <script src="../../assets/draw.js?v=037ef48e8f" defer></script>
+  <script src="../../assets/year.js?v=037ef48e8f" defer></script>
+</head>
+<body data-base="../../" data-version="037ef48e8f">
+  <header>
+    <nav class="menu" aria-label="Menu principale"><a href="../../it/" aria-current="true">Pesca carta</a><a href="../../it/album/">Album</a><a href="../../it/carte/">Tutte le carte</a></nav>
+    <details class="languages"><summary aria-label="Lingua: Italiano (IT)" data-code="it"><span>Italiano</span></summary><div><a href="../../jahreskarte/" lang="de" hreflang="de">Deutsch</a><a href="../../en/year-card/" lang="en" hreflang="en">English</a><a href="../../fr/carte-de-l-annee/" lang="fr" hreflang="fr">Français</a><a href="../../es/carta-del-ano/" lang="es" hreflang="es">Español</a><a href="../../pt/carta-do-ano/" lang="pt-BR" hreflang="pt-BR">Português</a></div></details>
+    <button id="theme" type="button" hidden></button>
+  </header>
+  <main>
+    <h1>La tua carta dell’anno</h1>
+    <p class="lead">Una carta ti accompagna per tutto l’anno. Da Natale puoi pescare quella dell’anno successivo.</p>
+    <noscript><p>Per pescare le carte questa pagina ha bisogno di JavaScript.</p></noscript>
+    <script>var early=[];function keepEarly(e){var p=e.target.closest('.pick');if(p&&early.indexOf(p)<0)early.push(p)}addEventListener('click',keepEarly)</script>
+    <p id="prompt" hidden>Si pesca una volta sola. Scegli la tua carta.</p>
+    <div id="deck" role="group" aria-label="Quattro carte coperte">
+      <button class="pick" type="button" aria-label="Gira la carta 1"><img src="../../cards/back.svg" alt="" width="700" height="1200"></button>
+      <button class="pick" type="button" aria-label="Gira la carta 2"><img src="../../cards/back.svg" alt="" width="700" height="1200"></button>
+      <button class="pick" type="button" aria-label="Gira la carta 3"><img src="../../cards/back.svg" alt="" width="700" height="1200"></button>
+      <button class="pick" type="button" aria-label="Gira la carta 4"><img src="../../cards/back.svg" alt="" width="700" height="1200"></button>
+    </div>
+    <section id="reading" class="reading" hidden>
+      <div class="card"><img class="front" alt="" width="700" height="1200"><img class="back" src="../../cards/back.svg" alt="" width="700" height="1200"></div>
+      <div class="text">
+        <h2 tabindex="-1"></h2>
+        <blockquote></blockquote>
+        <p class="actions"><button id="share" type="button" data-label="Condividi carta">Condividi carta</button> <a href="../../it/album/">Vedi l’album</a></p>
+      <section id="sharing" aria-label="Condividi" hidden>
+        <img alt="" hidden>
+        <div>
+          <fieldset class="format"><legend>Formato</legend><label><input type="radio" name="format" value="story" checked><span>Storia</span></label><label><input type="radio" name="format" value="post"><span>Post</span></label></fieldset>
+          <label class="name" data-label="Mostra «{name}» nell’immagine e nel link" hidden><input type="checkbox" id="with-name" checked> <span></span></label>
+          <p class="actions"><button id="share-image" type="button" hidden>Condividi immagine</button> <a id="save-image" hidden>Salva immagine</a> <button id="send-link" type="button" data-label="Condividi link">Condividi link</button></p>
+          <p id="platforms">Condividi su: <a target="_blank" rel="noopener noreferrer">WhatsApp</a> <a target="_blank" rel="noopener noreferrer">Facebook</a> <a target="_blank" rel="noopener noreferrer">Pinterest</a></p>
+          <p class="hint holding"></p>
+          <p class="hint" role="status"></p>
+        </div>
+      </section>
+        <p class="unsaved" hidden>Il tuo browser non permette di salvare, quindi tieni bene a mente la tua carta.</p>
+        <h3>Significato</h3>
+        <p class="detail"></p>
+        <h3>La tua domanda per l’anno</h3>
+        <p class="question"></p>
+      </div>
+    </section>
+    <p class="sound"><button id="sound" type="button" hidden></button></p>
+    <aside class="own" data-slot="0" aria-labelledby="own-0">
+      <img src="../../assets/own-cat.svg" alt="" width="364" height="452">
+      <div>
+        <h2 id="own-0">Il tuo gatto sulle carte</h2>
+        <p>Scegli il pelo, il disegno, l’età, gli occhi e il nome. Poi sarà lui il protagonista.</p>
+        <a href="../../it/il-mio-gatto/">Crea il tuo gatto</a>
+      </div>
+    </aside>
+    <section class="others">
+      <h2>Altre carte ancora</h2>
+      <ul>
+        <li><a href="../../it/quiz/">Quale carta è il tuo gatto?</a> <span>Sei domande, una risposta.</span></li>
+        <li><a href="../../it/croce-celtica/">Croce celtica</a> <span>Dieci carte per una grande domanda.</span></li>
+        <li><a href="../../it/due-gatti/">Due gatti</a> <span>Come vanno d’accordo?</span></li>
+      </ul>
+    </section>
+  </main>
+  <footer><p>Solo per divertimento. Il gatto declina ogni responsabilità.</p><p><a href="../../it/note-legali/">Note legali</a> <a href="../../it/privacy/">Privacy</a></p></footer>
+</body>
+</html>

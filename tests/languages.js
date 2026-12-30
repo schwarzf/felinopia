@@ -3,7 +3,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
 
 const assets = new URL('../site/assets/', import.meta.url);
-export const LANGS = readdirSync(assets).flatMap((file) => /^deck-(\w+)\.js$/.exec(file)?.[1] ?? []).sort((a, b) => (a !== 'de') - (b !== 'de') || a.localeCompare(b));
+const found = readdirSync(assets).flatMap((file) => /^deck-(\w+)\.js$/.exec(file)?.[1] ?? []);
+const ORDER = ['de', 'en', 'fr', 'es', 'pt', 'it'];
+export const LANGS = [...ORDER.filter((lang) => found.includes(lang)), ...found.filter((lang) => !ORDER.includes(lang))];
 export const TAG = Object.fromEntries(LANGS.map((lang) => [lang, lang === 'pt' ? 'pt-BR' : lang]));
 export const languageOf = (page) => LANGS.find((lang) => page.startsWith(`${lang}/`)) ?? 'de';
 export const homeOf = (lang) => (lang === 'de' ? '' : `${lang}/`);

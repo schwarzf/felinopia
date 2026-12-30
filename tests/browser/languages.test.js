@@ -1,7 +1,7 @@
 // Jede Sprache: Auswahl, Breite und Bedienung mit den Texten der Sprache.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MINKA, all, axeClean, heading, home, open, opened, overflow, switchTo } from './helpers.js';
+import { MINKA, all, axeClean, collect, drawFirst, eyebrow, heading, home, open, openAt, opened, overflow, switchTo } from './helpers.js';
 import { LANGS, TAG, dataOf, homeOf, languageOf } from '../languages.js';
 
 test('Die Sprachauswahl zeigt alle anderen Sprachen und schließt sich wieder', async (t) => {
@@ -49,6 +49,25 @@ test('Von Sprache zu Sprache bleibt die gezogene Karte mit eigener Katze erhalte
 });
 
 for (const lang of LANGS) {
+  test(`Karte des Tages, Album und Tagebuch sprechen die Sprache: ${lang}`, async (t) => {
+    const { page, problems } = await openAt(t, '2027-02-03T10:00:00+01:00', homeOf(lang));
+    await collect(page, ['19-sonne', 'kelche-01', 'kelche-02']);
+    await page.reload();
+    await drawFirst(page);
+    const { LABELS } = dataOf(lang);
+    const weekday = new Intl.DateTimeFormat(TAG[lang], { weekday: 'long' }).format(new Date('2027-02-03T12:00Z'));
+    assert.ok((await eyebrow(page).innerText()).includes(weekday));
+    assert.ok((await page.locator('main').innerText()).includes(LABELS.home.newCard.replace('{n}', 4).replace('{total}', 78)));
+    await page.locator('.menu a').nth(1).click();
+    await page.waitForSelector('#diary summary');
+    const months = await page.locator('#diary summary').allInnerTexts();
+    assert.equal(months.length, 2);
+    for (const month of months) assert.match(month, /^\p{Lu}.*2027$/u, 'Überschriften beginnen groß');
+    // Kein Platzhalter bleibt stehen
+    assert.doesNotMatch(await page.locator('main').innerText(), /[{}]|undefined/);
+    assert.deepEqual(problems, []);
+  });
+
   test(`Keine Seite ist zu breit, alles ist barrierefrei: ${lang}`, async (t) => {
     const paths = all.filter((page) => languageOf(page) === lang);
     const { DECK } = dataOf(lang);
