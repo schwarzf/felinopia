@@ -16,7 +16,9 @@ def changed(before,after):
 
 if __name__=='__main__':
     urls=changed(entries(Path(sys.argv[1])) if len(sys.argv)>1 else set(),entries(SITE/'sitemap.xml'))
-    if not urls: sys.exit('Nichts geändert, nichts gemeldet')
+    if not urls:
+        print('Nichts geändert, nichts gemeldet')
+        sys.exit()
     data=json.dumps(dict(host=HOME_URL.split('/')[2],key=KEY,keyLocation=f'{HOME_URL}{KEY}.txt',urlList=urls)).encode()
     with urllib.request.urlopen(urllib.request.Request('https://api.indexnow.org/indexnow',data,{'Content-Type':'application/json; charset=utf-8'}),timeout=30) as answer:
         print(f'{len(urls)} Seiten gemeldet, Antwort {answer.status}')

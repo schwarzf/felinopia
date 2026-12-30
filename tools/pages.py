@@ -319,10 +319,10 @@ def content(text):
 def pages_now(): return {f.parent.relative_to(SITE).as_posix()+'/' if f.parent!=SITE else '':content(f.read_text(encoding='utf-8')) for f in SITE.rglob('index.html')}
 
 def sitemap(before):
-    """Nennt jede Seite und den Tag, an dem sich ihr Inhalt zuletzt geändert hat. before: Inhalte vor dem Bauen"""
+    """Nennt jede Seite und den Zeitpunkt, zu dem sich ihr Inhalt zuletzt geändert hat. Die Uhrzeit zählt, damit indexnow.py auch die zweite Änderung eines Tages bemerkt. before: Inhalte vor dem Bauen"""
     old=SITE/'sitemap.xml'; known=dict(re.findall(r'<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>',old.read_text(encoding='utf-8'))) if old.exists() else {}
-    now,today=pages_now(),datetime.datetime.now(datetime.timezone.utc).date().isoformat()
-    def changed(url): return known.get(HOME_URL+url,today) if before.get(url)==now[url] else today
+    now,moment=pages_now(),datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
+    def changed(url): return known.get(HOME_URL+url,moment) if before.get(url)==now[url] else moment
     urls=[LANGUAGE[l]['home'] for l in LANGS]+[url for l in LANGS for url in (*(f'{d}/' for d in (*(x['dir'] for x in SPREAD[l]['layouts']),YEAR[l]['dir'],QUIZ[l]['dir'],MEMORIAL[l]['dir'],EDITOR[l]['dir'],APP[l]['dir'],ALBUM[l]['dir'],T[l]['dir'],*LANGUAGE[l]['legal'])),*(folder(key,l) for key in ids))]
     (SITE/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{HOME_URL}{u}</loc><lastmod>{changed(u)}</lastmod></url>\n' for u in urls)+'</urlset>\n',encoding='utf-8')
 
