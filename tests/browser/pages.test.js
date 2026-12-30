@@ -165,6 +165,7 @@ for (const width of [320, 360, 390, 820, 1280]) {
         await page.locator('.menu a').nth(i).click();
         await page.waitForFunction((name) => document.querySelector('.menu [aria-current]')?.innerText === name, names[i]);
         assert.equal(await marked(), names[i]);
+        await page.waitForLoadState(); // Firefox meldet Fehler, wenn der nächste Klick die Skripte beim Laden abbricht.
       }
       const look = (selector) => page.locator(selector).first().evaluate((link) => { const { color, fontWeight, borderBottomColor, backgroundColor } = getComputedStyle(link); return [color, fontWeight, borderBottomColor, backgroundColor].join(); });
       assert.notEqual(await look('.menu [aria-current]'), await look('.menu a:not([aria-current])'), 'der aktive Link sieht anders aus');
