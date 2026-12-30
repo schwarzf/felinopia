@@ -24,10 +24,9 @@ test('Suchmaschinen dürfen alles lesen und finden die Sitemap', () => {
   assert.equal(readFileSync(new URL('robots.txt', site), 'utf8'), `User-agent: *\nAllow: /\n\nSitemap: ${HOME}sitemap.xml\n`);
 });
 
-test('Nirgends steht noch die alte Adresse, außer dort, wo es um den Umzug geht', () => {
-  const allowed = [...everywhere('datenschutz/').map((page) => `${page}index.html`), 'assets/arrival.js'];
+test('Nirgends steht noch die alte Adresse', () => {
   const files = readdirSync(site, { recursive: true }).map((file) => file.replaceAll('\\', '/')).filter((file) => /\.(html|js|xml|webmanifest|txt)$/.test(file));
-  assert.deepEqual(files.filter((file) => readFileSync(new URL(file, site), 'utf8').includes('schwarzf.github.io')).sort(), allowed.sort());
+  assert.deepEqual(files.filter((file) => readFileSync(new URL(file, site), 'utf8').includes('schwarzf.github.io')), []);
 });
 
 test('Interne Links und Dateien gibt es', () => {
@@ -80,8 +79,6 @@ test('Jede Seite lädt ihre Skripte vollständig und in der richtigen Reihenfolg
       for (const [, file] of needs) assert.ok(scripts.slice(0, index).includes(file), `${page}: ${script} braucht ${file}`);
     });
   }
-  // Die Zwischenseite für den Umzug hat keinen gemeinsamen Rahmen.
-  for (const [, script] of readFileSync(new URL('umzug.html', site), 'utf8').matchAll(/assets\/([\w-]+\.js)\?v=/g)) used.add(script.replace('-de', ''));
   assert.deepEqual([...used].sort(), [...new Set(Object.keys(code).map((file) => file.replace(/^(deck|labels)-\w+/, '$1')))].sort(), 'jedes Skript wird gebraucht');
 });
 
@@ -143,7 +140,7 @@ test('Startseite und alle Seiten zum Ziehen verweisen auf die weiteren Seiten, n
 });
 
 test('Die Datenschutzerklärung nennt jeden Eintrag im Browserspeicher', () => {
-  for (const page of everywhere('datenschutz/')) for (const key of ['cat', 'cat-2', 'theme', 'sound', 'katzentarot-album', 'katzentarot-notizen', 'katzentarot-rueckseite', 'katzentarot-jahreskarten', 'katzentarot-umzug']) assert.match(html[page], new RegExp(`[„“«]\\s?${key}\\s?[“”»]`), `${page}: ${key}`);
+  for (const page of everywhere('datenschutz/')) for (const key of ['cat', 'cat-2', 'theme', 'sound', 'katzentarot-album', 'katzentarot-notizen', 'katzentarot-rueckseite', 'katzentarot-jahreskarten']) assert.match(html[page], new RegExp(`[„“«]\\s?${key}\\s?[“”»]`), `${page}: ${key}`);
 });
 
 test('Die Datenschutzerklärung nennt die Plattformen zum Teilen', () => {

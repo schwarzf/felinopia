@@ -110,17 +110,8 @@ MEMORIAL=dict(dir='erinnerung',title='Erinnerungskarte für deine Katze gestalte
   help='Wenn die Trauer gerade zu schwer ist: Die Telefonseelsorge ist rund um die Uhr da, anonym und kostenlos, in Deutschland unter <a href="tel:08001110111">0800 1110111</a>.')
 
 # Texte, die erst im Browser erscheinen, nach Skript geordnet
-# Umzug von der alten Adresse nach felinopia.com (umzug.html und tools/old_address.py)
-MOVE=dict(h='Das Katzentarot ist umgezogen',
- text='Du findest es jetzt unter felinopia.com.',
- app='Diese App gehört noch zur alten Adresse. Öffne die neue: Album, Tagebuch und deine Katze kommen mit, und dort steht, wie du die App wieder auf den Startbildschirm legst. Klappt das nicht, kopiere den Link und öffne ihn in deinem Browser. Er enthält auch deine Notizen, gib ihn deshalb nicht weiter.',
- open='Weiter zu felinopia.com',
- copy='Link kopieren',
- copied='Link kopiert',
- failed='Das Kopieren hat nicht geklappt.',
- ask='Dieser Link bringt ein Album, Notizen oder eine eigene Katze von der alten Adresse mit. Sollen sie in diesem Browser gespeichert werden? Was hier schon da ist, bleibt erhalten.',
- yes='Übernehmen',
- no='Nicht übernehmen')
+# Hinweis unter der alten Adresse (tools/old_address.py)
+MOVE=dict(h='Das Katzentarot ist umgezogen',text='Du findest es jetzt unter felinopia.com.',open='Weiter zu felinopia.com')
 LABELS=dict(
  album=dict(
   collected='{n} von {total} gesammelt',

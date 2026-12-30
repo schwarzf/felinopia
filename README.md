@@ -2,7 +2,7 @@
 
 Das Katzentarot unter [felinopia.com](https://felinopia.com/): Tarot mit Katzen in sechs Sprachen (Deutsch, Englisch, Französisch, Spanisch, brasilianisches Portugiesisch, Italienisch), mit hellem und dunklem Modus.
 
-Adresse: https://felinopia.com/ (weitere Sprachen: `/en/`, `/fr/`, `/es/`, `/pt/`, `/it/`). Früher lag es unter https://schwarzf.github.io/katzentarot/, siehe „Umzug von der alten Adresse“.
+Adresse: https://felinopia.com/ (weitere Sprachen: `/en/`, `/fr/`, `/es/`, `/pt/`, `/it/`). Früher lag es unter https://schwarzf.github.io/katzentarot/, siehe „Alte Adresse“.
 
 ## Aufbau
 
@@ -65,21 +65,17 @@ Lokal ansehen:
 python3 -m http.server -d site 8000
 ```
 
-## Umzug von der alten Adresse
+## Alte Adresse
 
-Jede Adresse hat ihren eigenen Browserspeicher. Damit Album, Tagebuch, Jahreskarten, eigene Katzen und Einstellungen nicht verloren gehen, soll im Repo `katzentarot` eine Weiterleitung für jede alte Seite liegen. Sie entsteht aus der gebauten Website:
+Im Repo `katzentarot` liegt für jede alte Seite eine Weiterleitung auf dieselbe Seite hier. Sie entsteht aus der gebauten Website und muss bestehen bleiben, denn alte Links und Lesezeichen gibt es weiter:
 
 ```bash
-python3 tools/old_address.py <Ordner>
+python3 tools/old_address.py ../katzentarot/site
 ```
 
-- `tools/old-address.js` läuft unter der alten Adresse. Hat der Browser dort nichts gespeichert, geht es direkt zur selben Seite der neuen. Sonst stehen die Einträge hinter dem `#` von `umzug.html`, also dort, wo sie kein Server sieht.
-- `site/assets/arrival.js` übernimmt sie auf `umzug.html`, ohne Vorhandenes zu überschreiben, und jede Sendung nur einmal (Eintrag `katzentarot-umzug`). Kommt der Aufruf nicht nachweislich von der alten Adresse, fragt die Seite erst nach.
-- Die alte App auf dem Startbildschirm leitet nicht weiter, sondern erklärt den Umzug.
+Was der Browser unter der alten Adresse gespeichert hat, wird bewusst nicht mitgenommen. Die Einträge im Browserspeicher und die Kennung im Kalender (`tools/app.py`) behalten ihre Namen, damit Gespeichertes erhalten bleibt und nichts doppelt entsteht.
 
-Die Einträge im Browserspeicher und die Kennung im Kalender (`tools/app.py`) behalten ihre alten Namen, damit nichts doppelt entsteht. Die Weiterleitung muss dauerhaft bestehen bleiben, denn alte Links und Lesezeichen gibt es weiter.
-
-Die Adresse selbst steht in `tools/address.py`, `site/assets/picture.js`, `tools/old-address.js` und `tests/languages.js`. Eingetragen wird die Domain in den Einstellungen des Repos unter „Pages“, eine Datei `CNAME` ist dafür nicht nötig.
+Die Adresse steht in `tools/address.py`, `site/assets/picture.js` und `tests/languages.js`. Eingetragen ist die Domain in den Einstellungen des Repos unter „Pages“, eine Datei `CNAME` ist dafür nicht nötig.
 
 ## Tests
 
