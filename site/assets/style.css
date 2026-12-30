@@ -224,6 +224,10 @@ main > .yearly { margin: 1.5rem 0 0; text-align: center; }
 .verdict { margin-top: .75rem; }
 .own { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: center; gap: 1.5rem; max-width: 34rem; margin: 3rem auto 0; padding: 1.25rem 1.5rem; border: 1.5px solid var(--line); border-radius: .8rem; }
 .own + .own { margin-top: 1rem; }
+.intro { max-width: 34rem; margin: 2.5rem auto 0; }
+.intro h2 { font-size: 1.6rem; }
+.intro a { color: inherit; text-decoration-color: var(--line); text-underline-offset: .2em; }
+.intro a:hover { color: var(--accent); }
 .others { max-width: 34rem; margin: 2.5rem auto 0; }
 .others h2 { font-size: 1.6rem; }
 .others ul { margin: .75rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }

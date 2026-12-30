@@ -66,6 +66,12 @@ Lokal ansehen:
 python3 -m http.server -d site 8000
 ```
 
+## Suchmaschinen
+
+- **Kopfdaten:** Titel, Beschreibung, kanonische Adresse, Sprachverweise und strukturierte Daten entstehen in `tools/layout.py` und `tools/pages.py`.
+- **Sitemap:** `site/sitemap.xml` nennt zu jeder Seite den Tag, an dem sich ihr Inhalt geändert hat. Der Bau vergleicht dafür mit den vorhandenen Seiten. Google wertet das nur aus, solange es stimmt, also nicht von Hand ändern. Bei einem Konflikt eine Fassung nehmen und neu bauen.
+- **IndexNow:** Nach jeder Veröffentlichung meldet `tools/indexnow.py` die geänderten Seiten an Bing, Yandex, Naver, Seznam und Yep. Der Nachweis dafür ist die Textdatei mit dem langen Namen in `site/`. Google nimmt nicht teil und liest die Sitemap über die Search Console.
+
 ## Besucherzählung
 
 `site/assets/stats.js` lädt [Trackboxx](https://trackboxx.com/) auf allen Seiten außer Album und Erinnerungskarte (`counted=False` in `tools/`). `tracker-ad.js` von Trackboxx meldet neben Seitenaufrufen auch Klicks mit Beschriftung. Damit keine gezogenen Karten, Katzennamen oder Notizen dabei sind, bleiben der Inhalt der Seiten und die Sprachauswahl davon ausgenommen (Klasse `um-no-capture`), ebenso die Links zum Teilen. `tests/browser/stats.test.js` prüft das. Wer der Zählung in der Datenschutzerklärung widerspricht (Eintrag `tbTrackingEnabled`), lädt nichts mehr von Trackboxx. Kommen neue Funktionen dazu, darf außerhalb von `main` nichts Persönliches stehen.

@@ -1,5 +1,5 @@
 """Rahmen und wiederkehrende Bausteine aller Seiten."""
-import html
+import html,json
 from address import HOME_URL
 from deck import SITE,cards,slug
 from legal import O as OPERATOR
@@ -32,12 +32,13 @@ def languages(lang,paths):
     links=''.join(f'''<a href="{base+paths[l] or './'}" lang="{LANGUAGE[l]['tag']}" hreflang="{LANGUAGE[l]['tag']}">{LANGUAGE[l]['name']}</a>''' for l in LANGS if l!=lang)
     return f'''<details class="languages"><summary aria-label="{T[lang]['language']}: {own['name']} ({lang.upper()})" data-code="{lang}"><span>{own['name']}</span></summary><div>{links}</div></details>'''
 
-def write(lang,paths,title,description,main,scripts=('page.js',),data='',preview='katzentarot',foot=None,counted=True):
-    """Schreibt eine Seite mit gemeinsamem Kopf und Fuß. paths nennt ihre Adresse je Sprache: Sie endet mit /, die deutsche Startseite ist leer. foot ersetzt den Satz und das Trinkgeld im Fuß. counted: Besuche zählen (stats.js)."""
+def write(lang,paths,title,description,main,scripts=('page.js',),data='',preview='katzentarot',foot=None,counted=True,linked=None):
+    """Schreibt eine Seite mit gemeinsamem Kopf und Fuß. paths nennt ihre Adresse je Sprache: Sie endet mit /, die deutsche Startseite ist leer. foot ersetzt den Satz und das Trinkgeld im Fuß. counted: Besuche zählen (stats.js). linked: strukturierte Daten für Suchmaschinen (schema.org)."""
     t,own,path=T[lang],LANGUAGE[lang],paths[lang]; base=up(path)
     foot=f'<p>{t["foot"]}</p>{treat(lang,base)}' if foot is None else foot
     alternates=''.join(f'  <link rel="alternate" hreflang="{tag}" href="{HOME_URL}{paths[l]}">\n' for tag,l in (*((LANGUAGE[l]['tag'],l) for l in LANGS),('x-default','en')))
     scripts=''.join(f'  <script src="{base}assets/{s}" defer></script>\n' for s in (f'labels-{lang}.js',*(f'deck-{lang}.js' if s=='deck.js' else s for s in scripts),*(('stats.js',) if counted else ())))
+    linked='' if linked is None else '  <script type="application/ld+json">'+json.dumps({'@context':'https://schema.org',**linked},ensure_ascii=False).replace('<','\\u003c')+'</script>\n'
     out=SITE/path; out.mkdir(parents=True,exist_ok=True)
     (out/'index.html').write_text(f'''<!doctype html>
 <html lang="{own['tag']}">
@@ -46,6 +47,8 @@ def write(lang,paths,title,description,main,scripts=('page.js',),data='',preview
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
   <meta name="description" content="{description}">
+  <meta name="robots" content="max-image-preview:large">
+  <link rel="canonical" href="{HOME_URL}{path}">
   <meta property="og:title" content="{title.split(' | ')[0]}">
   <meta property="og:description" content="{description}">
   <meta property="og:type" content="website">
@@ -56,7 +59,7 @@ def write(lang,paths,title,description,main,scripts=('page.js',),data='',preview
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-{alternates}  <link rel="icon" href="{base}assets/favicon.svg" type="image/svg+xml">
+{alternates}{linked}  <link rel="icon" href="{base}assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="{base}assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="{base}assets/app-{lang}.webmanifest">
   <meta name="theme-color" content="#f1e8d4" media="(prefers-color-scheme: light)">

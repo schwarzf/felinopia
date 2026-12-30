@@ -77,11 +77,18 @@ jobs:
     needs: [test, browser]
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v7
+      # Stand vor der Veröffentlichung, damit nur geänderte Seiten gemeldet werden.
+      - run: curl -sf --max-time 30 -o "$RUNNER_TEMP/before.xml" https://felinopia.com/sitemap.xml || true
       - id: deployment
         uses: actions/deploy-pages@v5
+      # Bing, Yandex und andere erfahren so von Änderungen. Klappt das nicht, bleibt die Website trotzdem veröffentlicht.
+      - run: python3 tools/indexnow.py "$RUNNER_TEMP/before.xml"
+        continue-on-error: true

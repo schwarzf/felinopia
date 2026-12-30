@@ -20,6 +20,37 @@ test('Alle Seiten sind da und stehen in der Sitemap', () => {
   assert.deepEqual(listed.sort(), [...pages].sort());
 });
 
+test('Die Sitemap nennt für jede Seite, wann sich ihr Inhalt geändert hat', () => {
+  const entries = [...readFileSync(new URL('sitemap.xml', site), 'utf8').matchAll(/<url>(.*?)<\/url>/g)].map(([, entry]) => entry);
+  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  assert.equal(entries.length, pages.length);
+  for (const entry of entries) {
+    const [, day] = /<lastmod>(\d{4}-\d\d-\d\d)<\/lastmod>/.exec(entry) ?? [];
+    assert.ok(day >= '2026-12-30' && day <= tomorrow, entry);
+  }
+});
+
+test('Jede Seite nennt ihre eigene Adresse als die richtige', () => {
+  for (const page of pages) assert.deepEqual([...html[page].matchAll(/<link rel="canonical" href="([^"]*)">/g)].map(([, url]) => url), [HOME + page], page);
+});
+
+test('Suchmaschinen erfahren den Namen der Website und den Weg zu jeder Karte', () => {
+  const linked = (page) => [...html[page].matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(([, json]) => JSON.parse(json));
+  const [name] = linked('');
+  assert.deepEqual([name['@type'], name.name, name.url], ['WebSite', 'Katzentarot', HOME]);
+  for (const overview of everywhere('karten/')) {for (const page of pages.filter((one) => one.startsWith(overview) && one !== overview)) {
+    const [trail] = linked(page);
+    assert.equal(trail['@type'], 'BreadcrumbList', page);
+    assert.deepEqual(trail.itemListElement.map(({ item }) => item), [HOME + inLanguage('', language(page)), HOME + overview, HOME + page]);
+    assert.ok(html[page].includes(`<h1>${trail.itemListElement[2].name}</h1>`), page);
+  }}
+});
+
+test('Der Nachweis für IndexNow liegt auf der Website', () => {
+  const [, key] = /^KEY='([0-9a-f]{32})'/m.exec(readFileSync(new URL('../tools/indexnow.py', site), 'utf8'));
+  assert.equal(readFileSync(new URL(`${key}.txt`, site), 'utf8'), key);
+});
+
 test('Suchmaschinen dürfen alles lesen und finden die Sitemap', () => {
   assert.equal(readFileSync(new URL('robots.txt', site), 'utf8'), `User-agent: *\nAllow: /\n\nSitemap: ${HOME}sitemap.xml\n`);
 });

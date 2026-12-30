@@ -1,9 +1,20 @@
 """Vorlagen aller Seiten. Den Rahmen liefert layout.py, die Texte stehen in texts/ und data/."""
-import hashlib,html,re,shutil
+import datetime,hashlib,html,re,shutil
 import app,legal,memorial,quiz
 from deck import SITE,cards,ids,art,slug
 from layout import HOME_URL,KEYS,EARLY,SOUND,up,write,folder,folders,facedown,open_card,drawing,choice,modes,more,invite,sharing,own_panel
 from texts import LANGS,LANGUAGE,T,HOME,CARD,SPREAD,YEAR,ALBUM,EDITOR,APP,QUIZ,MEMORIAL,LABELS
+
+# So soll Google die Website nennen. Das zählt nur auf der Startseite der Domain.
+SITE_NAME={'@type':'WebSite','name':T['de']['site'],'alternateName':['Felinopia',*(T[l]['site'] for l in LANGS if l!='de')],'url':HOME_URL}
+
+def intro(base,lang):
+    """Kurzer Text über das Tarot, auch für alle, die über eine Suche kommen"""
+    heading,paragraphs=HOME[lang]['intro']
+    links=dict(cards=f"{base}{T[lang]['dir']}/",three=f"{base}{SPREAD[lang]['layouts'][0]['dir']}/")
+    return f'''    <section class="intro">
+      <h2>{heading}</h2>
+'''+'\n'.join(f'      <p>{p.format(**links)}</p>' for p in paragraphs)+'\n    </section>'
 
 def home_page(lang):
     x=HOME[lang]; path=LANGUAGE[lang]['home']; base=up(path)
@@ -43,7 +54,13 @@ def home_page(lang):
     </section>
     <p class="yearly" data-text="{YEAR[lang]['hint']}" hidden><span></span> <a href="{YEAR[lang]['dir'].removeprefix(path)}/">{YEAR[lang]['link']}</a></p>
     {SOUND}
-{own_panel(base,lang)}{more(base,lang)}''',drawing('years.js','notes.js','home.js'))
+{own_panel(base,lang)}{more(base,lang)}
+{intro(base,lang)}''',drawing('years.js','notes.js','home.js'),linked=SITE_NAME if not path else None)
+
+def trail(lang,key):
+    """Weg zur Karte: Startseite, Übersicht, Karte. Suchmaschinen zeigen ihn statt der Adresse."""
+    steps=((T[lang]['site'],LANGUAGE[lang]['home']),(T[lang]['h'],T[lang]['dir']+'/'),(cards[lang][key]['name'],folder(key,lang)))
+    return {'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':n,'name':name,'item':HOME_URL+path} for n,(name,path) in enumerate(steps,1)]}
 
 def card_page(i,lang):
     key,t,c=ids[i],T[lang],CARD[lang]; path=folder(key,lang); base=up(path)
@@ -69,7 +86,7 @@ def card_page(i,lang):
       <a href="../{slug(before)}/" rel="prev">{html.escape(before)}</a>
       <a href="../">{c['all']}</a>
       <a href="../{slug(after)}/" rel="next">{html.escape(after)}</a>
-    </nav>''',('cat.js','page.js','picture.js','share.js','card.js'),preview=key)
+    </nav>''',('cat.js','page.js','picture.js','share.js','card.js'),preview=key,linked=trail(lang,key))
 
 # Art eines Platzes: welche eigene Katze dort steht, ob er ihren Namen trägt und welcher Text zur Karte passt
 SPOTS={'own':(' data-owner="0"','detail'),'you':('','detail'),'cat':(' data-owner="0" data-named','cat'),'second':(' data-owner="1" data-named','cat'),'both':('','both')}
@@ -221,7 +238,7 @@ def album_page(lang):
 
 def overview_page(lang):
     t=T[lang]; path=t['dir']+'/'; base=up(path)
-    write(lang,folders(T),t['title'],t['lead'],f"""    <h1>{t['h']}</h1>
+    write(lang,folders(T),t['title'],t['about'],f"""    <h1>{t['h']}</h1>
     <p class="lead">{t['lead']}</p>{groups(lang,base).replace(f'href="{base}{path}','href="')}""",('page.js','overview.js'))
 
 def legal_pages(lang):
@@ -295,9 +312,19 @@ def app_page(lang):
       </section>
     </article>''',('deck.js','days.js','years.js','notes.js','page.js','backup.js','app.js'))
 
-def sitemap():
+def content(text):
+    """Das, was Besucher auf einer Seite lesen, ohne Rahmen und Fassung der Dateien"""
+    return re.findall(r'<title>.*?</title>|<meta name="description"[^>]*>|<main>.*</main>',re.sub(r'\?v=\w+','',text),re.S)
+
+def pages_now(): return {f.parent.relative_to(SITE).as_posix()+'/' if f.parent!=SITE else '':content(f.read_text(encoding='utf-8')) for f in SITE.rglob('index.html')}
+
+def sitemap(before):
+    """Nennt jede Seite und den Tag, an dem sich ihr Inhalt zuletzt geändert hat. before: Inhalte vor dem Bauen"""
+    old=SITE/'sitemap.xml'; known=dict(re.findall(r'<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>',old.read_text(encoding='utf-8'))) if old.exists() else {}
+    now,today=pages_now(),datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    def changed(url): return known.get(HOME_URL+url,today) if before.get(url)==now[url] else today
     urls=[LANGUAGE[l]['home'] for l in LANGS]+[url for l in LANGS for url in (*(f'{d}/' for d in (*(x['dir'] for x in SPREAD[l]['layouts']),YEAR[l]['dir'],QUIZ[l]['dir'],MEMORIAL[l]['dir'],EDITOR[l]['dir'],APP[l]['dir'],ALBUM[l]['dir'],T[l]['dir'],*LANGUAGE[l]['legal'])),*(folder(key,l) for key in ids))]
-    (SITE/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{HOME_URL}{u}</loc></url>\n' for u in urls)+'</urlset>\n',encoding='utf-8')
+    (SITE/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{HOME_URL}{u}</loc><lastmod>{changed(u)}</lastmod></url>\n' for u in urls)+'</urlset>\n',encoding='utf-8')
 
 def robots():
     (SITE/'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {HOME_URL}sitemap.xml\n',encoding='utf-8')
@@ -313,6 +340,7 @@ def stamp():
         page.write_text(text,encoding='utf-8')
 
 def build():
+    before=pages_now()
     for lang in LANGS:
         shutil.rmtree(SITE/T[lang]['dir'],ignore_errors=True) # Seiten umbenannter Karten nicht liegen lassen
         home_page(lang)
@@ -328,6 +356,6 @@ def build():
         app.manifest(lang)
         app.reminders(lang,HOME_URL+LANGUAGE[lang]['home'])
         legal_pages(lang)
-    sitemap()
+    sitemap(before)
     robots()
     stamp()
