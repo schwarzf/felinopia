@@ -98,6 +98,9 @@ MEMORIAL=dict(dir='pt/lembranca',title='Criar um cartão de lembrança para o se
   hint='Nada disso é salvo nem transmitido. Salve a imagem antes de sair da página.',
   help='Se a tristeza estiver pesada demais agora: o CVV escuta você em sigilo, dia e noite, gratuitamente, pelo número <a href="tel:188">188</a> (Brasil).')
 
+# Fehlerseite für Adressen, die es nicht gibt
+MISSING=dict(h='Esta carta está faltando no baralho',text='Esta página não existe ou mudou de endereço. É só tirar outra carta.')
+
 # Hinweis unter der alten Adresse (tools/old_address.py)
 MOVE=dict(h='O Tarô dos gatos mudou de endereço',text='Agora ele está em felinopia.com.',open='Ir para felinopia.com')
 LABELS=dict(

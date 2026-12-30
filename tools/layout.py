@@ -1,5 +1,5 @@
 """Rahmen und wiederkehrende Bausteine aller Seiten."""
-import html,json
+import html,json,re
 from address import HOME_URL
 from deck import SITE,cards,slug
 from legal import O as OPERATOR
@@ -32,8 +32,15 @@ def languages(lang,paths):
     links=''.join(f'''<a href="{base+paths[l] or './'}" lang="{LANGUAGE[l]['tag']}" hreflang="{LANGUAGE[l]['tag']}">{LANGUAGE[l]['name']}</a>''' for l in LANGS if l!=lang)
     return f'''<details class="languages"><summary aria-label="{T[lang]['language']}: {own['name']} ({lang.upper()})" data-code="{lang}"><span>{own['name']}</span></summary><div>{links}</div></details>'''
 
+def shorten(title,description):
+    """Suchmaschinen zeigen etwa 60 Zeichen Titel und 160 Zeichen Beschreibung. Wird es länger, fällt der angehängte Name der Website weg und der letzte Satz."""
+    if len(html.unescape(title))>60: title=title.split(' | ')[0]
+    if len(html.unescape(description))>160: description=re.sub(r'(?<=[.!?])\s[^.!?]+[.!?]$','',description)
+    return title,description
+
 def write(lang,paths,title,description,main,scripts=('page.js',),data='',preview='katzentarot',foot=None,counted=True,linked=None):
     """Schreibt eine Seite mit gemeinsamem Kopf und Fuß. paths nennt ihre Adresse je Sprache: Sie endet mit /, die deutsche Startseite ist leer. foot ersetzt den Satz und das Trinkgeld im Fuß. counted: Besuche zählen (stats.js). linked: strukturierte Daten für Suchmaschinen (schema.org)."""
+    title,description=shorten(title,description)
     t,own,path=T[lang],LANGUAGE[lang],paths[lang]; base=up(path)
     foot=f'<p>{t["foot"]}</p>{treat(lang,base)}' if foot is None else foot
     alternates=''.join(f'  <link rel="alternate" hreflang="{tag}" href="{HOME_URL}{paths[l]}">\n' for tag,l in (*((LANGUAGE[l]['tag'],l) for l in LANGS),('x-default','en')))

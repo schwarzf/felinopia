@@ -101,6 +101,9 @@ MEMORIAL=dict(dir='it/ricordo',title='Crea una carta del ricordo per il tuo gatt
   hint='Niente di tutto questo viene salvato o trasmesso. Salva l’immagine prima di lasciare la pagina.',
   help='Se in questo momento il dolore è troppo grande: Telefono Amico Italia ti ascolta in forma anonima, ogni giorno dalle 9 a mezzanotte, al numero <a href="tel:+390223272327">02 2327 2327</a> (Italia).')
 
+# Fehlerseite für Adressen, die es nicht gibt
+MISSING=dict(h='Questa carta manca nel mazzo',text='Questa pagina non esiste o ha cambiato indirizzo. Pesca semplicemente un’altra carta.')
+
 # Hinweis unter der alten Adresse (tools/old_address.py)
 MOVE=dict(h='I Tarocchi dei gatti hanno traslocato',text='Ora li trovi su felinopia.com.',open='Vai a felinopia.com')
 LABELS=dict(

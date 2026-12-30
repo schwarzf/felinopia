@@ -98,6 +98,9 @@ MEMORIAL=dict(dir='en/memorial',title='Create a memorial card for your cat',abou
   hint='None of this is stored or transmitted. Save the picture before you leave the page.',
   help='If the grief is too heavy right now: <a href="https://findahelpline.com" rel="noreferrer">findahelpline.com</a> lists free and confidential helplines in many countries.')
 
+# Fehlerseite für Adressen, die es nicht gibt
+MISSING=dict(h='This card is missing from the deck',text='This page does not exist, or it has moved. Simply draw another card.')
+
 # Hinweis unter der alten Adresse (tools/old_address.py)
 MOVE=dict(h='Cat Tarot has moved',text='You can now find it at felinopia.com.',open='Continue to felinopia.com')
 LABELS=dict(

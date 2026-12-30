@@ -47,7 +47,7 @@ before(async () => {
       const last = to ? Math.min(Number(to), body.length - 1) : body.length - 1;
       response.writeHead(206, { ...headers, 'content-range': `bytes ${from}-${last}/${body.length}` }).end(body.subarray(Number(from), last + 1));
     } catch {
-      response.writeHead(404).end();
+      response.writeHead(404, { 'content-type': types['.html'] }).end(readFileSync(new URL('404.html', site))); // wie GitHub Pages
     }
   });
   await new Promise((done) => { server.listen(0, '127.0.0.1', done); });

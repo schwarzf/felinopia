@@ -1,6 +1,6 @@
 """Vorlagen aller Seiten. Den Rahmen liefert layout.py, die Texte stehen in texts/ und data/."""
 import html
-import app,legal,memorial,quiz
+import app,legal,memorial,missing,quiz
 from deck import cards,ids,art,slug
 from layout import HOME_URL,KEYS,EARLY,SOUND,up,write,folder,folders,facedown,open_card,drawing,choice,modes,more,invite,sharing,own_panel
 from texts import LANGS,LANGUAGE,T,HOME,CARD,SPREAD,YEAR,ALBUM,EDITOR,APP,MEMORIAL,LABELS
@@ -313,6 +313,7 @@ def app_page(lang):
     </article>''',('deck.js','days.js','years.js','notes.js','page.js','backup.js','app.js'))
 
 def build():
+    missing.page()
     for lang in LANGS:
         home_page(lang)
         for number in range(len(SPREAD[lang]['layouts'])): spread_page(lang,number)

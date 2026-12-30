@@ -101,6 +101,9 @@ MEMORIAL=dict(dir='fr/souvenir',title='Créer une carte du souvenir pour ton cha
   hint='Rien de tout cela n’est enregistré ni transmis. Enregistre l’image avant de quitter la page.',
   help='Si le chagrin est trop lourd en ce moment : SOS Amitié t’écoute de façon anonyme, jour et nuit, au <a href="tel:+33972394050">09 72 39 40 50</a> (France).')
 
+# Fehlerseite für Adressen, die es nicht gibt
+MISSING=dict(h='Cette carte manque au jeu',text='Cette page n’existe pas ou a changé d’adresse. Tire simplement une autre carte.')
+
 # Hinweis unter der alten Adresse (tools/old_address.py)
 MOVE=dict(h='Le Tarot des chats a déménagé',text='Tu le trouves maintenant sur felinopia.com.',open='Continuer vers felinopia.com')
 LABELS=dict(

@@ -28,7 +28,7 @@ Ausgegeben werden nur Fehler und je Schritt eine Zeile. In Cloud-Sitzungen vorhe
 | Texten der Seiten und Knöpfe | `tools/texts/<Sprache>.py`, immer in allen Sprachen |
 | Kartentexten | `data/cards/<Sprache>.tsv` |
 | Impressum, Datenschutz | `data/legal/<Sprache>/` |
-| Aufbau der Seiten | `tools/pages.py`, Rahmen und Bausteine in `tools/layout.py`, dazu `quiz.py`, `memorial.py`, `app.py` |
+| Aufbau der Seiten | `tools/pages.py`, Rahmen und Bausteine in `tools/layout.py`, dazu `quiz.py`, `memorial.py`, `app.py`, Fehlerseite in `missing.py` |
 | Verhalten im Browser | `src/assets/<Seite>.js`, Übersicht in `README.md` unter „Programm“ |
 | Gestaltung | `src/assets/style.css` |
 | Zeichnungen | `tools/kit.py` (Baukasten), `majors.py`, `minors.py` |

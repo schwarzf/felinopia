@@ -127,6 +127,7 @@ test('Jede Seite lädt ihre Skripte vollständig und in der richtigen Reihenfolg
       for (const [, file] of needs) assert.ok(scripts.slice(0, index).includes(file), `${page}: ${script} braucht ${file}`);
     });
   }
+  used.add('missing.js'); // gehört zu 404.html, dort prüft sie missing.test.js
   assert.deepEqual([...used].sort(), [...new Set(Object.keys(code).map((file) => file.replace(/^(deck|labels)-\w+/, '$1')))].sort(), 'jedes Skript wird gebraucht');
 });
 
@@ -230,6 +231,15 @@ test('Jede Seite hat Sprache, Titel, Beschreibung und die richtige Übersetzung'
 test('Jede Seite hat einen eigenen Titel und eine eigene Beschreibung', () => {
   for (const pattern of [/<title>([^<]+)</, /<meta name="description" content="([^"]+)"/]) {
     assert.equal(new Set(pages.map((page) => html[page].match(pattern)[1])).size, pages.length);
+  }
+});
+
+test('Titel und Beschreibung sind so kurz, dass Suchmaschinen sie ganz zeigen', () => {
+  const text = (page, pattern) => html[page].match(pattern)[1].replaceAll(/&#?\w+;/g, '·');
+  for (const page of pages) {
+    const [title, about] = [text(page, /<title>([^<]+)</), text(page, /<meta name="description" content="([^"]+)"/)];
+    assert.ok(title.length <= 60, `${page}: ${title} (${title.length})`);
+    assert.ok(about.length <= 160, `${page}: ${about} (${about.length})`);
   }
 });
 

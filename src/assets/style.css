@@ -394,3 +394,6 @@ select { min-height: 2.75rem; padding: .4rem .9rem; border: 1.5px solid var(--li
 @keyframes back { from { transform: rotateY(0); } to { transform: rotateY(180deg); } }
 @media (prefers-reduced-motion: reduce) { .pick, .cards img { transition: none; } }
 @media (max-width: 24rem) { .options { gap: .4rem; } .options label { font-size: .9375rem; } }
+
+/* Fehlerseite */
+.missing article:not([hidden]) + article { margin-top: 4rem; }

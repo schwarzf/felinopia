@@ -7,7 +7,7 @@ def stamp():
     """Ändert sich Programm oder Gestaltung, laden Browser alles neu statt der gespeicherten Fassung."""
     files=sorted(f.relative_to(SITE).as_posix() for f in (*(f for f in (SITE/'assets').iterdir() if f.suffix in ('.css','.js','.json')),*(SITE/'assets/meows').iterdir(),*(SITE/'cards/own').iterdir()))
     version=hashlib.sha256(b''.join((SITE/f).read_bytes() for f in files)).hexdigest()[:10]
-    for page in SITE.rglob('index.html'):
+    for page in SITE.rglob('*.html'):
         text=re.sub(r'(="[^"]*assets/[\w-]+\.(?:css|js))"',rf'\1?v={version}"',page.read_text(encoding='utf-8'))
         page.write_text(re.sub(r'<body data-base="[^"]*"',rf'\g<0> data-version="{version}"',text),encoding='utf-8')
 

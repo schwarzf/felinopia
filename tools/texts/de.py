@@ -111,6 +111,9 @@ MEMORIAL=dict(dir='erinnerung',title='Erinnerungskarte für deine Katze gestalte
   help='Wenn die Trauer gerade zu schwer ist: Die Telefonseelsorge ist rund um die Uhr da, anonym und kostenlos, in Deutschland unter <a href="tel:08001110111">0800 1110111</a>.')
 
 # Texte, die erst im Browser erscheinen, nach Skript geordnet
+# Fehlerseite für Adressen, die es nicht gibt
+MISSING=dict(h='Diese Karte fehlt im Deck',text='Die Seite gibt es nicht, oder sie ist umgezogen. Zieh einfach eine andere Karte.')
+
 # Hinweis unter der alten Adresse (tools/old_address.py)
 MOVE=dict(h='Das Katzentarot ist umgezogen',text='Du findest es jetzt unter felinopia.com.',open='Weiter zu felinopia.com')
 LABELS=dict(

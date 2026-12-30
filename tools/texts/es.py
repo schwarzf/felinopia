@@ -98,6 +98,9 @@ MEMORIAL=dict(dir='es/recuerdo',title='Crear una tarjeta de recuerdo para tu gat
   hint='Nada de esto se guarda ni se transmite. Guarda la imagen antes de salir de la página.',
   help='Si la pena pesa demasiado en este momento: en <a href="https://findahelpline.com/es-419" rel="noreferrer">findahelpline.com</a> encontrarás líneas de ayuda gratuitas y confidenciales en muchos países.')
 
+# Fehlerseite für Adressen, die es nicht gibt
+MISSING=dict(h='Esta carta falta en la baraja',text='Esta página no existe o ha cambiado de dirección. Saca simplemente otra carta.')
+
 # Hinweis unter der alten Adresse (tools/old_address.py)
 MOVE=dict(h='El Tarot de gatos se ha mudado',text='Ahora lo encuentras en felinopia.com.',open='Ir a felinopia.com')
 LABELS=dict(
