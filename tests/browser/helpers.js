@@ -68,7 +68,8 @@ export async function open(t, path, options = {}) {
   const page = await context.newPage();
   const problems = [];
   page.on('pageerror', (error) => problems.push(error.message));
-  page.on('response', (response) => { if (response.status() >= 400) problems.push(`${response.status()} ${response.url()}`); });
+  // 416 ist kein Fehler: So antworten Server, wenn der Browser beim Ton hinter dem Ende weiterfragt.
+  page.on('response', (response) => { if (response.status() >= 400 && response.status() !== 416) problems.push(`${response.status()} ${response.url()}`); });
   page.on('request', (request) => {
     const url = request.url();
     if (/^(data|blob):/.test(url)) return;
