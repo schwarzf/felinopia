@@ -12,7 +12,7 @@ HOME=dict(title='Katzentarot: Tarotkarte des Tages kostenlos ziehen',about='Zieh
   deck='Vier verdeckte Karten',turn='Karte {} umdrehen',today='Zur Karte des Tages',share='Karte teilen',again='Neu mischen',asleep='Die Katze schläft jetzt. Morgen hat sie eine neue Meinung.',album='Album ansehen',detail='Bedeutung',question='Frage an dich',note='Deine Notiz',reward='Ansehen')
 
 # Seite einer einzelnen Karte
-CARD=dict(title='{} im Tarot: Bedeutung der Karte',about='{} im Tarot: {} Mit Bild, Deutung und Katzenspruch.',detail='Bedeutung',question='Frage an dich',major='Große Arkana, Karte {}',minor='Kleine Arkana, Farbe {}',share='Karte teilen',own=('Deine Katze auf den Karten','Wähle Fell, Muster, Alter, Augen und Namen. Danach spielt sie die Hauptrolle.','Katze gestalten'),second=('Und die zweite Katze?','Stell auch sie zusammen, dann nimmt sie hier ihren Platz ein.','Zweite Katze gestalten'),all='Alle Karten',nav='Weitere Karten',alt='Tarotkarte {}')
+CARD=dict(title='{} im Tarot: Bedeutung der Karte',about='{} im Tarot: {} Mit Bild, Deutung und Katzenspruch.',detail='Bedeutung',topics=('In der Liebe', 'Im Beruf', 'Ja oder Nein?'),question='Frage an dich',major='Große Arkana, Karte {}',minor='Kleine Arkana, Farbe {}',share='Karte teilen',own=('Deine Katze auf den Karten','Wähle Fell, Muster, Alter, Augen und Namen. Danach spielt sie die Hauptrolle.','Katze gestalten'),second=('Und die zweite Katze?','Stell auch sie zusammen, dann nimmt sie hier ihren Platz ein.','Zweite Katze gestalten'),all='Alle Karten',nav='Weitere Karten',alt='Tarotkarte {}')
 
 # Drei Karten ziehen. Die Zusammenfassung richtet sich danach, welche Gruppe überwiegt.
 # Umschalter über den Karten: Name, dann Ordner und Beschriftung der drei Seiten

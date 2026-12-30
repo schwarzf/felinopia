@@ -9,7 +9,7 @@ HOME=dict(title='Tarot de gatos: saca gratis tu carta del día',about='Saca grat
   noscript='Esta página necesita JavaScript para sacar cartas.',
   deck='Cuatro cartas boca abajo',turn='Dar la vuelta a la carta {}',today='Volver a la carta del día',share='Compartir carta',again='Barajar otra vez',asleep='El gato ya duerme. Mañana tendrá una opinión nueva.',album='Ver el álbum',detail='Significado',question='Una pregunta para ti',note='Tu nota',reward='Ver')
 
-CARD=dict(title='{}: significado de la carta del tarot',about='{} en el tarot: {} Con imagen, significado y comentario del gato.',detail='Significado',question='Una pregunta para ti',major='Arcanos mayores, carta {}',minor='Arcanos menores, {}',share='Compartir carta',own=('Tu gato en las cartas','Elige su pelaje, su patrón, su edad, sus ojos y su nombre. Después será el protagonista.','Crear tu gato'),second=('¿Y el segundo gato?','Créalo también y ocupará su sitio aquí.','Crear el segundo gato'),all='Todas las cartas',nav='Más cartas',alt='Carta del tarot {}')
+CARD=dict(title='{}: significado de la carta del tarot',about='{} en el tarot: {} Con imagen, significado y comentario del gato.',detail='Significado',topics=('En el amor', 'En el trabajo', '¿Sí o no?'),question='Una pregunta para ti',major='Arcanos mayores, carta {}',minor='Arcanos menores, {}',share='Compartir carta',own=('Tu gato en las cartas','Elige su pelaje, su patrón, su edad, sus ojos y su nombre. Después será el protagonista.','Crear tu gato'),second=('¿Y el segundo gato?','Créalo también y ocupará su sitio aquí.','Crear el segundo gato'),all='Todas las cartas',nav='Más cartas',alt='Carta del tarot {}')
 
 MODES=('Tirada',(('es/','Una carta'),('es/tres-cartas/','Tres cartas'),('es/tu-y-tu-gato/','Tú y tu gato')))
 

@@ -1,7 +1,7 @@
 """Vorlagen aller Seiten. Den Rahmen liefert layout.py, die Texte stehen in texts/ und data/."""
 import html
 import app,legal,memorial,missing,quiz
-from deck import cards,ids,art,slug
+from deck import TOPICS,cards,ids,art,slug,topics
 from layout import HOME_URL,KEYS,EARLY,SOUND,up,write,folder,folders,facedown,open_card,drawing,choice,modes,more,invite,sharing,own_panel
 from texts import LANGS,LANGUAGE,T,HOME,CARD,SPREAD,YEAR,ALBUM,EDITOR,APP,MEMORIAL,LABELS
 
@@ -66,6 +66,9 @@ def card_page(i,lang):
     key,t,c=ids[i],T[lang],CARD[lang]; path=folder(key,lang); base=up(path)
     text={k:html.escape(v) for k,v in cards[lang][key].items()}
     suit=key.split('-')[0]; place=c['major'].format(art[key][0]) if suit.isdigit() else c['minor'].format(t['groups'][KEYS.index(suit)][0])
+    more_text=''.join(f'''
+        <h2>{heading}</h2>
+        <p>{html.escape(topics[lang][key][topic])}</p>''' for topic,heading in zip(TOPICS,c['topics'])) if key in topics[lang] else ''
     before,after=(cards[lang][ids[(i+d)%len(ids)]]['name'] for d in (-1,1)); opening,closing=(LABELS[lang]['draw'][k] for k in ('open','close'))
     write(lang,{l:folder(key,l) for l in LANGS},f"{c['title'].format(text['name'])} | {t['site']}",c['about'].format(text['name'],text['meaning']),f'''    <article class="reading" data-card="{key}" data-name="{text['name']}">
       <div class="card"><img src="{base}cards/{lang}/{key}.svg" alt="{c['alt'].format(text['name'])}" width="700" height="1200"></div>
@@ -76,7 +79,7 @@ def card_page(i,lang):
         <p class="meaning">{text['meaning']}</p>
         <p class="actions"><button id="share" type="button" data-label="{c['share']}" hidden>{c['share']}</button></p>{sharing(lang,base)}
         <h2>{c['detail']}</h2>
-        <p>{text['detail']}</p>
+        <p>{text['detail']}</p>{more_text}
         <h2>{c['question']}</h2>
         <p>{text['question']}</p>
       </div>

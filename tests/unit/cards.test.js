@@ -4,11 +4,12 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { LANGS, dataOf, homeOf, read, root, site } from '../site.js';
 
-const table = (lang) => {
-  const [head, ...lines] = readFileSync(new URL(`data/cards/${lang}.tsv`, root), 'utf8').trimEnd().split('\n').map((line) => line.split('\t'));
+const table = (lang, folder = 'cards') => {
+  const [head, ...lines] = readFileSync(new URL(`data/${folder}/${lang}.tsv`, root), 'utf8').trimEnd().split('\n').map((line) => line.split('\t'));
   return lines.map((line) => Object.fromEntries(head.map((key, i) => [key, line[i]])));
 };
 const tables = Object.fromEntries(LANGS.map((lang) => [lang, table(lang)]));
+const topics = Object.fromEntries(LANGS.map((lang) => [lang, table(lang, 'topics')]));
 const cards = tables.de;
 const CAT = { de: 'Deine Katze ', en: 'Your cat ', fr: 'Ton chat ', es: 'Tu gato ', pt: 'Seu gato ', it: 'Il tuo gatto ' };
 const FIELDS = ['name', 'quote', 'meaning', 'detail', 'question', 'cat', 'both'];
@@ -36,8 +37,31 @@ test('Jede Karte hat vollständige Texte in jeder Sprache', () => {
   }
 });
 
+test('Jede große Karte hat Texte zu Liebe, Beruf und Ja oder Nein, und sie stehen auf ihrer Seite', () => {
+  const escaped = (text) => text.replaceAll("'", '&#x27;');
+  const seen = new Set();
+  for (const [lang, list] of Object.entries(topics)) {
+    assert.deepEqual(list.map(({ id }) => id), cards.map(({ id }) => id).filter((id) => /^\d/.test(id)), lang);
+    const { DECK, LABELS } = dataOf(lang);
+    for (const { id, ...texts } of list) {
+      const html = read(`${homeOf(lang)}${LABELS.page.cards}/${DECK.find((card) => card.id === id).path}/index.html`).replaceAll('\u00a0', ' ');
+      assert.deepEqual(Object.keys(texts), ['love', 'work', 'answer']);
+      for (const [topic, text] of Object.entries(texts)) {
+        const place = `${id}: ${lang}, ${topic}`;
+        const words = text.split(' ').length;
+        assert.ok(text === text.trim() && /[.?!]$/.test(text) && !/ {2}/.test(text), place);
+        assert.ok(topic === 'answer' ? words >= 5 && words <= 30 : words >= 20 && words <= 65, `${place} hat ${words} Wörter`);
+        assert.ok(!seen.has(text), `${place} kommt doppelt vor`);
+        seen.add(text);
+        assert.ok(html.includes(`<p>${escaped(text)}</p>`), `${place} fehlt auf der Seite`);
+      }
+    }
+  }
+  assert.equal([...read('karten/der-narr/index.html').matchAll(/<h2>/g)].length - [...read('karten/ass-der-kelche/index.html').matchAll(/<h2>/g)].length, 3, 'nur große Karten haben die drei Abschnitte');
+});
+
 test('Spanische Fragen und Ausrufe beginnen auch mit einem Zeichen', () => {
-  for (const text of (tables.es ?? []).flatMap((card) => Object.values(card))) for (const [start, end] of ['¿?', '¡!']) assert.equal(text.split(start).length, text.split(end).length, text);
+  for (const text of [...(tables.es ?? []), ...(topics.es ?? [])].flatMap((card) => Object.values(card))) for (const [start, end] of ['¿?', '¡!']) assert.equal(text.split(start).length, text.split(end).length, text);
 });
 
 test('Kein Text kommt doppelt vor', () => {

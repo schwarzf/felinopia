@@ -9,7 +9,7 @@ HOME=dict(title='Cat Tarot: draw your free tarot card of the day',about='Draw yo
   noscript='This page needs JavaScript to draw a card.',
   deck='Four face-down cards',turn='Turn over card {}',today='Back to the card of the day',share='Share card',again='Shuffle again',asleep='The cat is asleep now. Tomorrow it will have a new opinion.',album='View album',detail='Meaning',question='A question for you',note='Your note',reward='Take a look')
 
-CARD=dict(title='{} tarot card meaning',about='{} in the tarot: {} With picture, meaning and a word from the cat.',detail='Meaning',question='A question for you',major='Major Arcana, card {}',minor='Minor Arcana, suit of {}',share='Share card',own=('Your cat on the cards','Choose its coat, pattern, age, eyes and name. It will then play the leading role.','Create your cat'),second=('And the second cat?','Create it as well, and it will take its place here.','Create second cat'),all='All cards',nav='More cards',alt='Tarot card {}')
+CARD=dict(title='{} tarot card meaning',about='{} in the tarot: {} With picture, meaning and a word from the cat.',detail='Meaning',topics=('In love', 'At work', 'Yes or no?'),question='A question for you',major='Major Arcana, card {}',minor='Minor Arcana, suit of {}',share='Share card',own=('Your cat on the cards','Choose its coat, pattern, age, eyes and name. It will then play the leading role.','Create your cat'),second=('And the second cat?','Create it as well, and it will take its place here.','Create second cat'),all='All cards',nav='More cards',alt='Tarot card {}')
 
 MODES=('Spread',(('en/','One card'),('en/three-cards/','Three cards'),('en/you-and-your-cat/','You & cat')))
 
