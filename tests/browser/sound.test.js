@@ -34,34 +34,47 @@ const meowed = async (page, count) => {
   }
 };
 
-test('Umdrehen bleibt still, bis man das Miauen einschaltet', async (t) => {
+test('Das Miauen ist an, bis man es ausdrücklich ausschaltet', async (t) => {
   const { page, problems } = await open(t, '');
   const loads = [];
   page.on('request', (request) => { if (request.url().includes('.mp3')) loads.push(request.url()); });
   await countMeows(page);
   await page.reload();
   const label = () => page.locator('#sound').innerText();
-  assert.equal(await label(), 'Miauen einschalten');
-  await page.locator('.pick').first().click();
-  await opened(page);
-  assert.equal(await meows(page), 0, 'anfangs ist der Ton aus');
-  assert.deepEqual(loads, [], 'ohne Ton wird keine Aufnahme geladen');
-  await page.click('#sound');
+  const stored = () => page.evaluate(() => localStorage.getItem('sound'));
   assert.equal(await label(), 'Miauen ausschalten');
-  await meowed(page, 1); // Einschalten gibt eine Hörprobe
-  assert.match(loads[0], /\/meows\/[\w-]+\.mp3\?v=\w+$/, 'neue Fassungen kommen an alten Kopien vorbei');
-  await page.goto(`${home}drei-karten/`);
-  assert.equal(await label(), 'Miauen ausschalten', 'gilt auch auf anderen Seiten');
+  assert.equal(await stored(), null, 'ohne eigene Wahl wird nichts gespeichert');
   assert.equal(await meows(page), 0, 'beim Laden bleibt es still');
   await page.locator('.pick').first().click();
-  await turned(page, 1);
+  await opened(page);
   await meowed(page, 1);
+  assert.match(loads[0], /\/meows\/[\w-]+\.mp3\?v=\w+$/, 'neue Fassungen kommen an alten Kopien vorbei');
+
   await page.click('#sound');
+  assert.equal(await label(), 'Miauen einschalten');
+  assert.equal(await stored(), 'off');
+  loads.length = 0;
+  await page.goto(`${home}drei-karten/`);
+  assert.equal(await label(), 'Miauen einschalten', 'gilt auch auf anderen Seiten');
+  await page.locator('.pick').first().click();
+  await turned(page, 1);
+  assert.equal(await meows(page), 0);
+  assert.deepEqual(loads, [], 'ohne Ton wird keine Aufnahme geladen');
+
+  await page.click('#sound');
+  await meowed(page, 1); // Einschalten gibt eine Hörprobe
+  assert.equal(await stored(), null, 'eingeschaltet bleibt nichts gespeichert');
   await page.locator('.pick').first().click();
   await turned(page, 2);
-  assert.equal(await meows(page), 1);
-  assert.equal(await page.evaluate(() => localStorage.getItem('sound')), null, 'ausgeschaltet bleibt nichts gespeichert');
+  await meowed(page, 2);
   assert.deepEqual(problems, []);
+});
+
+test('Wer das Miauen früher eingeschaltet hat, hört es weiterhin', async (t) => {
+  const { page } = await open(t, '');
+  await page.evaluate(() => localStorage.setItem('sound', 'on'));
+  await page.reload();
+  assert.equal(await page.locator('#sound').innerText(), 'Miauen ausschalten');
 });
 
 // Merkt sich, welchen Ton die Seite für welche Karte verlangt.
@@ -78,10 +91,9 @@ test('Jede Karte miaut mit ihrem eigenen Ton', async (t) => {
   for (const [id, name] of names) assert.equal(name, /^\d/.test(id) ? id : id.split('-')[0]);
 
   await recordPlays(page);
-  await page.click('#sound');
   await page.locator('.pick').nth(2).click();
   await opened(page);
-  assert.deepEqual((await page.evaluate(() => window.played)).slice(1), [(await album(page))[0].id], 'auch die Karte des Tages');
+  assert.deepEqual(await page.evaluate(() => window.played), [(await album(page))[0].id], 'auch die Karte des Tages');
   await page.click('#sound');
   await page.click('#sound');
   assert.equal((await page.evaluate(() => window.played)).at(-1), (await album(page))[0].id, 'die Hörprobe passt zur Karte des Tages');
@@ -105,9 +117,9 @@ test('Jede Karte miaut mit ihrem eigenen Ton', async (t) => {
   assert.deepEqual(problems, []);
 });
 
-test('Bei eingeschaltetem Ton sind die Töne der ausliegenden Karten schon geladen', async (t) => {
+test('Die Töne der ausliegenden Karten sind schon geladen', async (t) => {
   const { page } = await open(t, '');
-  await page.evaluate(() => localStorage.setItem('sound', 'on'));
+  await page.waitForLoadState('networkidle'); // die Startseite lädt ihre eigenen Töne
   const loads = new Set();
   page.on('requestfinished', (request) => { if (request.url().includes('.mp3')) loads.add(request.url().match(/([\w-]+)\.mp3/)[1]); });
   await page.goto(`${home}drei-karten/`);
@@ -163,13 +175,15 @@ for (const [name, device] of [...TOUCH, ['Fenster in Handygröße', { viewport: 
     const { page, problems } = await open(t, '', device);
     await countMeows(page);
     await page.reload();
-    await page.locator('#sound').tap();
-    await meowed(page, 1);
     await page.locator('.pick').nth(1).tap();
-    await meowed(page, 2);
+    await meowed(page, 1);
     await opened(page);
     await page.locator('#again').tap();
     await page.locator('.pick').nth(3).tap();
+    await meowed(page, 2);
+    // Aus und wieder an gibt eine Hörprobe.
+    await page.locator('#sound').tap();
+    await page.locator('#sound').tap();
     await meowed(page, 3);
     // Drei Karten schnell hintereinander: Jede ist zu hören, auch gleich nach dem Seitenwechsel.
     await page.goto(`${home}drei-karten/`);
@@ -189,7 +203,7 @@ test('Der Ton kommt auch nach App-Wechsel, Sperrbildschirm und ohne Web Audio', 
   // Safari lässt Web Audio nach Unterbrechungen stumm, deshalb darf nichts davon abhängen.
   await page.addInitScript(() => { delete window.AudioContext; delete window.webkitAudioContext; });
   await page.reload();
-  await page.click('#sound');
+  await page.locator('.pick').first().click();
   await meowed(page, 1);
   await page.evaluate(() => {
     let hidden = true;
@@ -199,6 +213,8 @@ test('Der Ton kommt auch nach App-Wechsel, Sperrbildschirm und ohne Web Audio', 
     hidden = false;
     document.dispatchEvent(new Event('visibilitychange'));
   });
+  await opened(page);
+  await page.click('#again');
   await page.locator('.pick').first().click();
   await meowed(page, 2);
 });
@@ -209,11 +225,13 @@ test('Der erste Ton kommt bei zehn frischen Besuchen zehnmal', async (t) => {
     const loads = [];
     page.on('request', (request) => { if (request.url().includes('.mp3')) loads.push(request.url()); });
     await countMeows(page);
+    // Jeder vierte Besuch schaltet den Ton erst bei offener Karte ein.
+    const isLate = visit % 4 === 0;
+    if (isLate) await page.evaluate(() => localStorage.setItem('sound', 'off'));
     await page.reload();
-    if (visit % 4 === 0) await drawFirst(page);
-    await page.click('#sound');
+    if (isLate) { await drawFirst(page); await page.click('#sound'); } else await page.locator('.pick').first().click();
     await meowed(page, 1);
-    if (visit % 4 === 0) assert.equal(new Set(loads).size, 1, 'zur offenen Karte gehört nur ein Ton');
+    if (isLate) assert.equal(new Set(loads).size, 1, 'zur offenen Karte gehört nur ein Ton');
     await page.context().close();
   }
 });
@@ -231,7 +249,7 @@ test('Lehnt der Browser den ersten Ton zwei Sekunden lang ab, kommt er danach', 
     };
   });
   await page.reload();
-  await page.click('#sound');
+  await page.locator('.pick').first().click();
   await meowed(page, 1);
 });
 
@@ -239,7 +257,7 @@ test('Ausschalten beendet einen laufenden Ton', async (t) => {
   const { page } = await open(t, '');
   await countMeows(page);
   await page.reload();
-  await page.click('#sound');
+  await page.locator('.pick').first().click();
   await meowed(page, 1);
   await page.click('#sound');
   assert.equal(await page.evaluate(() => window.meows[0].player.paused), true);
@@ -249,7 +267,6 @@ test('Ausschalten beendet einen laufenden Ton', async (t) => {
 test('Ein Aussetzer beim Laden macht die Karte nicht stumm', async (t) => {
   for (const mishap of ['Abbruch', 'Müll statt Ton']) {
     const { page } = await open(t, '');
-    await page.evaluate(() => localStorage.setItem('sound', 'on'));
     await countMeows(page);
     const tried = new Set();
     await page.route('**/*.mp3*', (route) => {
@@ -270,7 +287,7 @@ test('Fehlt die Aufnahme, funktioniert das Ziehen weiter', async (t) => {
   const crashes = [];
   page.on('pageerror', (error) => crashes.push(error.message));
   await page.route('**/*.mp3*', (route) => route.abort());
-  await page.click('#sound');
+  await page.reload();
   await page.locator('.pick').first().click();
   await opened(page);
   assert.deepEqual(crashes, []);

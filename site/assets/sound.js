@@ -10,14 +10,15 @@ window.Meow = (() => {
   const urlOf = (name) => src.replace('sound.js', `meows/${name}.mp3`);
   const available = 'Audio' in window && new Audio().canPlayType('audio/mpeg') !== '';
 
-  let on = false;
-  try { on = localStorage.getItem('sound') === 'on'; } catch { /* Speicher gesperrt: Ton bleibt aus */ }
+  // An, solange es niemand ausdrücklich ausschaltet. Gespeichert wird nur das Ausschalten.
+  let on = true;
+  try { on = localStorage.getItem('sound') !== 'off'; } catch { /* Speicher gesperrt: Ton bleibt an */ }
   const playing = new Set(); // hält laufende Töne fest, bis sie zu Ende sind
   const isOn = () => on;
   const turn = (value) => {
     on = value;
     if (!on) { for (const player of playing) player.pause(); playing.clear(); }
-    try { if (on) localStorage.setItem('sound', 'on'); else localStorage.removeItem('sound'); } catch { /* Wahl gilt nur für diese Seite */ }
+    try { if (on) localStorage.removeItem('sound'); else localStorage.setItem('sound', 'off'); } catch { /* Wahl gilt nur für diese Seite */ }
   };
 
   // Töne der ausliegenden Karten vorab laden, damit das Miauen nicht zu spät kommt.
