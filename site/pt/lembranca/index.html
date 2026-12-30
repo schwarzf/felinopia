@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Criar um cartão de lembrança para o seu gato | Tarô dos gatos</title>
+  <meta name="description" content="Crie um cartão em memória do seu gato, com a pelagem, o nome e algumas palavras. Grátis e sem cadastro.">
+  <meta property="og:title" content="Criar um cartão de lembrança para o seu gato">
+  <meta property="og:description" content="Crie um cartão em memória do seu gato, com a pelagem, o nome e algumas palavras. Grátis e sem cadastro.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tarô dos gatos">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:url" content="https://schwarzf.github.io/katzentarot/pt/lembranca/">
+  <meta property="og:image" content="https://schwarzf.github.io/katzentarot/assets/previews/pt/katzentarot.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="de" href="https://schwarzf.github.io/katzentarot/erinnerung/">
+  <link rel="alternate" hreflang="en" href="https://schwarzf.github.io/katzentarot/en/memorial/">
+  <link rel="alternate" hreflang="fr" href="https://schwarzf.github.io/katzentarot/fr/souvenir/">
+  <link rel="alternate" hreflang="es" href="https://schwarzf.github.io/katzentarot/es/recuerdo/">
+  <link rel="alternate" hreflang="pt-BR" href="https://schwarzf.github.io/katzentarot/pt/lembranca/">
+  <link rel="alternate" hreflang="it" href="https://schwarzf.github.io/katzentarot/it/ricordo/">
+  <link rel="alternate" hreflang="x-default" href="https://schwarzf.github.io/katzentarot/en/memorial/">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="../../assets/app-pt.webmanifest">
+  <meta name="theme-color" content="#f1e8d4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1222" media="(prefers-color-scheme: dark)">
+  <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="stylesheet" href="../../assets/style.css?v=1b8b1a1203">
+  <script src="../../assets/labels-pt.js?v=1b8b1a1203" defer></script>
+  <script src="../../assets/cat.js?v=1b8b1a1203" defer></script>
+  <script src="../../assets/page.js?v=1b8b1a1203" defer></script>
+  <script src="../../assets/picture.js?v=1b8b1a1203" defer></script>
+  <script src="../../assets/chooser.js?v=1b8b1a1203" defer></script>
+  <script src="../../assets/memorial.js?v=1b8b1a1203" defer></script>
+</head>
+<body data-base="../../" data-version="1b8b1a1203" data-heading="Em memória" data-alt="Cartão de lembrança" data-file="cartao-de-lembranca" data-failed="Não foi possível criar a imagem. Verifique a sua conexão e escolha de novo." data-unshared="Não foi possível compartilhar. Salve a imagem e compartilhe a partir dela.">
+  <header>
+    <nav class="menu" aria-label="Menu principal"><a href="../../pt/">Tirar carta</a><a href="../../pt/album/">Álbum</a><a href="../../pt/cartas/">Todas as cartas</a></nav>
+    <details class="languages"><summary aria-label="Idioma: Português (PT)" data-code="pt"><span>Português</span></summary><div><a href="../../erinnerung/" lang="de" hreflang="de">Deutsch</a><a href="../../en/memorial/" lang="en" hreflang="en">English</a><a href="../../fr/souvenir/" lang="fr" hreflang="fr">Français</a><a href="../../es/recuerdo/" lang="es" hreflang="es">Español</a><a href="../../it/ricordo/" lang="it" hreflang="it">Italiano</a></div></details>
+    <button id="theme" type="button" hidden></button>
+  </header>
+  <main>
+    <h1>Cartão de lembrança</h1>
+    <p class="lead">Para um gato que já não está aqui.</p>
+    <noscript><p>Esta página precisa de JavaScript para criar o cartão.</p></noscript>
+    <div class="studio memorial" hidden>
+      <div class="stage"><img id="keepsake-picture" src="../../cards/own/memorial.svg" alt="Cartão de lembrança" width="1080" height="1350"></div>
+      <form id="keepsake">
+        <label class="name" for="name">Nome</label>
+        <input type="text" id="name" name="name" maxlength="16" autocomplete="off" spellcheck="false">
+        <label class="name" for="lifetime">Anos <small>se quiser, por exemplo 2011 – 2026</small></label>
+        <input type="text" id="lifetime" name="years" maxlength="24" autocomplete="off" spellcheck="false">
+        <fieldset class="words">
+          <legend class="name">Algumas palavras</legend>
+          <label><input type="radio" name="line" value="Cada dia com você foi um presente." checked> <span>Cada dia com você foi um presente.</span></label>
+          <label><input type="radio" name="line" value="O seu lugar na janela continua sendo seu."> <span>O seu lugar na janela continua sendo seu.</span></label>
+          <label><input type="radio" name="line" value="Sentimos a sua falta."> <span>Sentimos a sua falta.</span></label>
+          <label><input type="radio" name="line" value="Durma bem."> <span>Durma bem.</span></label>
+          <label><input type="radio" name="line" value=""> <span>Suas próprias palavras</span></label>
+          <input type="text" name="own" maxlength="90" autocomplete="off" aria-label="Suas próprias palavras">
+        </fieldset>
+        <fieldset class="coat">
+          <legend>Pelagem</legend>
+          <div class="options">
+            <label><input type="radio" name="coat" value="ginger"><span>Laranja</span></label>
+            <label><input type="radio" name="coat" value="cream"><span>Creme</span></label>
+            <label><input type="radio" name="coat" value="brown"><span>Marrom</span></label>
+            <label><input type="radio" name="coat" value="grey"><span>Cinza</span></label>
+            <label><input type="radio" name="coat" value="black"><span>Preto</span></label>
+            <label><input type="radio" name="coat" value="white"><span>Branco</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="pattern">
+          <legend>Padrão</legend>
+          <div class="options">
+            <label><input type="radio" name="pattern" value="plain"><span>Liso</span></label>
+            <label><input type="radio" name="pattern" value="bib"><span>Peito branco</span></label>
+            <label><input type="radio" name="pattern" value="tabby"><span>Rajado</span></label>
+            <label><input type="radio" name="pattern" value="tabbybib"><span>Rajado e branco</span></label>
+            <label><input type="radio" name="pattern" value="spotted"><span>Pintado</span></label>
+            <label><input type="radio" name="pattern" value="marbled"><span>Marmorizado</span></label>
+            <label><input type="radio" name="pattern" value="patches"><span>Manchas</span></label>
+            <label><input type="radio" name="pattern" value="calico"><span>Tricolor</span></label>
+            <label><input type="radio" name="pattern" value="tortie"><span>Escaminha</span></label>
+            <label><input type="radio" name="pattern" value="mask"><span>Rosto escuro</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="hair">
+          <legend>Tamanho do pelo</legend>
+          <div class="options">
+            <label><input type="radio" name="hair" value="short"><span>Curto</span></label>
+            <label><input type="radio" name="hair" value="long"><span>Longo</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="age">
+          <legend>Idade</legend>
+          <div class="options">
+            <label><input type="radio" name="age" value="adult"><span>Adulto</span></label>
+            <label><input type="radio" name="age" value="kitten"><span>Filhote</span></label>
+          </div>
+        </fieldset>
+        <p class="actions"><button id="share-keepsake" type="button" hidden>Compartilhar imagem</button> <a id="save-keepsake" class="waiting">Salvar imagem</a></p>
+        <p class="hint" role="status"></p>
+        <p class="hint">Nada disso é salvo nem transmitido. Salve a imagem antes de sair da página.</p>
+      </form>
+    </div>
+    <p class="comfort">Se a tristeza estiver pesada demais agora: o CVV escuta você em sigilo, dia e noite, gratuitamente, pelo número <a href="tel:188">188</a> (Brasil).</p>
+  </main>
+  <footer><p><a href="../../pt/aviso-legal/">Aviso legal</a> <a href="../../pt/privacidade/">Privacidade</a></p></footer>
+</body>
+</html>
