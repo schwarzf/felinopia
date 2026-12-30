@@ -10,7 +10,7 @@ const at = (page, time) => page.clock.setFixedTime(new Date(time));
 
 test('An besonderen Tagen hat die Katze einen eigenen Spruch und die Karten eine andere Rückseite', async (t) => {
   const { page, problems } = await openAt(t, '2027-01-05T10:00:00+01:00');
-  assert.match(await lead(page), /^Jeden Tag wartet eine neue Karte/);
+  assert.match(await lead(page), /^Jeden Tag wartet eine neue Botschaft/);
   assert.deepEqual(await backs(page), ['back.svg']);
   for (const [time, words, back] of [['2028-01-01T00:05:00+01:00', /^Frohes neues Jahr!/, 'newyear'], ['2027-08-08T10:00:00+02:00', /Weltkatzentag/, 'catday'], ['2027-10-31T23:50:00+01:00', /Halloween/, 'halloween'],
     ['2027-02-21T10:00:00+01:00', /Vollmond/, 'fullmoon']]) {

@@ -7,7 +7,7 @@ T=dict(dir='karten',site='Katzentarot',imprint='Impressum',privacy='Datenschutz'
   groups=(('Große Arkana','Die großen Themen des Lebens.'),('Stäbe','Tatendrang, Ideen und nächtliches Rennen. Der Stab ist eine Federangel.'),('Kelche','Gefühle, Nähe und volle Milchschalen.'),('Schwerter','Gedanken, Streit und klare Worte.'),('Münzen','Alltag, Arbeit und Besitz. Vor allem Besitz.')))
 
 # Startseite
-HOME=dict(title='Katzentarot: Zieh deine Karte',about='Tarot mit Katzen: Zieh eine Karte und lass dir von der Katze sagen, was sie davon hält.',h='Katzentarot',lead='Jeden Tag wartet eine neue Karte. Die Katze hat dazu eine Meinung.',noscript='Zum Kartenziehen braucht diese Seite JavaScript.',
+HOME=dict(title='Katzentarot: Zieh deine Karte',about='Tarot mit Katzen: Zieh eine Karte und lass dir von der Katze sagen, was sie davon hält.',h='Katzentarot',lead='Jeden Tag wartet eine neue Botschaft. Die Katze hat dazu eine Meinung.',noscript='Zum Kartenziehen braucht diese Seite JavaScript.',
   deck='Vier verdeckte Karten',turn='Karte {} umdrehen',today='Zur Karte des Tages',share='Karte teilen',again='Neu mischen',asleep='Die Katze schläft jetzt. Morgen hat sie eine neue Meinung.',album='Album ansehen',detail='Bedeutung',question='Frage an dich',note='Deine Notiz',reward='Ansehen')
 
 # Seite einer einzelnen Karte
