@@ -32,6 +32,7 @@ Ausgegeben werden nur Fehler und je Schritt eine Zeile. In Cloud-Sitzungen vorhe
 | Verhalten im Browser | `src/assets/<Seite>.js`, Übersicht in `README.md` unter „Programm“ |
 | Gestaltung | `src/assets/style.css` |
 | Zeichnungen | `tools/kit.py` (Baukasten), `majors.py`, `minors.py` |
+| Eigener Besucherzähler (Cloudflare) | `counter/`, wird nicht über GitHub veröffentlicht, siehe `counter/README.md` |
 | Sitemap, Stempel für frische Dateien | `tools/finish.py` |
 | Testhilfen | `tests/site.js`, im Browser `tests/browser/helpers.js` |
 
