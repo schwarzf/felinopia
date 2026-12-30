@@ -80,7 +80,7 @@ python3 -m http.server -d site 8000
 
 ## Besucherzählung
 
-`src/assets/stats.js` lädt [Trackboxx](https://trackboxx.com/) auf allen Seiten außer Album und Erinnerungskarte (`counted=False` in `tools/`). `tracker-ad.js` von Trackboxx meldet neben Seitenaufrufen auch Klicks mit Beschriftung. Damit keine gezogenen Karten, Katzennamen oder Notizen dabei sind, bleiben der Inhalt der Seiten und die Sprachauswahl davon ausgenommen (Klasse `um-no-capture`), ebenso die Links zum Teilen. `tests/browser/stats.test.js` prüft das. Wer der Zählung in der Datenschutzerklärung widerspricht (Eintrag `tbTrackingEnabled`), lädt nichts mehr von Trackboxx. Kommen neue Funktionen dazu, darf außerhalb von `main` nichts Persönliches stehen.
+`src/assets/stats.js` meldet [Trackboxx](https://trackboxx.com/) jeden Seitenaufruf über ein unsichtbares Bild, auf allen Seiten außer Album und Erinnerungskarte (`counted=False` in `tools/`). Übertragen werden nur Seite und Herkunft. Das Programm von Trackboxx (`tracker-ad.js`) ist bewusst nicht eingebunden: Es liest Bildschirmgröße und Zeitzone aus und meldet Klicks. Dafür könnte nach § 25 TDDDG eine Einwilligung nötig sein. `tests/browser/stats.test.js` prüft, dass nichts anderes hinausgeht. Wer der Zählung in der Datenschutzerklärung widerspricht (Eintrag `tbTrackingEnabled`), meldet nichts mehr. Trackboxx antwortet immer mit Erfolg: Ob Aufrufe gezählt werden, zeigt nur das Konto dort.
 
 ## Alte Adresse
 

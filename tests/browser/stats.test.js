@@ -1,4 +1,4 @@
-// Besucherzählung mit Trackboxx: Was übertragen wird und vor allem, was nicht. Trackboxx selbst ist nachgebildet.
+// Besucherzählung mit Trackboxx: Was übertragen wird und vor allem, was nicht. Trackboxx selbst wird nie erreicht.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,18 +7,10 @@ import { browser, drawFreely, open, saveMinka, types } from './helpers.js';
 import { site } from '../site.js';
 
 const LIVE = 'https://felinopia.com/';
-const SCRIPT = 'https://cdn.trackboxx.info/p/tracker-ad.js';
-// Meldet Klicks wie das Original: alles Anklickbare mit Text, Adresse und Beschriftung, außer in Bereichen mit „um-no-capture“.
-const TRACKER = `{
-  const queue = window.trackboxx.q;
-  window.reported = queue.map((call) => [...call]);
-  const report = (kind, element) => window.reported.push([kind, element.outerHTML]);
-  for (const link of document.querySelectorAll('a')) if (link.hostname && link.hostname !== location.hostname) link.addEventListener('click', () => report('extern', link));
-  document.addEventListener('click', ({ target }) => { if (!target.closest('.um-no-capture')) report('klick', target.closest('a, button') ?? target); });
-}`;
+const COUNTER = 'https://hit.trackboxx.info/visit-handler';
 
 // Öffnet eine Seite so, als läge sie unter felinopia.com.
-const openLive = async (t, path, before) => {
+const openLive = async (t, path, referer) => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
   context.setDefaultTimeout(8000);
   t.after(() => context.close());
@@ -26,34 +18,39 @@ const openLive = async (t, path, before) => {
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     if (!/^https?:$/.test(url.protocol)) { await route.continue(); return; }
-    if (url.href === SCRIPT) { foreign.push(url.href); await route.fulfill({ contentType: 'text/javascript', body: TRACKER }); return; }
     if (url.origin !== new URL(LIVE).origin) { foreign.push(url.href); await route.abort(); return; }
     const file = url.pathname.slice(1) + (url.pathname.endsWith('/') ? 'index.html' : '');
     await route.fulfill({ contentType: types[extname(file)], body: readFileSync(new URL(file, site)) });
   });
   const page = await context.newPage();
-  if (before) await page.addInitScript(before);
-  await page.goto(LIVE + path);
+  await page.goto(LIVE + path, { referer });
+  await page.waitForLoadState('networkidle');
   return { context, page, foreign };
 };
-const reported = (page) => page.evaluate(() => window.reported);
+// Die eine erlaubte Meldung: Seite, Herkunft und Kennung der Website, sonst nichts.
+const visit = (p, r = '') => `${COUNTER}?${new URLSearchParams({ sid: 'TB-71532482', h: 'https://felinopia.com', p, r })}`;
 
-test('Zählung: Auf der echten Adresse wird der Seitenaufruf gezählt, in der Vorschau nicht', async (t) => {
-  const { page, foreign } = await openLive(t, '');
-  await page.waitForFunction(() => window.reported);
-  assert.deepEqual(await reported(page), [['set', 'siteId', 'TB-71532482'], ['trackPageview']]);
-  assert.deepEqual(foreign, [SCRIPT]);
+test('Zählung: Auf der echten Adresse wird nur Seite und Herkunft gemeldet, in der Vorschau nichts', async (t) => {
+  const { context, foreign } = await openLive(t, 'karten/?name=Minka#19-sonne&name=Minka', 'https://example.org/suche?q=geheim');
+  assert.deepEqual(foreign, [visit('/karten/', 'https://example.org/suche')]);
+  assert.equal((await context.cookies()).length, 0);
   const local = await open(t, '');
-  assert.equal(await local.page.locator('#trackboxx-script').count(), 0);
+  assert.deepEqual(await local.page.evaluate(() => performance.getEntriesByType('resource').filter(({ name }) => name.includes('trackboxx'))), []);
   assert.deepEqual(local.problems, []);
 });
 
-test('Zählung: Karten, Katze und Notizen bleiben geheim, der Klick auf Ko-fi zählt', async (t) => {
-  const { context, page } = await openLive(t, '');
+test('Zählung: Bildschirm, Zeitzone und Browserkennung liest die Seite dafür nicht aus', async () => {
+  const code = readFileSync(new URL('assets/stats.js', site), 'utf8');
+  assert.doesNotMatch(code, /screen|Intl|timeZone|navigator|innerWidth|clientWidth|getComputedStyle/);
+});
+
+test('Zählung: Karten, Katze, Notizen und Klicks bleiben geheim', async (t) => {
+  const { page, foreign } = await openLive(t, '');
   await saveMinka(page);
   await page.reload();
-  await page.waitForFunction(() => window.reported);
-  // Klicks sollen melden, aber nicht wegführen.
+  await page.waitForLoadState('networkidle');
+  assert.deepEqual(foreign, [visit('/'), visit('/')]);
+  // Links sollen nicht wegführen.
   await page.evaluate(() => addEventListener('click', (event) => { if (event.target.closest('a')) event.preventDefault(); }, true));
   await drawFreely(page);
   await page.click('.languages summary');
@@ -61,54 +58,32 @@ test('Zählung: Karten, Katze und Notizen bleiben geheim, der Klick auf Ko-fi z�
   await page.click('#share');
   await page.waitForFunction(() => document.querySelector('#platforms a').href);
   for (const link of await page.locator('#platforms a').all()) await link.click();
-  await page.locator('#reading .card').click();
-  assert.deepEqual((await reported(page)).slice(2), [], 'nichts davon wird gemeldet');
   await page.locator('footer .treat a').click();
-  const calls = (await reported(page)).slice(2);
-  assert.deepEqual(calls.map(([kind]) => kind).sort(), ['extern', 'klick']);
-  for (const [, html] of calls) assert.match(html, /ko-fi\.com/);
-  assert.equal((await context.cookies()).length, 0);
+  await page.waitForLoadState('networkidle');
+  assert.equal(foreign.length, 2, 'nichts davon wird gemeldet');
 });
 
-test('Zählung: Kommt Trackboxx erst nach dem Teilen an, bleiben die Links zum Teilen trotzdem geheim', async (t) => {
-  const { page } = await openLive(t, '');
-  await saveMinka(page);
-  await page.reload();
-  await page.waitForFunction(() => window.reported);
-  await drawFreely(page);
-  await page.click('#share');
-  await page.waitForFunction(() => document.querySelector('#platforms a').href);
-  await page.evaluate((code) => {
-    addEventListener('click', (event) => { if (event.target.closest('a')) event.preventDefault(); }, true);
-    window.trackboxx.q = [];
-    document.head.append(Object.assign(document.createElement('script'), { textContent: code }));
-  }, TRACKER);
-  for (const link of await page.locator('#platforms a').all()) await link.click();
-  assert.deepEqual(await reported(page), []);
-});
-
-test('Zählung: Wer widerspricht, lädt nichts mehr von Trackboxx, bis er es wieder erlaubt', async (t) => {
+test('Zählung: Wer widerspricht, meldet Trackboxx nichts mehr, bis er es wieder erlaubt', async (t) => {
   const { page, foreign } = await openLive(t, 'datenschutz/');
   const button = page.locator('#stats');
   assert.equal(await button.innerText(), 'Besuche nicht mehr zählen');
   await button.click();
   assert.equal(await button.innerText(), 'Besuche wieder zählen');
-  await page.waitForFunction(() => window.reported);
   foreign.length = 0;
   await page.goto(LIVE);
   await page.goto(`${LIVE}datenschutz/`);
+  await page.waitForLoadState('networkidle');
   assert.deepEqual(foreign, []);
   await button.click();
   assert.equal(await page.evaluate(() => localStorage.getItem('tbTrackingEnabled')), null);
   await page.goto(LIVE);
-  await page.waitForFunction(() => window.reported);
-  assert.deepEqual(foreign, [SCRIPT]);
+  await page.waitForLoadState('networkidle');
+  assert.deepEqual(foreign, [visit('/')]);
 });
 
-test('Zählung: Album und Erinnerungskarte laden nichts von Trackboxx', async (t) => {
+test('Zählung: Album und Erinnerungskarte melden Trackboxx nichts', async (t) => {
   for (const path of ['album/', 'erinnerung/']) {
-    const { page, foreign } = await openLive(t, path);
-    await page.waitForLoadState('networkidle');
+    const { foreign } = await openLive(t, path);
     assert.deepEqual(foreign, [], path);
   }
 });
