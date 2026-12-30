@@ -45,7 +45,7 @@ window.Meow = (() => {
     player.preservesPitch = false;
     // Vorab geladen, sonst direkt von der Website, bei einem Aussetzer noch einmal.
     // Firefox lehnt den ersten Ton manchmal ab, bis sein Tonmodul läuft. Das dauert auf langsamen Geräten über eine Sekunde, deshalb mit wachsendem Abstand weiterversuchen.
-    const attempts = [[ready.get(name), 0], [urlOf(name), 0], [urlOf(name), 0], [urlOf(name), 250], [urlOf(name), 700], [urlOf(name), 1500]].filter(([source]) => source);
+    const attempts = [[ready.get(name), 0], [urlOf(name), 0], [urlOf(name), 0], ...[250, 500, 750, 1000, 1250].map((wait) => [urlOf(name), wait])].filter(([source]) => source);
     for (const [source, wait] of attempts) {
       if (wait) await new Promise((done) => { setTimeout(done, wait); });
       if (!playing.has(player)) return;
