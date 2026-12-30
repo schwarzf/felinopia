@@ -75,7 +75,7 @@ python3 -m http.server -d site 8000
 ## Suchmaschinen
 
 - **Kopfdaten:** Titel, Beschreibung, kanonische Adresse, Sprachverweise und strukturierte Daten entstehen in `tools/layout.py` und `tools/pages.py`.
-- **Sitemap:** Sie nennt zu jeder Seite den Tag, an dem sich ihr Inhalt geändert hat, und als Kommentar eine Prüfzahl dieses Inhalts. Bei der Veröffentlichung vergleicht der Bau mit der Sitemap, die gerade online ist. Google wertet das Datum nur aus, solange es stimmt. Lokal gebaut steht überall heute.
+- **Sitemap:** Sie nennt zu jeder Seite, wann sich ihr Inhalt geändert hat, und als Kommentar eine Prüfzahl dieses Inhalts. Bei der Veröffentlichung vergleicht der Bau mit der Sitemap, die gerade online ist. Google wertet das nur aus, solange es stimmt. Lokal gebaut steht überall jetzt.
 - **IndexNow:** Nach jeder Veröffentlichung meldet `tools/indexnow.py` die geänderten Seiten an Bing, Yandex, Naver, Seznam und Yep. Der Nachweis dafür ist die Textdatei mit dem langen Namen in `src/`. Google nimmt nicht teil und liest die Sitemap über die Search Console.
 
 ## Besucherzählung

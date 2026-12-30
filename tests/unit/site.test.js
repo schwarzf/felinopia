@@ -42,8 +42,9 @@ test('Nur geänderte Seiten bekommen in der Sitemap ein neues Datum', () => {
   execFileSync('python3', ['-c', script, target], { cwd: root, input: published });
   const days = Object.fromEntries([...readFileSync(target, 'utf8').matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)</g)].map(([, url, day]) => [url.replace(HOME, ''), day]));
   rmSync(target);
-  const today = new Date().toISOString().slice(0, 10);
-  assert.deepEqual([days[''], days['album/'], days['karten/'], days['quiz/']], ['2026-12-30', today, '2026-12-31', today]);
+  assert.deepEqual([days[''], days['karten/']], ['2026-12-30', '2026-12-31']);
+  // Mit Uhrzeit, damit auch die zweite Änderung eines Tages gemeldet wird
+  for (const page of ['album/', 'quiz/']) assert.ok(days[page].includes('T') && Math.abs(Date.now() - Date.parse(days[page])) < 60_000, page);
 });
 
 test('Jede Seite nennt ihre eigene Adresse als die richtige', () => {
