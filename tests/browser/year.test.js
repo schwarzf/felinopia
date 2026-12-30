@@ -1,7 +1,7 @@
 // Besondere Tage und Jahreskarte.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { IDS, axeClean, calls, collect, drawFirst, fakeShare, heading, home, openAt, opened, ownPicture, saveMinka, shareLink } from './helpers.js';
+import { IDS, axeClean, calls, collect, drawFirst, drawn, fakeShare, heading, home, openAt, opened, ownPicture, saveMinka, shareLink } from './helpers.js';
 
 const years = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('katzentarot-jahreskarten')));
 const backs = (page) => page.locator('.pick img, img.back').evaluateAll((images) => [...new Set(images.map((image) => new URL(image.src).pathname.split('/').at(-1)))]);
@@ -125,6 +125,7 @@ test('Die Jahreskarte lässt sich mit der eigenen Katze teilen', async (t) => {
   await fakeShare(page, { clipboard: 'ok' });
   await shareLink(page);
   assert.ok((await calls(page))[0][1].endsWith('/katzentarot/karten/die-sonne/'));
+  await drawn(page);
   assert.equal(await page.locator('#save-image').getAttribute('download'), 'katzentarot-die-sonne-2027.jpg');
   await saveMinka(page);
   await page.reload();

@@ -1,7 +1,7 @@
 // Karten als Bild und Link teilen.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MINKA, axeClean, calls, fakeShare, home, open, opened, overflow, saveMinka, shareLink, turned } from './helpers.js';
+import { MINKA, axeClean, calls, drawn, fakeShare, home, open, opened, overflow, saveMinka, shareLink, turned } from './helpers.js';
 
 const TRIO = '#19-sonne,kelche-01,staebe-02';
 const picture = (page) => page.locator('#sharing img');
@@ -11,7 +11,6 @@ const openShare = async (page) => {
   await page.locator('#sharing').waitFor();
   await drawn(page);
 };
-const drawn = (page) => page.waitForFunction(() => !document.querySelector('#sharing').hasAttribute('aria-busy') && document.querySelector('#sharing img').complete && document.querySelector('#sharing img').naturalWidth > 0);
 const size = (page) => picture(page).evaluate((img) => [img.naturalWidth, img.naturalHeight]);
 // Grobe Helligkeit in einem Raster, um Bilder zu vergleichen und leere zu erkennen.
 // Gelesen wird die fertige Datei, die auch geteilt wird. Die Vorschau zeichnet Safari erst, wenn sie zu sehen ist.
