@@ -56,10 +56,10 @@ test('Keltisches Kreuz: Alle zehn Karten kommen auf das Bild und in den Link', a
   await page.click('#share');
   for (const [format, height] of [['story', 1920], ['post', 1350]]) {
     await page.locator(`label:has([name=format][value=${format}])`).click();
-    await page.waitForFunction((size) => { const image = document.querySelector('#sharing img'); return !document.querySelector('#sharing').hasAttribute('aria-busy') && image.naturalHeight === size; }, height);
+    await page.waitForFunction((size) => { const image = document.querySelector('#sharing > img'); return !document.querySelector('#sharing').hasAttribute('aria-busy') && image.naturalHeight === size; }, height);
     // Zwei Reihen zu fünf: An zehn Stellen liegt je eine Karte mit goldenem Rahmen, dazwischen ist Himmel.
     const golden = await page.evaluate(() => {
-      const image = document.querySelector('#sharing img');
+      const image = document.querySelector('#sharing > img');
       const canvas = Object.assign(document.createElement('canvas'), { width: image.naturalWidth, height: image.naturalHeight });
       const pen = canvas.getContext('2d');
       pen.drawImage(image, 0, 0);
@@ -72,7 +72,7 @@ test('Keltisches Kreuz: Alle zehn Karten kommen auf das Bild und in den Link', a
     });
     assert.ok(golden.every((count) => count > 5), `${format}: ${golden}`);
   }
-  assert.equal((await page.locator('#sharing img').getAttribute('alt')).split(', ').length, 10);
+  assert.equal((await page.locator('#sharing > img').getAttribute('alt')).split(', ').length, 10);
   await switchTo(page, 'de');
   await page.waitForURL(`${home}${CROSS}${TEN}${MINKA}`);
   await turned(page, 10);

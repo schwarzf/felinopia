@@ -73,10 +73,10 @@ test('Du und deine Katze: teilen, auf Wunsch ohne den Namen', async (t) => {
     const { fillText } = CanvasRenderingContext2D.prototype;
     CanvasRenderingContext2D.prototype.fillText = function spy(text, ...rest) { window.written.push(text); fillText.call(this, text, ...rest); };
   });
-  const ready = () => page.waitForFunction(() => !document.querySelector('#sharing').hasAttribute('aria-busy') && document.querySelector('#sharing img').naturalWidth > 0);
+  const ready = () => page.waitForFunction(() => !document.querySelector('#sharing').hasAttribute('aria-busy') && document.querySelector('#sharing > img').naturalWidth > 0);
   await page.click('#share');
   await ready();
-  assert.equal(await page.locator('#sharing img').getAttribute('alt'), 'Die Sonne, Minka als „Ass der Kelche“, Minka als „Zwei der Stäbe“');
+  assert.equal(await page.locator('#sharing > img').getAttribute('alt'), 'Die Sonne, Minka als „Ass der Kelche“, Minka als „Zwei der Stäbe“');
   for (const place of ['Du', 'Minka', 'Ihr beide']) assert.ok((await page.evaluate(() => window.written)).includes(place), place);
   await page.evaluate(() => { window.written = []; });
   await page.uncheck('#with-name');

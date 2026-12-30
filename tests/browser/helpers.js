@@ -116,7 +116,7 @@ export const shareLink = async (page) => {
   await page.click('#send-link');
 };
 // Das Bild zum Teilen ist fertig gezeichnet.
-export const drawn = (page) => page.waitForFunction(() => !document.querySelector('#sharing').hasAttribute('aria-busy') && document.querySelector('#sharing img').complete && document.querySelector('#sharing img').naturalWidth > 0);
+export const drawn = (page) => page.waitForFunction(() => !document.querySelector('#sharing').hasAttribute('aria-busy') && document.querySelector('#sharing > img').complete && document.querySelector('#sharing > img').naturalWidth > 0);
 export const calls = (page) => page.evaluate(() => window.calls);
 export const axeClean = async (page, state) => {
   await page.evaluate(axe);

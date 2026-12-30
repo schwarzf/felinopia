@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { MINKA, axeClean, calls, drawn, fakeShare, home, open, opened, overflow, saveMinka, shareLink, turned } from './helpers.js';
 
 const TRIO = '#19-sonne,kelche-01,staebe-02';
-const picture = (page) => page.locator('#sharing img');
+const picture = (page) => page.locator('#sharing > img');
 // Öffnet das Feld und wartet, bis das Bild fertig ist.
 const openShare = async (page) => {
   await page.click('#share');
@@ -36,7 +36,7 @@ test('Karte teilen macht ein Bild im Format für Storys und Beiträge', async (t
   const story = await look(page);
   assert.ok(Math.max(...story) - Math.min(...story) > 400, `nicht leer: ${Math.min(...story)} bis ${Math.max(...story)}`);
   await page.locator('#sharing input[value=post]').check();
-  await page.waitForFunction(() => document.querySelector('#sharing img').naturalHeight === 1350);
+  await page.waitForFunction(() => document.querySelector('#sharing > img').naturalHeight === 1350);
   const save = page.locator('#save-image');
   assert.equal(await save.getAttribute('download'), 'katzentarot-die-sonne.jpg');
   const [download] = await Promise.all([page.waitForEvent('download'), save.click()]);
@@ -64,7 +64,7 @@ test('Lässt sich die Karte erst verzögert zeichnen, fehlt sie trotzdem nicht a
       first ??= performance.now();
       if (performance.now() - first > 300) drawImage.apply(this, values);
     };
-    document.querySelector('#sharing img').removeAttribute('src');
+    document.querySelector('#sharing > img').removeAttribute('src');
   });
   await openShare(page);
   assert.ok(difference(await look(page), expected) < 20, 'Karte ist zu sehen');
@@ -127,7 +127,7 @@ test('Der Name der Katze lässt sich weglassen, im Bild und im Link', async (t) 
   await shareLink(page);
   assert.equal((await calls(page))[0][1], `${home}#19-sonne${MINKA}`);
   await page.locator('#with-name').uncheck();
-  await page.waitForFunction(() => !document.querySelector('#sharing img').alt.includes('Minka'));
+  await page.waitForFunction(() => !document.querySelector('#sharing > img').alt.includes('Minka'));
   await drawn(page);
   assert.notDeepEqual(await look(page), named);
   await fakeShare(page, { clipboard: 'ok' });
@@ -168,7 +168,7 @@ test('Drei Karten kommen gemeinsam auf ein Bild', async (t) => {
     assert.equal(await page.locator('#save-image').getAttribute('download'), name);
     const all = await look(page);
     await page.locator('#with-name').uncheck();
-    await page.waitForFunction(() => !document.querySelector('#sharing img').alt.includes('Minka'));
+    await page.waitForFunction(() => !document.querySelector('#sharing > img').alt.includes('Minka'));
     await drawn(page);
     assert.notDeepEqual(await look(page), all);
     assert.deepEqual(problems, []);

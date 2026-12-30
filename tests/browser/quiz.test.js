@@ -48,7 +48,7 @@ test('Quiz: Ein geteiltes Ergebnis zeigt die fremde Katze und lädt zum eigenen 
   await shareLink(page);
   const [[, url]] = await calls(page);
   assert.equal(url, `${home}quiz/#15-teufel${MINKA}`);
-  await page.waitForFunction(() => document.querySelector('#sharing img').naturalWidth === 1080);
+  await page.waitForFunction(() => document.querySelector('#sharing > img').naturalWidth === 1080);
   const other = await open(t, url.slice(home.length));
   await opened(other.page);
   assert.equal(await heading(other.page), 'Minka als „Der Teufel“');
