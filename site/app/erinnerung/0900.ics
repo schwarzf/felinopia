@@ -11,7 +11,7 @@ DURATION:PT5M
 RRULE:FREQ=DAILY
 SUMMARY:Katzentarot: Karte des Tages
 DESCRIPTION:Deine Karte des Tages wartet. Öffne das Katzentarot auf deinem
-  Startbildschirm oder im Browser: https://schwarzf.github.io/katzentarot/
+  Startbildschirm oder im Browser: https://felinopia.com/
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY

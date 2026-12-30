@@ -11,7 +11,7 @@ DURATION:PT5M
 RRULE:FREQ=DAILY
 SUMMARY:Tarô dos gatos: carta do dia
 DESCRIPTION:A sua carta do dia está esperando. Abra o Tarô dos gatos pela
-  tela inicial ou no navegador: https://schwarzf.github.io/katzentarot/pt/
+  tela inicial ou no navegador: https://felinopia.com/pt/
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY

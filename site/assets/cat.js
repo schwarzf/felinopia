@@ -176,5 +176,5 @@ window.OwnCat = (() => {
     return dress(template, cat, title);
   };
 
-  return { COATS, PATTERNS, EYES, HAIR, AGES, DEFAULT, cleanName, load, save, remove, toHash, fromHash, render, portrait };
+  return { check, COATS, PATTERNS, EYES, HAIR, AGES, DEFAULT, cleanName, load, save, remove, toHash, fromHash, render, portrait };
 })();

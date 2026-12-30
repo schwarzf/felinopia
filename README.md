@@ -1,8 +1,8 @@
-# Katzentarot
+# Felinopia
 
-Tarot mit Katzen in sechs Sprachen (Deutsch, Englisch, Französisch, Spanisch, brasilianisches Portugiesisch, Italienisch), mit hellem und dunklem Modus.
+Das Katzentarot unter [felinopia.com](https://felinopia.com/): Tarot mit Katzen in sechs Sprachen (Deutsch, Englisch, Französisch, Spanisch, brasilianisches Portugiesisch, Italienisch), mit hellem und dunklem Modus.
 
-Adresse: https://schwarzf.github.io/katzentarot/ (weitere Sprachen: `/en/`, `/fr/`, `/es/`, `/pt/`, `/it/`)
+Adresse: https://felinopia.com/ (weitere Sprachen: `/en/`, `/fr/`, `/es/`, `/pt/`, `/it/`). Früher lag es unter https://schwarzf.github.io/katzentarot/, siehe „Umzug von der alten Adresse“.
 
 ## Aufbau
 
@@ -64,6 +64,22 @@ Lokal ansehen:
 ```bash
 python3 -m http.server -d site 8000
 ```
+
+## Umzug von der alten Adresse
+
+Jede Adresse hat ihren eigenen Browserspeicher. Damit Album, Tagebuch, Jahreskarten, eigene Katzen und Einstellungen nicht verloren gehen, soll im Repo `katzentarot` eine Weiterleitung für jede alte Seite liegen. Sie entsteht aus der gebauten Website:
+
+```bash
+python3 tools/old_address.py <Ordner>
+```
+
+- `tools/old-address.js` läuft unter der alten Adresse. Hat der Browser dort nichts gespeichert, geht es direkt zur selben Seite der neuen. Sonst stehen die Einträge hinter dem `#` von `umzug.html`, also dort, wo sie kein Server sieht.
+- `site/assets/arrival.js` übernimmt sie auf `umzug.html`, ohne Vorhandenes zu überschreiben, und jede Sendung nur einmal (Eintrag `katzentarot-umzug`). Kommt der Aufruf nicht nachweislich von der alten Adresse, fragt die Seite erst nach.
+- Die alte App auf dem Startbildschirm leitet nicht weiter, sondern erklärt den Umzug.
+
+Die Einträge im Browserspeicher und die Kennung im Kalender (`tools/app.py`) behalten ihre alten Namen, damit nichts doppelt entsteht. Die Weiterleitung muss dauerhaft bestehen bleiben, denn alte Links und Lesezeichen gibt es weiter.
+
+Die Adresse selbst steht in `tools/address.py`, `site/assets/picture.js`, `tools/old-address.js` und `tests/languages.js`. Eingetragen wird die Domain in den Einstellungen des Repos unter „Pages“, eine Datei `CNAME` ist dafür nicht nötig.
 
 ## Tests
 

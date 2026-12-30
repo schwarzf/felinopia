@@ -11,8 +11,7 @@ DURATION:PT5M
 RRULE:FREQ=DAILY
 SUMMARY:Tarot des chats : carte du jour
 DESCRIPTION:Ta carte du jour t’attend. Ouvre le Tarot des chats depuis to
- n écran d’accueil ou dans ton navigateur : https://schwarzf.github.io/
- katzentarot/fr/
+ n écran d’accueil ou dans ton navigateur : https://felinopia.com/fr/
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY

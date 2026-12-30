@@ -11,7 +11,7 @@ DURATION:PT5M
 RRULE:FREQ=DAILY
 SUMMARY:Cat Tarot: card of the day
 DESCRIPTION:Your card of the day is waiting. Open Cat Tarot from your home 
- screen or in your browser: https://schwarzf.github.io/katzentarot/en/
+ screen or in your browser: https://felinopia.com/en/
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY

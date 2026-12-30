@@ -97,6 +97,17 @@ MEMORIAL=dict(dir='es/recuerdo',title='Crear una tarjeta de recuerdo para tu gat
   hint='Nada de esto se guarda ni se transmite. Guarda la imagen antes de salir de la página.',
   help='Si la pena pesa demasiado en este momento: en <a href="https://findahelpline.com/es-419" rel="noreferrer">findahelpline.com</a> encontrarás líneas de ayuda gratuitas y confidenciales en muchos países.')
 
+# Umzug von der alten Adresse nach felinopia.com (umzug.html und tools/old_address.py)
+MOVE=dict(h='El Tarot de gatos se ha mudado',
+ text='Ahora lo encuentras en felinopia.com.',
+ app='Esta app todavía pertenece a la dirección antigua. Abre la nueva: tu álbum, tu diario y tu gato van contigo, y allí se explica cómo volver a poner la app en la pantalla de inicio. Si no funciona, copia el enlace y ábrelo en tu navegador. También contiene tus notas, así que no lo compartas.',
+ open='Ir a felinopia.com',
+ copy='Copiar enlace',
+ copied='Enlace copiado',
+ failed='No se ha podido copiar.',
+ ask='Este enlace trae un álbum, notas o un gato de la dirección antigua. ¿Quieres guardarlos en este navegador? Lo que ya hay aquí se conserva.',
+ yes='Guardar',
+ no='No guardar')
 LABELS=dict(
  album=dict(
   collected='{n} de {total} reunidas',

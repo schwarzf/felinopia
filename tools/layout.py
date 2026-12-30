@@ -1,10 +1,10 @@
 """Rahmen und wiederkehrende Bausteine aller Seiten."""
 import html
+from address import HOME_URL
 from deck import SITE,cards,slug
 from legal import O as OPERATOR
 from texts import LANGS,LANGUAGE,T,MODES,MORE,CARD,SHARE,ALBUM,EDITOR,APP
 
-HOME_URL='https://schwarzf.github.io/katzentarot/'
 KEYS=(None,'staebe','kelche','schwerter','muenzen') # Reihenfolge der Gruppen in T, None steht für die großen Arkana
 def up(path): return '../'*path.count('/')
 

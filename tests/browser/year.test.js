@@ -124,7 +124,7 @@ test('Die Jahreskarte lässt sich mit der eigenen Katze teilen', async (t) => {
   await opened(page);
   await fakeShare(page, { clipboard: 'ok' });
   await shareLink(page);
-  assert.ok((await calls(page))[0][1].endsWith('/katzentarot/karten/die-sonne/'));
+  assert.ok((await calls(page))[0][1] === `${home}karten/die-sonne/`);
   await drawn(page);
   assert.equal(await page.locator('#save-image').getAttribute('download'), 'katzentarot-die-sonne-2027.jpg');
   await saveMinka(page);
@@ -134,7 +134,7 @@ test('Die Jahreskarte lässt sich mit der eigenen Katze teilen', async (t) => {
   assert.equal(await heading(page), 'Minka als „Die Sonne“');
   await fakeShare(page, { clipboard: 'ok' });
   await shareLink(page);
-  assert.ok((await calls(page))[0][1].endsWith('/katzentarot/#19-sonne&cat=black.bib.green&name=Minka'));
+  assert.ok((await calls(page))[0][1] === `${home}#19-sonne&cat=black.bib.green&name=Minka`);
   assert.deepEqual(problems, []);
 });
 

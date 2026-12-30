@@ -1,4 +1,4 @@
-// Gemeinsames der Browsertests: Server mit demselben Unterordner wie auf GitHub Pages, Browser und wiederkehrende Schritte.
+// Gemeinsames der Browsertests: Server, Browser und wiederkehrende Schritte.
 import { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -13,9 +13,8 @@ const { [ENGINE]: engine, devices } = require('playwright');
 export { devices };
 const axe = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
-const BASE = '/katzentarot/';
 export const site = new URL('../../site/', import.meta.url);
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.txt': 'text/plain', '.png': 'image/png', '.jpg': 'image/jpeg', '.ics': 'text/calendar', '.webmanifest': 'application/manifest+json' };
+export const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.txt': 'text/plain', '.png': 'image/png', '.jpg': 'image/jpeg', '.ics': 'text/calendar', '.webmanifest': 'application/manifest+json' };
 export const all = readdirSync(site, { recursive: true }).map((file) => file.replaceAll('\\', '/')).filter((file) => file.endsWith('index.html')).map((file) => file.slice(0, -'index.html'.length));
 // Die Kartenseiten haben denselben Aufbau, deshalb genügen im Browser je Sprache einige mit kurzem und langem Namen.
 const samples = ['karten/der-narr/', 'karten/koenigin-der-schwerter/', 'en/cards/the-high-priestess/', 'en/cards/king-of-pentacles/'];
@@ -28,7 +27,7 @@ export const pagesOf = (lang) => {
 export const MINKA = '&cat=black.bib.green&name=Minka';
 export let home;
 let server;
-let browser;
+export let browser;
 let outdated = false;
 // Liefert statt Programm und Gestaltung den Stand von gestern.
 export const serveOutdated = (value) => { outdated = value; };
@@ -37,8 +36,7 @@ before(async () => {
   server = createServer((request, response) => {
     const path = new URL(request.url, 'http://x').pathname;
     try {
-      if (!path.startsWith(BASE)) throw new Error('außerhalb');
-      const file = path.slice(BASE.length) + (path.endsWith('/') ? 'index.html' : '');
+      const file = path.slice(1) + (path.endsWith('/') ? 'index.html' : '');
       const old = outdated && /\.(css|js)$/.test(file);
       const body = old ? '/* Stand von gestern */' : readFileSync(new URL(file, site));
       const headers = { 'content-type': types[extname(file)], 'cache-control': 'max-age=600', 'accept-ranges': 'bytes' };
@@ -52,7 +50,7 @@ before(async () => {
     }
   });
   await new Promise((done) => { server.listen(0, '127.0.0.1', done); });
-  home = `http://127.0.0.1:${server.address().port}${BASE}`;
+  home = `http://127.0.0.1:${server.address().port}/`;
   // BROWSER_PATH: ein schon installierter Browser statt dem von Playwright
   browser = await engine.launch({ executablePath: process.env.BROWSER_PATH });
 });

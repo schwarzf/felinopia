@@ -2,6 +2,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
 
+export const HOME = 'https://felinopia.com/';
+
 const assets = new URL('../site/assets/', import.meta.url);
 const found = readdirSync(assets).flatMap((file) => /^deck-(\w+)\.js$/.exec(file)?.[1] ?? []);
 const ORDER = ['de', 'en', 'fr', 'es', 'pt', 'it'];

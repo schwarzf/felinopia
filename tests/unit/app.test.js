@@ -2,9 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { LANGS, TAG, dataOf, homeOf } from '../languages.js';
+import { HOME, LANGS, TAG, dataOf, homeOf } from '../languages.js';
 
-const HOME = 'https://schwarzf.github.io/katzentarot/';
 const site = new URL('../../site/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, site), 'utf8');
 const size = (path) => {

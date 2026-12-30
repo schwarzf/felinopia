@@ -3,7 +3,7 @@ import hashlib,html,re,shutil
 import app,legal,memorial,quiz
 from deck import SITE,cards,ids,art,slug
 from layout import HOME_URL,KEYS,EARLY,SOUND,up,write,folder,folders,facedown,open_card,drawing,choice,modes,more,invite,sharing,own_panel
-from texts import LANGS,LANGUAGE,T,HOME,CARD,SPREAD,YEAR,ALBUM,EDITOR,APP,QUIZ,MEMORIAL,LABELS
+from texts import LANGS,LANGUAGE,T,HOME,CARD,SPREAD,YEAR,ALBUM,EDITOR,APP,QUIZ,MEMORIAL,MOVE,LABELS
 
 def home_page(lang):
     x=HOME[lang]; path=LANGUAGE[lang]['home']; base=up(path)
@@ -299,11 +299,41 @@ def sitemap():
     urls=[LANGUAGE[l]['home'] for l in LANGS]+[url for l in LANGS for url in (*(f'{d}/' for d in (*(x['dir'] for x in SPREAD[l]['layouts']),YEAR[l]['dir'],QUIZ[l]['dir'],MEMORIAL[l]['dir'],EDITOR[l]['dir'],APP[l]['dir'],ALBUM[l]['dir'],T[l]['dir'],*LANGUAGE[l]['legal'])),*(folder(key,l) for key in ids))]
     (SITE/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{HOME_URL}{u}</loc></url>\n' for u in urls)+'</urlset>\n',encoding='utf-8')
 
+def robots():
+    (SITE/'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {HOME_URL}sitemap.xml\n',encoding='utf-8')
+
+def arrival():
+    """Zwischenseite für alle, die von der alten Adresse kommen. Fast immer geht sie sofort weiter, nur fremde Links fragen nach."""
+    sections=''.join(f'''
+    <section lang="{LANGUAGE[lang]['tag']}" data-folder="{LANGUAGE[lang]['home'].rstrip('/')}" hidden>
+      <h1>{MOVE[lang]['h']}</h1>
+      <p>{MOVE[lang]['ask']}</p>
+      <p class="actions"><button class="yes" type="button">{MOVE[lang]['yes']}</button> <button class="no" type="button">{MOVE[lang]['no']}</button></p>
+    </section>''' for lang in LANGS)
+    scripts=''.join(f'  <script src="assets/{s}" defer></script>\n' for s in ('deck-de.js','cat.js','days.js','notes.js','years.js','arrival.js'))
+    (SITE/'umzug.html').write_text(f'''<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{T['de']['site']}</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+{scripts}</head>
+<body data-base="">
+  <main>{sections}
+    <noscript><p><a href="./">{HOME_URL}</a></p></noscript>
+  </main>
+</body>
+</html>
+''',encoding='utf-8')
+
 def stamp():
     """Ändert sich Programm oder Gestaltung, laden Browser alles neu statt der gespeicherten Fassung."""
     files=sorted([f'assets/{f.name}' for f in (SITE/'assets').iterdir() if f.suffix in ('.css','.js','.json')]+[f'assets/meows/{f.name}' for f in (SITE/'assets/meows').iterdir()]+[f'cards/own/{f.name}' for f in (SITE/'cards/own').iterdir()])
     version=hashlib.sha256(b''.join((SITE/f).read_bytes() for f in files)).hexdigest()[:10]
-    for page in SITE.rglob('index.html'):
+    for page in (SITE/'umzug.html',*SITE.rglob('index.html')):
         text=page.read_text(encoding='utf-8')
         text=re.sub(r'(="[^"]*assets/[\w-]+\.(?:css|js))(?:\?v=\w*)?"',rf'\1?v={version}"',text)
         text=re.sub(r'<body data-base="([^"]*)"(?: data-version="\w*")?',rf'<body data-base="\1" data-version="{version}"',text)
@@ -326,4 +356,6 @@ def build():
         app.reminders(lang,HOME_URL+LANGUAGE[lang]['home'])
         legal_pages(lang)
     sitemap()
+    robots()
+    arrival()
     stamp()

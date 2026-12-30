@@ -30,6 +30,7 @@ def reminders(lang,url):
     a=APP[lang]; folder=SITE/a['dir']/a['reminders']; folder.mkdir(parents=True,exist_ok=True)
     for time in TIMES:
         lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Katzentarot//Karte des Tages//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
+          # Die Kennung behält die alte Adresse, sonst stünde die Erinnerung nach erneutem Eintragen doppelt im Kalender.
           f'UID:karte-des-tages-{lang}-{time}@schwarzf.github.io','DTSTAMP:20261228T120000Z',f'DTSTART:{FIRST_DAY}T{time}00','DURATION:PT5M','RRULE:FREQ=DAILY',
           f"SUMMARY:{escape(a['event'])}",f"DESCRIPTION:{escape(a['note'].format(url))}",'TRANSP:TRANSPARENT',
           'BEGIN:VALARM','ACTION:DISPLAY',f"DESCRIPTION:{escape(a['event'])}",'TRIGGER:PT0S','END:VALARM','END:VEVENT','END:VCALENDAR']

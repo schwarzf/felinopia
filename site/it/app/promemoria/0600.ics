@@ -11,8 +11,7 @@ DURATION:PT5M
 RRULE:FREQ=DAILY
 SUMMARY:Tarocchi dei gatti: carta del giorno
 DESCRIPTION:La tua carta del giorno ti aspetta. Apri i Tarocchi dei gatti d
- alla schermata Home o nel browser: https://schwarzf.github.io/katzentarot/
- it/
+ alla schermata Home o nel browser: https://felinopia.com/it/
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY

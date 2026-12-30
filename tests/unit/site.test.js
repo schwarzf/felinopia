@@ -3,9 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { LANGS, TAG, dataOf, languageOf as language, translationsOf } from '../languages.js';
+import { HOME, LANGS, TAG, dataOf, languageOf as language, translationsOf } from '../languages.js';
 
-const HOME = 'https://schwarzf.github.io/katzentarot/';
 const KOFI = JSON.parse(readFileSync(new URL('../../data/operator.json', import.meta.url), 'utf8')).kofi;
 const site = new URL('../../site/', import.meta.url);
 const pages = readdirSync(site, { recursive: true }).map((file) => file.replaceAll('\\', '/')).filter((file) => file.endsWith('index.html')).map((file) => file.slice(0, -'index.html'.length));
@@ -19,6 +18,16 @@ test('Alle Seiten sind da und stehen in der Sitemap', () => {
   assert.equal(pages.length, LANGS.length * (14 + 78));
   const listed = [...readFileSync(new URL('sitemap.xml', site), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].replace(HOME, ''));
   assert.deepEqual(listed.sort(), [...pages].sort());
+});
+
+test('Suchmaschinen dürfen alles lesen und finden die Sitemap', () => {
+  assert.equal(readFileSync(new URL('robots.txt', site), 'utf8'), `User-agent: *\nAllow: /\n\nSitemap: ${HOME}sitemap.xml\n`);
+});
+
+test('Nirgends steht noch die alte Adresse, außer dort, wo es um den Umzug geht', () => {
+  const allowed = [...everywhere('datenschutz/').map((page) => `${page}index.html`), 'assets/arrival.js'];
+  const files = readdirSync(site, { recursive: true }).map((file) => file.replaceAll('\\', '/')).filter((file) => /\.(html|js|xml|webmanifest|txt)$/.test(file));
+  assert.deepEqual(files.filter((file) => readFileSync(new URL(file, site), 'utf8').includes('schwarzf.github.io')).sort(), allowed.sort());
 });
 
 test('Interne Links und Dateien gibt es', () => {
@@ -71,6 +80,8 @@ test('Jede Seite lädt ihre Skripte vollständig und in der richtigen Reihenfolg
       for (const [, file] of needs) assert.ok(scripts.slice(0, index).includes(file), `${page}: ${script} braucht ${file}`);
     });
   }
+  // Die Zwischenseite für den Umzug hat keinen gemeinsamen Rahmen.
+  for (const [, script] of readFileSync(new URL('umzug.html', site), 'utf8').matchAll(/assets\/([\w-]+\.js)\?v=/g)) used.add(script.replace('-de', ''));
   assert.deepEqual([...used].sort(), [...new Set(Object.keys(code).map((file) => file.replace(/^(deck|labels)-\w+/, '$1')))].sort(), 'jedes Skript wird gebraucht');
 });
 
@@ -132,7 +143,7 @@ test('Startseite und alle Seiten zum Ziehen verweisen auf die weiteren Seiten, n
 });
 
 test('Die Datenschutzerklärung nennt jeden Eintrag im Browserspeicher', () => {
-  for (const page of everywhere('datenschutz/')) for (const key of ['cat', 'cat-2', 'theme', 'sound', 'katzentarot-album', 'katzentarot-notizen', 'katzentarot-rueckseite', 'katzentarot-jahreskarten']) assert.match(html[page], new RegExp(`[„“«]\\s?${key}\\s?[“”»]`), `${page}: ${key}`);
+  for (const page of everywhere('datenschutz/')) for (const key of ['cat', 'cat-2', 'theme', 'sound', 'katzentarot-album', 'katzentarot-notizen', 'katzentarot-rueckseite', 'katzentarot-jahreskarten', 'katzentarot-umzug']) assert.match(html[page], new RegExp(`[„“«]\\s?${key}\\s?[“”»]`), `${page}: ${key}`);
 });
 
 test('Die Datenschutzerklärung nennt die Plattformen zum Teilen', () => {

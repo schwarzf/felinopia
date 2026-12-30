@@ -4,7 +4,7 @@
 window.Picture = (() => {
   const { lang, base } = window.Page;
   const LABELS = window.LABELS.picture;
-  const ADDRESS = 'schwarzf.github.io/katzentarot';
+  const ADDRESS = 'felinopia.com';
   const WIDTH = 1080;
   // Bei Storys verdecken die Apps oben und unten einen Streifen, dort steht nichts Wichtiges.
   const FORMATS = { story: { height: 1920, top: 250, bottom: 1600 }, post: { height: 1350, top: 95, bottom: 1265 } };

@@ -81,7 +81,7 @@ test('Mit der 78. Karte ist das Album voll, danach beginnt eine neue Runde', asy
   await axeClean(page, 'voll');
   await fakeShare(page, { clipboard: 'ok' });
   await page.click('#praise');
-  assert.match((await calls(page))[0][1], /alle 78 Katzen.*https?:\/\/\S+\/katzentarot\/$/);
+  assert.match((await calls(page))[0][1], /alle 78 Katzen.*http:\/\/127\.0\.0\.1:\d+\/$/);
 
   await page.clock.setFixedTime(new Date('2027-03-24T08:00:00+01:00'));
   await page.goto(home);
