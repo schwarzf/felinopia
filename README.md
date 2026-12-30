@@ -44,6 +44,7 @@ Jede Seite lädt nur, was sie braucht. Welche Skripte das sind, steht in `tools/
 | `sound.js` | Miauen abspielen | `Meow` |
 | `picture.js` | malt aus den Karten ein Bild zum Teilen | `Picture` |
 | `share.js` | Feld zum Teilen: Bild, Link und Plattformen | `Sharing` |
+| `stats.js` | Besucherzählung mit Trackboxx, nur auf felinopia.com, und ihr Schalter in der Datenschutzerklärung | |
 | `draw.js` | Gemeinsames beim Ziehen: Karte zeigen, Tonschalter, frühes Tippen | `Draw` |
 | `home.js`, `spread.js`, `overview.js`, `album.js` mit `diary.js` und `safe.js`, `card.js`, `editor.js`, `year.js`, `app.js` | je eine Seite: Startseite, Legungen, Übersicht, Album, einzelne Karte, „Meine Katze“, Jahreskarte, App und Erinnerung | |
 
@@ -65,6 +66,10 @@ Lokal ansehen:
 python3 -m http.server -d site 8000
 ```
 
+## Besucherzählung
+
+`site/assets/stats.js` lädt [Trackboxx](https://trackboxx.com/) auf allen Seiten außer Album, Erinnerungskarte und Umzugsseite (`counted=False` in `tools/`). `tracker-ad.js` von Trackboxx meldet neben Seitenaufrufen auch Klicks mit Beschriftung. Damit keine gezogenen Karten, Katzennamen oder Notizen dabei sind, bleiben der Inhalt der Seiten und die Sprachauswahl davon ausgenommen (Klasse `um-no-capture`), ebenso die Links zum Teilen. `tests/browser/stats.test.js` prüft das. Wer der Zählung in der Datenschutzerklärung widerspricht (Eintrag `tbTrackingEnabled`), lädt nichts mehr von Trackboxx. Kommen neue Funktionen dazu, darf außerhalb von `main` nichts Persönliches stehen.
+
 ## Umzug von der alten Adresse
 
 Jede Adresse hat ihren eigenen Browserspeicher. Damit Album, Tagebuch, Jahreskarten, eigene Katzen und Einstellungen nicht verloren gehen, soll im Repo `katzentarot` eine Weiterleitung für jede alte Seite liegen. Sie entsteht aus der gebauten Website:
@@ -79,7 +84,7 @@ python3 tools/old_address.py <Ordner>
 
 Die Einträge im Browserspeicher und die Kennung im Kalender (`tools/app.py`) behalten ihre alten Namen, damit nichts doppelt entsteht. Die Weiterleitung muss dauerhaft bestehen bleiben, denn alte Links und Lesezeichen gibt es weiter.
 
-Die Adresse selbst steht in `tools/address.py`, `site/assets/picture.js`, `tools/old-address.js` und `tests/languages.js`. Eingetragen wird die Domain in den Einstellungen des Repos unter „Pages“, eine Datei `CNAME` ist dafür nicht nötig.
+Die Adresse selbst steht in `tools/address.py`, `site/assets/picture.js`, `site/assets/stats.js`, `tools/old-address.js` und `tests/languages.js`. Eingetragen wird die Domain in den Einstellungen des Repos unter „Pages“, eine Datei `CNAME` ist dafür nicht nötig.
 
 ## Tests
 

@@ -28,11 +28,12 @@
   <meta name="theme-color" content="#f1e8d4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b1222" media="(prefers-color-scheme: dark)">
   <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
-  <link rel="stylesheet" href="../../assets/style.css?v=b185298833">
-  <script src="../../assets/labels-fr.js?v=b185298833" defer></script>
-  <script src="../../assets/page.js?v=b185298833" defer></script>
+  <link rel="stylesheet" href="../../assets/style.css?v=7008aeb659">
+  <script src="../../assets/labels-fr.js?v=7008aeb659" defer></script>
+  <script src="../../assets/page.js?v=7008aeb659" defer></script>
+  <script src="../../assets/stats.js?v=7008aeb659" defer></script>
 </head>
-<body data-base="../../" data-version="b185298833">
+<body data-base="../../" data-version="7008aeb659">
   <header>
     <nav class="menu" aria-label="Menu principal"><a href="../../fr/">Tirer une carte</a><a href="../../fr/album/">Album</a><a href="../../fr/cartes/">Toutes les cartes</a></nav>
     <details class="languages"><summary aria-label="Langue: Français (FR)" data-code="fr"><span>Français</span></summary><div><a href="../../datenschutz/" lang="de" hreflang="de">Deutsch</a><a href="../../en/privacy/" lang="en" hreflang="en">English</a><a href="../../es/privacidad/" lang="es" hreflang="es">Español</a><a href="../../pt/privacidade/" lang="pt-BR" hreflang="pt-BR">Português</a><a href="../../it/privacy/" lang="it" hreflang="it">Italiano</a></div></details>
@@ -41,7 +42,7 @@
   <main>
     <article class="prose">
 <h1>Politique de confidentialité</h1>
-<p>En bref : le Tarot des chats fonctionne dans ton navigateur. Je ne sais pas quelles cartes tu tires. Il n’y a ni cookies, ni statistiques de visite, ni publicité. Quand tu ouvres le site, l’hébergeur GitHub enregistre ton adresse IP.</p>
+<p>En bref : le Tarot des chats fonctionne dans ton navigateur. Je ne sais pas quelles cartes tu tires. Il n’y a ni cookies, ni publicité. Je compte les visites avec Trackboxx. Quand tu ouvres le site, l’hébergeur GitHub enregistre ton adresse IP.</p>
 <h2>Responsable du traitement</h2>
 <address>Florian Matthias Schwarz<br>Altvaterring 3<br>86415 Mering<br>Allemagne</address>
 <p>E-mail : <a href="mailto:crowtech1322@gmail.com">crowtech1322@gmail.com</a></p>
@@ -82,7 +83,11 @@
 <p>Le Tarot des chats se trouvait auparavant sur schwarzf.github.io/katzentarot. Si tu ouvres l’ancienne adresse, elle te redirige ici. Si ton navigateur y a déjà enregistré quelque chose (album, notes, cartes de l’année, tes propres chats, dos des cartes, mode clair ou sombre, miaulement), il l’emporte et l’enregistre ici dans les mêmes entrées. Ces données figurent brièvement dans l’adresse après le signe #. Ton navigateur n’envoie pas cette partie au serveur, mais elle peut apparaître dans son historique.</p>
 <p>Pour que rien n’arrive en double, ton navigateur retient un nombre de contrôle (Local Storage, entrée « katzentarot-umzug »). Il n’est pas transmis et reste jusqu’à ce que tu effaces les données du site. À l’ancienne adresse aussi, les entrées restent jusqu’à ce que tu y effaces les données du site. L’enregistrement est nécessaire pour que tu retrouves ton album et ton chat après le déménagement (§ 25, alinéa 2, n° 2 TDDDG).</p>
 <h2>Cookies et statistiques de visite</h2>
-<p>Je n’utilise pas de cookies et je ne compte pas les visites. Les polices et les images se trouvent sur ce site, aucun contenu d’autres fournisseurs n’est chargé.</p>
+<p>Je n’utilise pas de cookies. Les polices et les images se trouvent sur ce site. Ton navigateur ne charge un programme de Trackboxx que pour les statistiques de visite.</p>
+<p>Trackboxx me montre combien de visites il y a, quelles pages plaisent et d’où viennent les visiteurs. Le fournisseur est Trackboxx, Christian Pust, Humboldtstraße 9, 38820 Halberstadt, Allemagne. Pour cela, ton navigateur transmet à Trackboxx : la page ouverte, la page d’où tu viens, la taille de ton écran, ton fuseau horaire, l’heure, des informations sur ton navigateur et, pour des raisons techniques, ton adresse IP. Un clic dans le menu, dans le pied de page ou sur le lien vers Ko-fi est également signalé. Trackboxx traite ces données pour mon compte et n’utilise pas de cookies. Pour en savoir plus, consulte la <a href="https://trackboxx.com/datenschutzerklaerung">politique de confidentialité de Trackboxx</a> (en allemand).</p>
+<p>Les cartes que tu tires, tes notes, l’apparence et le nom de ton chat ne sont pas transmis. Si tu ouvres la page d’une carte, cela compte toutefois comme toute autre page consultée. Je ne compte rien dans l’album ni sur la page de la carte du souvenir.</p>
+<p>La base juridique est l’article 6, paragraphe 1, point f), du RGPD. Mon intérêt légitime est de savoir ce qui plaît aux visiteurs afin d’améliorer le site. Tu peux t’opposer à ce comptage à tout moment : touche le bouton, ton navigateur le retient (stockage local, entrée « tbTrackingEnabled » avec la valeur « no ») et ne charge plus rien de Trackboxx. L’entrée vaut pour ce navigateur et reste jusqu’à ce que tu autorises de nouveau le comptage ou que tu effaces les données du site. Cet enregistrement est nécessaire pour respecter ton opposition (§ 25, alinéa 2, n° 2 TDDDG).</p>
+<p class="actions"><button id="stats" type="button" data-off="Ne plus compter mes visites" data-on="Compter à nouveau mes visites" hidden></button></p>
 <h2>Si tu m’envoies un e-mail</h2>
 <p>Si tu m’écris, je traite ton adresse e-mail et ton message pour te répondre. La base juridique est l’article 6, paragraphe 1, point f), du RGPD. Mon intérêt légitime est de répondre à ta demande. Je supprime le message une fois la demande traitée, sauf si la loi m’oblige à le conserver.</p>
 <p>La boîte de réception est hébergée par Gmail. Le prestataire est Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irlande. Des données peuvent aussi parvenir aux États-Unis. Tu trouveras les détails dans les <a href="https://policies.google.com/privacy?hl=fr">règles de confidentialité de Google</a>.</p>

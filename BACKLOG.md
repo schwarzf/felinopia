@@ -182,7 +182,7 @@ Heute teilt der Knopf nur einen Link ohne Bild. In sozialen Medien zählt aber d
 - **Speicher:** Alles unter `felinopia.com` teilt sich denselben Browserspeicher. Neue Einträge brauchen eindeutige Namen, zum Beispiel `katzentarot-album`.
 - **Datenschutzerklärung:** Jeden neuen Eintrag in `data/legal/` in allen Sprachen ergänzen. Der Test in `tests/unit/site.test.js` prüft eine feste Liste von Einträgen, neue gehören auch dort hinein.
 - **Tests:** Datum und Tageswechsel mit gestellter Uhr prüfen, auch die Zeitumstellung und eine zurückgestellte Uhr.
-- **Erfolg:** Es gibt keine Besucherzählung. Ob mehr Besucher wiederkommen, lässt sich deshalb nur über Rückmeldungen erkennen.
+- **Erfolg:** Seit dem 30. Dezember 2026 zählt Trackboxx die Besuche, ohne Cookies. Wer wiederkommt, ist daran nicht zu erkennen.
 
 ## Bewusst nicht geplant
 
