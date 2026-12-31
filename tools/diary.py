@@ -4,7 +4,7 @@ Hier entstehen die Seiten. Texte und Comics liegen auf Vorrat in data/diary/, si
 python3 tools/diary.py --due <veröffentlichte Sitemap>: Fehlt dort ein fälliger Eintrag? Antwort true oder false.
 python3 tools/diary.py --previews: Vorlagen der Vorschaubilder als JSON für previews.js."""
 import datetime,html,json,os,re,shutil,sys
-import comics,stock
+import comics,ink,stock
 from address import HOME_URL
 from deck import SITE,ROOT,cards,slug
 from ink import WIDTH,HEIGHT,PAPER
@@ -75,20 +75,20 @@ def overview_page(lang,shown):
     <ol class="entries" reversed>{items}
     </ol>''',linked={'@type':'Blog','name':d['h'],'description':d['about'],'url':HOME_URL+here,'inLanguage':lang})
 
+TARO='assets/diary/taro.svg'
+def portrait():
+    """Taro schaut von unten in den Hinweis auf der Startseite"""
+    ink.seed('taro'); return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-105 -100 210 165" width="210" height="165">{ink.fur([(-58,90),(-50,30),(50,30),(58,90)])}{ink.head(0,0,64,look=(1,-.2),eyes="big",mouth="grin")}</svg>'
 def teaser(lang):
-    """Neuester Eintrag für die Startseite"""
+    """Hinweis auf den neuesten Eintrag, ganz oben auf der Startseite"""
     shown=due(); d=DIARY[lang]
     if not shown: return ''
     day=shown[0]; base=up(LANGUAGE[lang]['home'])
-    return f'''
-    <section class="diary-new">
-      <img src="{base}{picture(lang,day,len(entries[lang][day]['pictures'])-1)}" alt="" {SIZE} loading="lazy">
-      <div>
-        <h2>{d['h']}</h2>
-        <p>{date(lang,day,False)}: {html.escape(entries[lang][day]['title'],quote=False)}</p>
-        <a href="{base}{path(lang,day)}">{d['read']}</a>
-      </div>
-    </section>'''
+    return f'''    <a class="diary-new" href="{base}{path(lang,day)}">
+      <img src="{base}{TARO}" alt="" width="210" height="165">
+      <span><strong>{d['h']}</strong> {html.escape(entries[lang][day]['title'],quote=False)}</span>
+    </a>
+'''
 
 def build():
     shown=due()
@@ -99,6 +99,7 @@ def build():
             if not PREVIEWING: shutil.copy(FOLDER/day/f'preview-{lang}.jpg',SITE/f'assets/previews/{lang}/taro-{day}.jpg')
             entry_page(lang,day,older,newer)
         if shown: overview_page(lang,shown)
+    (SITE/TARO).write_text(portrait(),encoding='utf-8')
 
 def previews(): return {f'{lang}/{day}':{'ground':PAPER,'title':entries[lang][day]['title'],'name':DIARY[lang]['h'],'panel':drawings(lang,day)[-1]} for lang in LANGS for day in days}
 

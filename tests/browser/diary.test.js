@@ -5,7 +5,11 @@ import { open } from './helpers.js';
 
 test('Von der Startseite führt der Weg zum neuesten Eintrag, zu seiner Karte und zu allen Einträgen', async (t) => {
   const { page, problems } = await open(t, '', { viewport: { width: 390, height: 800 } });
-  await page.locator('.diary-new a').click();
+  // Der Hinweis steht ganz oben, und die Karten zum Ziehen bleiben trotzdem ohne Scrollen sichtbar.
+  const [hint, heading, deck] = await Promise.all(['.diary-new', 'h1', '#deck'].map((selector) => page.locator(selector).boundingBox()));
+  assert.ok(hint.y < 130 && hint.y + hint.height <= heading.y, JSON.stringify(hint));
+  assert.ok(deck.y + deck.height < 700, JSON.stringify(deck));
+  await page.locator('.diary-new').click();
   const title = await page.locator('h1').innerText();
   const images = page.locator('.comic img');
   await page.waitForFunction(() => [...document.querySelectorAll('.comic img')].every((image) => image.complete && image.naturalWidth));

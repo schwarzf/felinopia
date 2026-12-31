@@ -75,7 +75,7 @@ for (const [index, dir] of DIRS.entries()) { test(`${LANGS[index]}: Jeder Eintra
 test('Jede Startseite zeigt den neuesten Eintrag in ihrer Sprache', () => {
   for (const [index, dir] of DIRS.entries()) {
     const home = LANGS[index] === 'de' ? '' : `${LANGS[index]}/`;
-    const [, target] = /class="diary-new">.*?<a href="([^"]+)">/s.exec(read(`${home}index.html`));
+    const [, target] = /class="diary-new" href="([^"]+)">/.exec(read(`${home}index.html`));
     const page = new URL(target, HOME + home).href.slice(HOME.length);
     assert.ok(page.startsWith(dir), page);
     assert.equal(dayOf(page), days.at(-1));

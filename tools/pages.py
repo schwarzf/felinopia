@@ -20,7 +20,7 @@ def home_page(lang):
     x=HOME[lang]; path=LANGUAGE[lang]['home']; base=up(path)
     album_dir=ALBUM[lang]['dir'].removeprefix(path)+'/'
     picks='\n'.join(f'''        {facedown(base,x['turn'].format(i))}''' for i in range(1,5))
-    write(lang,{l:LANGUAGE[l]['home'] for l in LANGS},x['title'],x['about'],f'''    <h1>{x['h']}</h1>
+    write(lang,{l:LANGUAGE[l]['home'] for l in LANGS},x['title'],x['about'],f'''{diary.teaser(lang)}    <h1>{x['h']}</h1>
     <p class="lead">{x['lead']}</p>
     {modes(lang,path)}
     <noscript><p>{x['noscript']}</p></noscript>
@@ -53,7 +53,7 @@ def home_page(lang):
       </div>
     </section>
     <p class="yearly" data-text="{YEAR[lang]['hint']}" hidden><span></span> <a href="{YEAR[lang]['dir'].removeprefix(path)}/">{YEAR[lang]['link']}</a></p>
-    {SOUND}{diary.teaser(lang)}
+    {SOUND}
 {own_panel(base,lang)}{more(base,lang)}
 {intro(base,lang)}''',drawing('years.js','notes.js','home.js'),linked=SITE_NAME if not path else None)
 
