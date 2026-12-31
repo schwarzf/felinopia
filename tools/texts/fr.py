@@ -205,3 +205,21 @@ LABELS=dict(
   site='Tarot des chats',
  ),
 )
+
+# Taros Tagebuch
+DIARY=dict(
+ dir='fr/journal-de-taro',
+ h='Le journal de Taro',
+ title='Le journal de Taro : la vie d’un chat en BD',
+ about='Chaque jour, le chat Taro raconte ce qui lui est arrivé. De petites histoires drôles avec une BD et une carte de tarot.',
+ lead='Je suis Taro. Chaque jour, j’écris ce qui se passe ici. Il faut bien que quelqu’un le fasse.',
+ read='Lire la page du jour',
+ card='La carte de Mamie aujourd’hui :',
+ nav='Autres pages du journal',
+ all='Toutes les pages',
+ months='janvier février mars avril mai juin juillet août septembre octobre novembre décembre'.split(),
+ weekdays='lundi mardi mercredi jeudi vendredi samedi dimanche'.split(),
+ date='{day} {month} {year}',
+ full='{weekday} {date}',
+ first='1er',
+)

@@ -9,7 +9,7 @@ Aus dem einmaligen Ausprobieren soll ein kleines tägliches Ritual werden: jeden
 - Kein Konto, kein Server. Karten, Katzen und Notizen bleiben im Browser.
 - Kein Druck: Wer einen Tag auslässt, verliert nichts. Gezählt werden gesammelte Karten, keine Serien.
 - Freies Ziehen und Legungen bleiben ohne Einschränkung.
-- Alles gibt es in allen Sprachen. Ausnahme ist vorerst Taros Tagebuch, das auf Deutsch startet.
+- Alles gibt es in allen Sprachen. Auch Taros Tagebuch erscheint immer in allen Sprachen zugleich.
 
 ## Entscheidungen
 

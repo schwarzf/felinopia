@@ -202,3 +202,21 @@ LABELS=dict(
   site='Cat Tarot',
  ),
 )
+
+# Taros Tagebuch
+DIARY=dict(
+ dir='en/taros-diary',
+ h='Taro’s Diary',
+ title='Taro’s Diary: A Cat’s Daily Life in Comics',
+ about='Every day Taro the cat writes down what happened to him. Short, funny stories with a comic and a tarot card.',
+ lead='I am Taro. Every day I write down what goes on here. Somebody has to do it.',
+ read='Read the entry',
+ card='Grandma’s card today:',
+ nav='More entries',
+ all='All entries',
+ months='January February March April May June July August September October November December'.split(),
+ weekdays='Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split(),
+ date='{day} {month} {year}',
+ full='{weekday}, {date}',
+ first='1',
+)

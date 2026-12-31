@@ -39,7 +39,10 @@ def turn(content,x,y,angle,k=1): return f'<g transform="translate({x} {y}) rotat
 def rays(x,y,r0,r1,n=16,c=INK,w=4): return ''.join(line([(x+math.cos(t)*r0,y+math.sin(t)*r0),(x+math.cos(t)*r1*_r.uniform(.9,1.1),y+math.sin(t)*r1*_r.uniform(.9,1.1))],w,c,False) for t in (2*math.pi*i/n+.1 for i in range(n)))
 
 # Schrift als Umriss
-def text(x,y,words,size=36,c=INK,angle=0):
+def _long(words): return max(sum(_glyphs[_cmap[ord(ch)]].width for ch in row) for row in words.split('\n'))/_upm
+def text(x,y,words,size=36,c=INK,angle=0,fit=None):
+    """fit: größte Breite. Längere Wörter anderer Sprachen werden kleiner, frei stehende bleiben im Bild."""
+    fit=fit or (2*min(x,WIDTH-x)-16 if 0<x<WIDTH else WIDTH); size=min(size,fit/_long(words))
     k=size/_upm; out=''
     for row,words_ in enumerate(words.split('\n')):
         at=-sum(_glyphs[_cmap[ord(ch)]].width for ch in words_)*k/2
@@ -49,13 +52,13 @@ def text(x,y,words,size=36,c=INK,angle=0):
             at+=glyph.width*k
     return f'<g fill="{c}" transform="translate({x} {y}) rotate({angle})">{out}</g>'
 def _balloon(x,y,w,h): return shape([(x-w/2,y-h/2+16),(x-w/2+20,y-h/2),(x+w/2-20,y-h/2),(x+w/2,y-h/2+16),(x+w/2,y+h/2-16),(x+w/2-20,y+h/2),(x-w/2+20,y+h/2),(x-w/2,y+h/2-16)],PAPER,4,False)
-def _words(x,y,words,size): return text(x,y+size*.33-words.count('\n')*size*.5,words,size)
+def _words(x,y,words,size,fit): size=min(size,fit/_long(words)); return text(x,y+size*.33-words.count('\n')*size*.5,words,size)
 def says(x,y,w,h,words,to,size=44):
     side=8 if to[0]>x else -44
-    return _balloon(x,y,w,h)+f'<path d="M{x+side} {y+h/2-7}L{to[0]} {to[1]}L{x+side+36} {y+h/2-7}Z" fill="{PAPER}"/>'+line([(x+side,y+h/2),to],4,INK,False)+line([to,(x+side+36,y+h/2)],4,INK,False)+_words(x,y,words,size)
+    return _balloon(x,y,w,h)+f'<path d="M{x+side} {y+h/2-7}L{to[0]} {to[1]}L{x+side+36} {y+h/2-7}Z" fill="{PAPER}"/>'+line([(x+side,y+h/2),to],4,INK,False)+line([to,(x+side+36,y+h/2)],4,INK,False)+_words(x,y,words,size,w-28)
 def thinks(x,y,w,h,words,to,size=44):
     dots=''.join(shape(oval(to[0]+(x-to[0])*k,to[1]+(y+h/2-to[1])*k,r,r),PAPER,4) for k,r in ((0,5),(.35,7),(.75,11)))
-    return dots+_balloon(x,y,w,h)+_words(x,y,words,size)
+    return dots+_balloon(x,y,w,h)+_words(x,y,words,size,w-28)
 
 # Katzen: Taro ist schwarz, Knödel weiß
 TARO,KNOEDEL=INK,PAPER
@@ -109,7 +112,7 @@ def floor(y,c=SAND): return f'<rect x="0" y="{y}" width="560" height="400" fill=
 def card(x,y,angle=0,k=1,symbol='star'):
     marks={'star':f'<path d="M0 -18L5 -5L18 0L5 5L0 18L-5 5L-18 0L-5 -5Z" fill="{GOLD}" stroke="{INK}" stroke-width="2.5"/>','sun':f'<circle r="11" fill="{RED}" stroke="{INK}" stroke-width="2.5"/>','moon':f'<path d="M6 -15A16 16 0 1 0 6 15A12 12 0 1 1 6 -15Z" fill="{GOLD}" stroke="{INK}" stroke-width="2.5"/>'}
     return turn(rect(-24,-36,48,72,PAPER,4,a=.8)+marks[symbol],x,y,angle,k)
-def box(x,y,w,h,label=''): return shape([(x,y),(x+w,y),(x+w-6,y+h),(x+6,y+h)],WOOD,5,False)+(text(x+w/2,y+h/2+12,label,34) if label else '')
+def box(x,y,w,h,label=''): return shape([(x,y),(x+w,y),(x+w-6,y+h),(x+6,y+h)],WOOD,5,False)+(text(x+w/2,y+h/2+12,label,34,fit=w-24) if label else '')
 def flaps(x,y,w): return shape([(x,y),(x-46,y-34),(x-6,y-52),(x+26,y-8)],WOOD,5,False)+shape([(x+w,y),(x+w+46,y-34),(x+w+6,y-52),(x+w-26,y-8)],WOOD,5,False)
 def table(x,y,w=600): return rect(x,y,w,26,WOOD)+rect(x+w*.72,y+26,26,520-y-70,WOOD)
 def heart(x,y,k=1): return turn(f'<path d="M0 0c-22 -34 -62 -6 0 42c62 -48 22 -76 0 -42Z" fill="{RED}" stroke="{INK}" stroke-width="5"/>',x,y,0,k)

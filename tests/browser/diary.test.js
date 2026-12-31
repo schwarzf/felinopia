@@ -10,6 +10,7 @@ test('Von der Startseite führt der Weg zum neuesten Eintrag, zu seiner Karte un
   const images = page.locator('.comic img');
   await page.waitForFunction(() => [...document.querySelectorAll('.comic img')].every((image) => image.complete && image.naturalWidth));
   // Auf dem Handy stehen die Bilder untereinander und sind groß genug zum Lesen.
+  assert.ok(await page.locator('.comic').count() > 1, 'Bilder stehen zwischen dem Text');
   const boxes = await images.evaluateAll((all) => all.map((image) => image.getBoundingClientRect().toJSON()));
   assert.ok(boxes.every(({ width, x }) => width > 330 && x === boxes[0].x), JSON.stringify(boxes));
   const card = await page.locator('.drawn strong').innerText();

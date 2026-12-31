@@ -45,7 +45,7 @@ for (const lang of languages) {
 
 // Taros Tagebuch, auch die Einträge, die erst noch erscheinen
 const hand = `<style>@font-face { font-family: Hand; src: url(data:font/woff2;base64,${read('src/assets/patrick-hand-latin-400-normal.woff2').toString('base64')}); } body { color: #1d1b22; font-family: Hand; } body::before { border-color: #1d1b22; } img { filter: none; height: 520px; } h1 { font-size: 76px; } small { color: #b0452f; font-size: 44px; }</style>`;
-mkdirSync(new URL('data/diary/previews/', root), { recursive: true });
+for (const lang of languages) mkdirSync(new URL(`data/diary/previews/${lang}/`, root), { recursive: true });
 for (const [day, { ground, title, name, panel }] of Object.entries(JSON.parse(execFileSync('python3', ['tools/diary.py', '--previews'], { cwd: root, encoding: 'utf8', maxBuffer: 1e8 })))) {
   made[`diary/${day}`] = createHash('sha256').update(panel + title).digest('hex').slice(0, 12);
   if (made[`diary/${day}`] === known[`diary/${day}`] && existsSync(new URL(`data/diary/previews/${day}.jpg`, root))) continue;

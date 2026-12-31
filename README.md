@@ -75,11 +75,13 @@ python3 -m http.server -d site 8000
 
 ## Taros Tagebuch
 
-Unter `/taros-tagebuch/` erscheint jeden Morgen gegen 6 Uhr ein Eintrag mit Comic, bisher nur auf Deutsch.
+Unter `/taros-tagebuch/` erscheint jeden Morgen gegen 6 Uhr ein Eintrag mit Comic, in allen sechs Sprachen zugleich.
 
-- **Vorrat:** Je Tag eine Datei `data/diary/<Tag>.md` mit Titel, Beschreibung und Karte im Kopf, darunter Absätze und Listen. Der Bau nimmt einen Eintrag erst ab 5:30 Uhr deutscher Zeit an seinem Tag auf. Ist der Vorrat leer, erscheint nichts Neues. Im Repo sind künftige Einträge schon lesbar.
-- **Comic:** `tools/comics.py` hat je Tag eine Funktion, `tools/ink.py` den Baukasten: Tuschestil, Taro (schwarz), Nachbarskater Knödel (weiß), Möbel. Von Menschen sieht man nur Beine und Hände, man erkennt sie an den Füßen: Mama rote Schuhe, Papa graue Socken mit Loch, Ben gelbe Socken, Lotte Ringelsocken, Oma Hausschuhe mit Bommel.
-- **Neuer Eintrag:** Textdatei und Comic anlegen, in `COMICS` eintragen, `npm run previews`, `npm run check`, Push. Die Tests bauen auch alle künftigen Einträge.
+- **Vorrat:** Je Tag und Sprache eine Datei `data/diary/<Sprache>/<Tag>.md` mit Titel und Beschreibung im Kopf, darunter Absätze, Listen und Bilder. Fehlt eine Sprache oder ist sie anders aufgebaut als die deutsche, bricht der Bau ab. Ein Eintrag erscheint ab 5:30 Uhr deutscher Zeit an seinem Tag. Ist der Vorrat leer, erscheint nichts Neues. Im Repo sind künftige Einträge schon lesbar.
+- **Bilder im Text:** Eine Zeile `! Bildunterschrift | Beschreibung für Vorleser | Wort im Bild | …` setzt das nächste Bild an diese Stelle, zwei Zeilen hintereinander setzen zwei Bilder nebeneinander.
+- **Comic:** `tools/comics.py` hat je Tag eine Funktion für alle Sprachen und in `COMICS` die Tarotkarte dazu, `tools/ink.py` den Baukasten: Tuschestil, Taro (schwarz), Nachbarskater Knödel (weiß), Möbel. Lange Wörter werden von selbst kleiner. Von Menschen sieht man nur Beine und Hände, man erkennt sie an den Füßen: Mama rote Schuhe, Papa graue Socken mit Loch, Ben gelbe Socken, Lotte Ringelsocken, Oma Hausschuhe mit Bommel.
+- **Übersetzung:** Frei nacherzählen, einfach und lustig. Taro, Ben, Lotte und Onkel Rolf behalten ihre Namen. Knödel heißt Dumpling, Gnocchi, Albóndigo, Bolinho, Gnocco. Unter das Sofa gerutscht ist das letzte T (en, fr, es), das Hütchen auf dem ô (pt) oder der Rest des Namens (it).
+- **Neuer Eintrag:** Texte in allen Sprachen und Comic anlegen, in `COMICS` eintragen, `npm run previews`, `npm run check`, Push. Die Tests bauen auch alle künftigen Einträge.
 - **Probelesen:** `DIARY_NOW=2027-01-13T12:00 npm run build` baut die Website mit dem Stand dieses Tages.
 - **Morgenlauf:** `.github/workflows/pages.yml` startet nach Zeitplan und veröffentlicht nur, wenn ein fälliger Eintrag noch nicht online ist. GitHub kann den Start verzögern.
 - **Fortsetzung:** Karten der Reihe nach, jede einmal. Offene Rätsel: Wo ist das letzte T von „Tarot“ (Eintrag 1)? Was ist in Omas neunter Kiste, auf der „Erst im Frühling“ steht (12. Januar)?

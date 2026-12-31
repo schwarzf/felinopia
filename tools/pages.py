@@ -53,7 +53,7 @@ def home_page(lang):
       </div>
     </section>
     <p class="yearly" data-text="{YEAR[lang]['hint']}" hidden><span></span> <a href="{YEAR[lang]['dir'].removeprefix(path)}/">{YEAR[lang]['link']}</a></p>
-    {SOUND}{diary.teaser() if lang==diary.LANG else ''}
+    {SOUND}{diary.teaser(lang)}
 {own_panel(base,lang)}{more(base,lang)}
 {intro(base,lang)}''',drawing('years.js','notes.js','home.js'),linked=SITE_NAME if not path else None)
 

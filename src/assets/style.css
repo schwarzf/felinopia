@@ -271,13 +271,13 @@ input.link { margin-top: .75rem; font-size: 1rem; }
 #status:empty { display: none; }
 
 .diary { max-width: 40rem; margin-inline: auto; }
-.diary > p, .diary > ul, .diary > ol:not(.comic) { margin-block: 1rem 0; }
+.diary > p, .diary > ul, .diary > ol { margin-block: 1rem 0; }
 .diary li + li { margin-top: .35rem; }
 .diary .place { margin-bottom: .4rem; text-align: center; }
 .diary .place a { color: inherit; text-decoration-color: var(--line); text-underline-offset: .2em; }
-.comic { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.25rem; margin: 1.5rem 0 1.75rem; padding: 0; list-style: none; }
-.comic li + li { margin-top: 0; }
+.comic { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.25rem; margin: 1.75rem 0; }
 .comic figure { margin: 0; }
+.comic figure:only-child { width: min(100%, 26rem); margin-inline: auto; }
 .comic img, .entries img { display: block; width: 100%; height: auto; }
 .comic figcaption { margin-top: .4rem; font: 1.35rem/1.25 "Patrick Hand", Georgia, serif; }
 .drawn a { display: flex; align-items: center; gap: 1.25rem; margin-top: 2rem; color: var(--ink); text-decoration-color: var(--line); text-underline-offset: .2em; }

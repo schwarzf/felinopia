@@ -27,7 +27,7 @@ Ausgegeben werden nur Fehler und je Schritt eine Zeile. In Cloud-Sitzungen vorhe
 |---|---|
 | Texten der Seiten und Knöpfe | `tools/texts/<Sprache>.py`, immer in allen Sprachen |
 | Kartentexten | `data/cards/<Sprache>.tsv`, Liebe, Beruf und Ja/Nein der großen Karten in `data/topics/` |
-| Taros Tagebuch (täglicher Eintrag) | Texte `data/diary/<Tag>.md`, Comics `tools/comics.py`, Seiten `tools/diary.py`, Ablauf in `README.md` |
+| Taros Tagebuch (täglicher Eintrag) | Texte `data/diary/<Sprache>/<Tag>.md`, immer alle sechs Sprachen, Comics `tools/comics.py`, Seiten `tools/diary.py`, Ablauf in `README.md` |
 | Impressum, Datenschutz | `data/legal/<Sprache>/` |
 | Aufbau der Seiten | `tools/pages.py`, Rahmen und Bausteine in `tools/layout.py`, dazu `quiz.py`, `memorial.py`, `app.py`, Fehlerseite in `missing.py` |
 | Verhalten im Browser | `src/assets/<Seite>.js`, Übersicht in `README.md` unter „Programm“ |

@@ -202,3 +202,21 @@ LABELS=dict(
   site='Tarô dos gatos',
  ),
 )
+
+# Taros Tagebuch
+DIARY=dict(
+ dir='pt/diario-do-taro',
+ h='Diário do Taro',
+ title='Diário do Taro: a vida de um gato em quadrinhos',
+ about='Todo dia o gato Taro escreve o que aconteceu com ele. Histórias curtas e divertidas com quadrinhos e uma carta de tarô.',
+ lead='Eu sou o Taro. Todo dia escrevo o que acontece aqui. Alguém tem que fazer isso.',
+ read='Ler o texto do dia',
+ card='A carta da vovó hoje:',
+ nav='Mais páginas do diário',
+ all='Todas as páginas',
+ months='janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro'.split(),
+ weekdays='segunda-feira terça-feira quarta-feira quinta-feira sexta-feira sábado domingo'.split(),
+ date='{day} de {month} de {year}',
+ full='{weekday}, {date}',
+ first='1º',
+)

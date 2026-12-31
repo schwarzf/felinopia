@@ -1,11 +1,11 @@
 """Texte aller Sprachen, eine Datei je Sprache. T['de'] sind zum Beispiel die gemeinsamen Texte auf Deutsch.
 
-Eine neue Sprache braucht eine Datei hier, einen Eintrag in LANGS sowie data/cards/<Sprache>.tsv, data/topics/<Sprache>.tsv und data/legal/<Sprache>/.
+Eine neue Sprache braucht eine Datei hier, einen Eintrag in LANGS sowie data/cards/<Sprache>.tsv, data/topics/<Sprache>.tsv, data/diary/<Sprache>/ und data/legal/<Sprache>/.
 """
 import importlib,re
 
 LANGS=('de','en','fr','es','pt','it')
-SECTIONS=('LANGUAGE','T','HOME','CARD','MODES','MORE','SPREAD','SHARE','YEAR','ALBUM','EDITOR','APP','QUIZ','MEMORIAL','MISSING','MOVE','LABELS')
+SECTIONS=('LANGUAGE','T','HOME','CARD','MODES','MORE','SPREAD','SHARE','YEAR','ALBUM','EDITOR','APP','QUIZ','MEMORIAL','MISSING','MOVE','DIARY','LABELS')
 
 def typography(lang,value):
     """Im Französischen steht vor ? ! : ; und in Anführungszeichen ein Leerzeichen, an dem keine Zeile umbrechen darf."""
@@ -22,6 +22,6 @@ def shape(value):
     return type(value).__name__
 
 modules={lang:importlib.import_module(f'texts.{lang}') for lang in LANGS}
-LANGUAGE,T,HOME,CARD,MODES,MORE,SPREAD,SHARE,YEAR,ALBUM,EDITOR,APP,QUIZ,MEMORIAL,MISSING,MOVE,LABELS=({lang:typography(lang,getattr(modules[lang],section)) for lang in LANGS} for section in SECTIONS)
+LANGUAGE,T,HOME,CARD,MODES,MORE,SPREAD,SHARE,YEAR,ALBUM,EDITOR,APP,QUIZ,MEMORIAL,MISSING,MOVE,DIARY,LABELS=({lang:typography(lang,getattr(modules[lang],section)) for lang in LANGS} for section in SECTIONS)
 for section in SECTIONS:
     for lang in LANGS: assert shape(getattr(modules[lang],section))==shape(getattr(modules['de'],section)), f'{section}: {lang} ist anders aufgebaut als de'

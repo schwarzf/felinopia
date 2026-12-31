@@ -3,8 +3,7 @@ import html,json,re
 from address import HOME_URL
 from deck import SITE,cards,slug
 from legal import O as OPERATOR
-from texts import LANGS,LANGUAGE,T,MODES,MORE,CARD,SHARE,ALBUM,EDITOR,APP
-from texts.diary import DIARY
+from texts import LANGS,LANGUAGE,T,MODES,MORE,CARD,SHARE,ALBUM,EDITOR,APP,DIARY
 
 KEYS=(None,'staebe','kelche','schwerter','muenzen') # Reihenfolge der Gruppen in T, None steht für die großen Arkana
 def up(path): return '../'*path.count('/')
@@ -28,9 +27,9 @@ def folders(texts):
     return {lang:texts[lang]['dir']+'/' for lang in LANGS}
 
 def languages(lang,paths):
-    """Auswahl der Sprache. Sie klappt auch ohne JavaScript auf. Gibt es die Seite in einer Sprache nicht, führt sie dort auf die Startseite."""
+    """Auswahl der Sprache. Sie klappt auch ohne JavaScript auf."""
     base,own=up(paths[lang]),LANGUAGE[lang]
-    links=''.join(f'''<a href="{base+paths.get(l,LANGUAGE[l]['home']) or './'}" lang="{LANGUAGE[l]['tag']}" hreflang="{LANGUAGE[l]['tag']}">{LANGUAGE[l]['name']}</a>''' for l in LANGS if l!=lang)
+    links=''.join(f'''<a href="{base+paths[l] or './'}" lang="{LANGUAGE[l]['tag']}" hreflang="{LANGUAGE[l]['tag']}">{LANGUAGE[l]['name']}</a>''' for l in LANGS if l!=lang)
     return f'''<details class="languages"><summary aria-label="{T[lang]['language']}: {own['name']} ({lang.upper()})" data-code="{lang}"><span>{own['name']}</span></summary><div>{links}</div></details>'''
 
 def shorten(title,description):
@@ -40,12 +39,12 @@ def shorten(title,description):
     return title,description
 
 def write(lang,paths,title,description,main,scripts=('page.js',),data='',preview='katzentarot',foot=None,counted=True,linked=None):
-    """Schreibt eine Seite mit gemeinsamem Kopf und Fuß. paths nennt ihre Adresse je Sprache: Sie endet mit /, die deutsche Startseite ist leer. Das Tagebuch gibt es nur auf Deutsch. foot ersetzt den Satz und das Trinkgeld im Fuß. counted: Besuche zählen (stats.js). linked: strukturierte Daten für Suchmaschinen (schema.org)."""
+    """Schreibt eine Seite mit gemeinsamem Kopf und Fuß. paths nennt ihre Adresse je Sprache: Sie endet mit /, die deutsche Startseite ist leer. foot ersetzt den Satz und das Trinkgeld im Fuß. counted: Besuche zählen (stats.js). linked: strukturierte Daten für Suchmaschinen (schema.org)."""
     title,description=shorten(title,description)
     t,own,path=T[lang],LANGUAGE[lang],paths[lang]; base=up(path)
-    diary=f'<a href="{base}{DIARY["dir"]}/">{DIARY["h"]}</a> ' if lang=='de' and foot is None else ''
+    diary=f'<a href="{base}{DIARY[lang]["dir"]}/">{DIARY[lang]["h"]}</a> ' if foot is None else ''
     foot=f'<p>{t["foot"]}</p>{treat(lang,base)}' if foot is None else foot
-    alternates=''.join(f'  <link rel="alternate" hreflang="{tag}" href="{HOME_URL}{paths[l]}">\n' for tag,l in (*((LANGUAGE[l]['tag'],l) for l in LANGS),('x-default','en')) if len(paths)>1)
+    alternates=''.join(f'  <link rel="alternate" hreflang="{tag}" href="{HOME_URL}{paths[l]}">\n' for tag,l in (*((LANGUAGE[l]['tag'],l) for l in LANGS),('x-default','en')))
     scripts=''.join(f'  <script src="{base}assets/{s}" defer></script>\n' for s in (f'labels-{lang}.js',*(f'deck-{lang}.js' if s=='deck.js' else s for s in scripts),*(('stats.js',) if counted else ())))
     linked='' if linked is None else '  <script type="application/ld+json">'+json.dumps({'@context':'https://schema.org',**linked},ensure_ascii=False).replace('<','\\u003c')+'</script>\n'
     out=SITE/path; out.mkdir(parents=True,exist_ok=True)

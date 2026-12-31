@@ -21,7 +21,10 @@ export const pagesOf = (lang) => {
   const byLength = dataOf(lang).DECK.toSorted((a, b) => a.texts[0].length - b.texts[0].length).map(({ path }) => path);
   const isCard = (page) => byLength.some((path) => page.endsWith(`/${path}/`));
   const chosen = (page) => samples.includes(page) || [byLength.at(0), byLength.at(-1)].some((path) => page.endsWith(`/${path}/`));
-  return all.filter((page) => languageOf(page) === lang && (!isCard(page) || chosen(page)));
+  // Auch die Einträge in Taros Tagebuch sind gleich aufgebaut: auf Deutsch alle, sonst der mit dem längsten und der mit dem kürzesten Titel.
+  const entries = all.filter((page) => languageOf(page) === lang && readFileSync(new URL(`${page}index.html`, site), 'utf8').includes('<article class="diary">'));
+  const skipped = lang === 'de' ? [] : entries.toSorted((a, b) => b.length - a.length).slice(1, -1);
+  return all.filter((page) => languageOf(page) === lang && !skipped.includes(page) && (!isCard(page) || chosen(page)));
 };
 export const MINKA = '&cat=black.bib.green&name=Minka';
 export let home;
