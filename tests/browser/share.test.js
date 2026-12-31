@@ -57,7 +57,12 @@ test('Die Knöpfe zum Teilen bleiben an ihrem Platz, wenn das Bild fertig wird',
     await opened(page);
     await fakeShare(page, { files });
     const places = () => page.evaluate(() => [...document.querySelectorAll('#sharing > img, #sharing .actions > :not([hidden])')].map((part) => [part.id, Math.round(part.offsetLeft), Math.round(part.offsetTop), Math.round(part.offsetWidth)].join()));
-    await page.evaluate(() => document.getElementById('share').click());
+    // Firefox hat auch das Platzhalterbild im ersten Moment noch nicht geladen, hier fehlt es deshalb ganz.
+    await page.route('**/leer', () => {});
+    await page.evaluate(() => {
+      document.getElementById('share').click();
+      document.querySelector('#sharing > img').src = 'leer';
+    });
     const early = await places();
     await drawn(page);
     assert.deepEqual(await places(), early, `${width} Punkte, Dateien teilen: ${files}`);

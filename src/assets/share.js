@@ -41,6 +41,8 @@ window.Sharing = (() => {
   const reserve = (height) => {
     const canShare = Boolean(navigator.canShare?.({ files: [new File([''], 'bild.jpg', { type: 'image/jpeg' })] }));
     const fine = matchMedia('(pointer: fine)').matches;
+    picture.width = 1080; // Mit den Maßen kennt der Browser die Höhe, bevor das Bild geladen ist.
+    picture.height = height;
     if (picture.hidden) picture.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="${height}"><rect width="100%" height="100%" fill="#8886"/></svg>`)}`;
     picture.hidden = false;
     shareImage.hidden = !canShare;
