@@ -123,3 +123,4 @@ def window(x,y,w,h,c=NIGHT,view=''): return rect(x,y,w,h,c,9,off=0)+view+line([(
 def sofa(x,y,w,c='#7f9f97'):
     return shape([(x+10,y-190),(x+w-10,y-190),(x+w,y-60),(x,y-60)],c)+shape([(x-34,y-120),(x+20,y-128),(x+26,y-14),(x-34,y-14)],c)+shape([(x+w-20,y-128),(x+w+34,y-120),(x+w+34,y-14),(x+w-26,y-14)],c)+rect(x+22,y-86,w-44,66,c)
 def snow(n=26): return ''.join(f'<circle cx="{_r.uniform(5,555):.0f}" cy="{_r.uniform(5,400):.0f}" r="{_r.uniform(4,8):.1f}" fill="{PAPER}"/>' for _ in range(n))
+def cup(x,y): return shape([(x-34,y-62),(x+34,y-62),(x+28,y),(x-28,y)],'#7f9f97',5,False)+line([(x+34,y-50),(x+60,y-44),(x+56,y-20),(x+30,y-14)],6)

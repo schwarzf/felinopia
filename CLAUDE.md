@@ -17,9 +17,12 @@ Katzentarot in sechs Sprachen, live unter https://felinopia.com/. Statische Webs
 | `npm run check -- --quick` | alles außer Browsertests, etwa 10 Sekunden |
 | `npm run check` | alles, etwa 75 Sekunden, vor jedem Push |
 | `npm run build` | nur bauen, etwa 1 Sekunde |
+| `npm run find "Karte teilen"` | einen Text in allen sechs Sprachen auf einmal finden, mit Datei und Zeile |
+| `npm run diary` | Vorrat des Tagebuchs, mit `new` nächsten Eintrag anlegen, mit `look <Tag>` Comics ansehen |
+| `npm run video de en` | Kurzvideo nach `.cache/video/`, etwa 45 Sekunden je Sprache |
 | `npm run previews` | Vorschaubilder nach Änderungen an Kartenbild, Name oder Spruch |
 
-Ausgegeben werden nur Fehler und je Schritt eine Zeile. In Cloud-Sitzungen vorher `export BROWSER_PATH=/opt/pw-browsers/chromium_headless_shell` und bei Bedarf `npm ci` und `pip install -r tools/requirements.txt`.
+Ausgegeben werden nur Fehler und je Schritt eine Zeile. In Cloud-Sitzungen findet sich der Browser von selbst, bei Bedarf vorher `npm ci` und `pip install -r tools/requirements.txt`.
 
 ## Wo steht was
 
@@ -27,7 +30,8 @@ Ausgegeben werden nur Fehler und je Schritt eine Zeile. In Cloud-Sitzungen vorhe
 |---|---|
 | Texten der Seiten und Knöpfe | `tools/texts/<Sprache>.py`, immer in allen Sprachen |
 | Kartentexten | `data/cards/<Sprache>.tsv`, Liebe, Beruf und Ja/Nein der großen Karten in `data/topics/` |
-| Taros Tagebuch (täglicher Eintrag) | Texte `data/diary/<Sprache>/<Tag>.md`, immer alle sechs Sprachen, Comics `tools/comics.py`, Seiten `tools/diary.py`, Ablauf in `README.md` |
+| Taros Tagebuch (täglicher Eintrag) | alles zu einem Tag in `data/diary/<Tag>/`: `comic.py` und ein Text je Sprache. Vorrat `tools/stock.py`, Seiten `tools/diary.py`, Baukasten für Comics `tools/ink.py` |
+| Kurzvideo | `video/`: Wörter `words.json`, Szenen `film.html`, Zeichnungen `sprites.py`, Ton `render.js` |
 | Impressum, Datenschutz | `data/legal/<Sprache>/` |
 | Aufbau der Seiten | `tools/pages.py`, Rahmen und Bausteine in `tools/layout.py`, dazu `quiz.py`, `memorial.py`, `app.py`, Fehlerseite in `missing.py` |
 | Verhalten im Browser | `src/assets/<Seite>.js`, Übersicht in `README.md` unter „Programm“ |
@@ -37,6 +41,12 @@ Ausgegeben werden nur Fehler und je Schritt eine Zeile. In Cloud-Sitzungen vorhe
 | Sitemap, Stempel für frische Dateien | `tools/finish.py` |
 | Testhilfen | `tests/site.js`, im Browser `tests/browser/helpers.js` |
 
+## Häufige Aufgaben
+
+- **Text ändern:** `npm run find "…"` zeigt die Stelle in allen Sprachen. In `tools/texts/` steht jeder Text in jeder Sprache in derselben Zeile, dort also mit `sed -n '54p' tools/texts/*.py` lesen und gezielt ändern. Danach `npm run check -- --quick`.
+- **Tagebucheintrag:** `npm run diary new`, die Vorlagen im neuen Ordner füllen (`???` muss überall weg), `npm run diary look`, `npm run previews`, `npm run check`. Stil, Figuren und offene Rätsel stehen in `README.md` unter „Taros Tagebuch“.
+- **Neue Seite:** Texte als Abschnitt in allen `tools/texts/*.py` und in `SECTIONS`, Aufbau in `tools/pages.py`, Skript in `src/assets/`, Test nach dem Vorbild eines vorhandenen Themas.
+
 ## Regeln
 
 - `site/` ist das Ergebnis des Baus und steht nicht in git. Nie dort ändern, sondern in `src/`, `data/` oder `tools/`.
@@ -44,4 +54,4 @@ Ausgegeben werden nur Fehler und je Schritt eine Zeile. In Cloud-Sitzungen vorhe
 - Alte Links, Sicherungen und Einträge im Browserspeicher müssen lesbar bleiben.
 - Karten, Katzennamen und Notizen verlassen den Browser nicht, auch nicht über die Besucherzählung.
 - Tests auf der echten Website setzen vorher `localStorage.tbTrackingEnabled = 'no'`, damit sie nicht als Besuch zählen.
-- Große erzeugte oder lange Dateien nicht ganz lesen: `data/cards/*.tsv`, `data/topics/*.tsv`, `tools/comics.py`, `tools/texts/*.py`, `majors.py`, `minors.py`. Besser gezielt suchen.
+- Große erzeugte oder lange Dateien nicht ganz lesen: `data/cards/*.tsv`, `data/topics/*.tsv`, `tools/texts/*.py`, `majors.py`, `minors.py`, `video/film.html`. Besser mit `npm run find` oder `grep` suchen.

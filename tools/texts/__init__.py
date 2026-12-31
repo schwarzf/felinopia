@@ -1,6 +1,6 @@
 """Texte aller Sprachen, eine Datei je Sprache. T['de'] sind zum Beispiel die gemeinsamen Texte auf Deutsch.
 
-Eine neue Sprache braucht eine Datei hier, einen Eintrag in LANGS sowie data/cards/<Sprache>.tsv, data/topics/<Sprache>.tsv, data/diary/<Sprache>/ und data/legal/<Sprache>/.
+Eine neue Sprache braucht eine Datei hier, einen Eintrag in LANGS sowie data/cards/<Sprache>.tsv, data/topics/<Sprache>.tsv, data/diary/<Tag>/<Sprache>.md und data/legal/<Sprache>/.
 """
 import importlib,re
 

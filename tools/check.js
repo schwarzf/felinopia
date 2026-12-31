@@ -40,7 +40,8 @@ const cores = availableParallelism();
 const atOnce = (process.env.BROWSER ?? 'chromium') === 'chromium' ? cores + 2 : Math.max(1, cores - 1);
 const results = await run('Bau', 'python3', 'tools/build.py') && await Promise.all([
   onlyBrowser || run('ESLint', process.execPath, 'node_modules/eslint/bin/eslint.js', '--max-warnings=0', '--cache', '--cache-location=.cache/eslint', '.'),
-  onlyBrowser || run('Ruff', 'ruff', 'check', '-q', 'tools'),
+  onlyBrowser || run('Tagebuch', 'python3', 'tools/stock.py'),
+  onlyBrowser || run('Ruff', 'ruff', 'check', '-q', 'tools', 'data', 'video'),
   tests('Unit', unit, cores),
   tests('Browser', browser, atOnce, ...(part ? [`--test-shard=${part}`] : [])),
 ]);

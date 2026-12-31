@@ -5,11 +5,12 @@ import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { extname } from 'node:path';
+import { launch } from '../../tools/browser.js';
 import { dataOf, languageOf, pagesIn, site } from '../site.js';
 
 const require = createRequire(import.meta.url);
 export const ENGINE = process.env.BROWSER ?? 'chromium'; // chromium (Chrome, Edge, Android), webkit (Safari) oder firefox
-const { [ENGINE]: engine, devices } = require('playwright');
+const { devices } = require('playwright');
 export { devices };
 const axe = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
@@ -55,8 +56,7 @@ before(async () => {
   });
   await new Promise((done) => { server.listen(0, '127.0.0.1', done); });
   home = `http://127.0.0.1:${server.address().port}/`;
-  // BROWSER_PATH: ein schon installierter Browser statt dem von Playwright
-  browser = await engine.launch({ executablePath: process.env.BROWSER_PATH });
+  browser = await launch(ENGINE);
 });
 
 after(async () => {

@@ -9,6 +9,9 @@
     "build": "python3 tools/build.py",
     "test": "node tools/check.js",
     "check": "node tools/check.js",
+    "find": "python3 tools/find.py",
+    "diary": "node tools/diary.js",
+    "video": "node video/render.js",
     "previews": "PREVIEWS=1 python3 tools/build.py && node tools/previews.js",
     "icons": "python3 tools/build.py && node tools/icons.js"
   },

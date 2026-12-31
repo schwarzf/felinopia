@@ -12,7 +12,7 @@ Adresse: https://felinopia.com/ (weitere Sprachen: `/en/`, `/fr/`, `/es/`, `/pt/
 - `data/topics/`: zu den 22 großen Karten je ein Text über Liebe und Beruf und eine Antwort auf Ja-oder-Nein-Fragen. Sie stehen nur auf der Seite der Karte.
 - `tools/`: zeichnet die Karten. `kit.py` enthält Posen, Fellfarben, Symbole und Kulissen, `majors.py` die großen und `minors.py` die kleinen Arkana.
 - `tools/build.py` baut alles. `pictures.py` schreibt die Bilder, `pages.py` die Seiten mit dem Rahmen aus `layout.py`, `finish.py` Sitemap und Stempel, `deck.py` verbindet Texte und Zeichnungen.
-- `tools/texts/`: alle Texte der Seiten, je Sprache eine Datei. Unter `LABELS` stehen dort auch die kurzen Texte, die erst im Browser erscheinen, geordnet nach Skript. Fehlt in einer Sprache etwas, bricht der Bau ab.
+- `tools/texts/`: alle Texte der Seiten, je Sprache eine Datei. Unter `LABELS` stehen dort auch die kurzen Texte, die erst im Browser erscheinen, geordnet nach Skript. Fehlt in einer Sprache etwas, bricht der Bau ab. Jeder Text steht in allen Sprachen in derselben Zeile, `npm run find "…"` zeigt eine Stelle in allen zugleich.
 - `tools/previews.js`: malt die Vorschaubilder für Links in sozialen Medien nach `src/assets/previews/`. Nach Änderungen an Kartenbild, Name oder Spruch einmal `npm run previews` starten, ein Test erinnert daran.
 - `tools/app.py`: App auf dem Startbildschirm und Kalenderdateien für die tägliche Erinnerung. Die Symbole zeichnet `npm run icons` aus `favicon.svg`, das ist nur nach einer Änderung am Gesicht nötig.
 - `data/legal/`: Impressum und Datenschutzerklärung je Sprache. `tools/legal.py` setzt die Angaben des Betreibers aus `data/operator.json` ein. Neue Funktionen, die Daten speichern oder übertragen, gehören auch dort hinein. In `operator.json` steht auch die Adresse der Ko-fi-Seite (`kofi`). Der Link dorthin steht im Fuß und im Feld zum Teilen, bewusst nicht auf der Erinnerungskarte.
@@ -77,14 +77,18 @@ python3 -m http.server -d site 8000
 
 Unter `/taros-tagebuch/` erscheint jeden Morgen gegen 6 Uhr ein Eintrag mit Comic, in allen sechs Sprachen zugleich.
 
-- **Vorrat:** Je Tag und Sprache eine Datei `data/diary/<Sprache>/<Tag>.md` mit Titel und Beschreibung im Kopf, darunter Absätze, Listen und Bilder. Fehlt eine Sprache oder ist sie anders aufgebaut als die deutsche, bricht der Bau ab. Ein Eintrag erscheint ab 5:30 Uhr deutscher Zeit an seinem Tag. Ist der Vorrat leer, erscheint nichts Neues. Im Repo sind künftige Einträge schon lesbar.
+- **Vorrat:** Je Tag ein Ordner `data/diary/<Tag>/` mit dem Comic (`comic.py`), einem Text je Sprache (`de.md`, …: Titel und Beschreibung im Kopf, darunter Absätze, Listen und Bilder) und den Vorschaubildern. Fehlt eine Sprache oder ist sie anders aufgebaut als die deutsche, bricht der Bau ab. Ein Eintrag erscheint ab 5:30 Uhr deutscher Zeit an seinem Tag. Ist der Vorrat leer, erscheint nichts Neues, `npm run diary` zeigt, wie lange er reicht. Im Repo sind künftige Einträge schon lesbar.
 - **Bilder im Text:** Eine Zeile `! Bildunterschrift | Beschreibung für Vorleser | Wort im Bild | …` setzt das nächste Bild an diese Stelle, zwei Zeilen hintereinander setzen zwei Bilder nebeneinander.
-- **Comic:** `tools/comics.py` hat je Tag eine Funktion für alle Sprachen und in `COMICS` die Tarotkarte dazu, `tools/ink.py` den Baukasten: Tuschestil, Taro (schwarz), Nachbarskater Knödel (weiß), Möbel. Lange Wörter werden von selbst kleiner. Von Menschen sieht man nur Beine und Hände, man erkennt sie an den Füßen: Mama rote Schuhe, Papa graue Socken mit Loch, Ben gelbe Socken, Lotte Ringelsocken, Oma Hausschuhe mit Bommel.
+- **Comic:** In `comic.py` steht `CARD` für die Tarotkarte des Tages, `comic(w)` zeichnet die Bilder für alle Sprachen. `tools/ink.py` ist der Baukasten: Tuschestil, Taro (schwarz), Nachbarskater Knödel (weiß), Möbel. Lange Wörter werden von selbst kleiner. Von Menschen sieht man nur Beine und Hände, man erkennt sie an den Füßen: Mama rote Schuhe, Papa graue Socken mit Loch, Ben gelbe Socken, Lotte Ringelsocken, Oma Hausschuhe mit Bommel.
 - **Übersetzung:** Frei nacherzählen, einfach und lustig. Taro, Ben, Lotte und Onkel Rolf behalten ihre Namen. Knödel heißt Dumpling, Gnocchi, Albóndigo, Bolinho, Gnocco. Unter das Sofa gerutscht ist das letzte T (en, fr, es), das Hütchen auf dem ô (pt) oder der Rest des Namens (it).
-- **Neuer Eintrag:** Texte in allen Sprachen und Comic anlegen, in `COMICS` eintragen, `npm run previews`, `npm run check`, Push. Die Tests bauen auch alle künftigen Einträge.
+- **Neuer Eintrag:** `npm run diary new` legt den nächsten Ordner mit Vorlagen und der nächsten Karte an. Texte und Comic füllen, mit `npm run diary look` ansehen (auch wenn noch Sprachen fehlen), dann `npm run previews`, `npm run check`, Push. Solange irgendwo `???` steht, bricht der Bau ab. Die Tests bauen auch alle künftigen Einträge.
 - **Probelesen:** `DIARY_NOW=2027-01-13T12:00 npm run build` baut die Website mit dem Stand dieses Tages.
 - **Morgenlauf:** `.github/workflows/pages.yml` startet nach Zeitplan und veröffentlicht nur, wenn ein fälliger Eintrag noch nicht online ist. GitHub kann den Start verzögern.
 - **Fortsetzung:** Karten der Reihe nach, jede einmal. Offene Rätsel: Wo ist das letzte T von „Tarot“ (Eintrag 1)? Was ist in Omas neunter Kiste, auf der „Erst im Frühling“ steht (12. Januar)?
+
+## Kurzvideo
+
+`npm run video de en` baut aus `video/` ein Hochkantvideo zu Taros erstem Eintrag, 30 Sekunden, nach `.cache/video/`. Es kommt nicht auf die Website. Die Wörter je Sprache stehen in `words.json`, die Szenen in `film.html`, die Zeichnungen in `sprites.py`. `npm run video de -- --at=3,25` malt nur einzelne Sekunden. Nötig ist `ffmpeg`.
 
 ## Suchmaschinen
 
@@ -124,7 +128,7 @@ prüft alles: Bau, ESLint (JavaScript, CSS, JSON), Ruff (Python) und Tests. Geze
 
 Dasselbe läuft bei jedem Push, die Browsertests in Chromium, WebKit (Safari) und Firefox, jeweils auf drei Rechner verteilt. Schlägt etwas fehl, wird nicht veröffentlicht.
 
-Lokal gilt Chromium. `BROWSER=webkit` oder `BROWSER=firefox` wählt einen anderen Browser. Fehlt er, einmalig `npx playwright install chromium` ausführen oder mit `BROWSER_PATH` einen schon installierten angeben.
+Lokal gilt Chromium. `BROWSER=webkit` oder `BROWSER=firefox` wählt einen anderen Browser. Fehlt er, einmalig `npx playwright install chromium` ausführen oder mit `BROWSER_PATH` einen schon installierten angeben. Den Browser von Cloud-Sitzungen findet `tools/browser.js` selbst.
 
 ## Funktionen
 

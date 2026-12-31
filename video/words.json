@@ -1,0 +1,70 @@
+{
+ "de": {
+  "down": "RUNTER DA!",
+  "mine": "MEINS.",
+  "box": "OMA",
+  "boom": "WUUUSCH!",
+  "name": "Du heißt Taro.",
+  "start": [
+   "Ich dachte immer,",
+   "ich heiße …"
+  ],
+  "boxes": [
+   "Heute kam Oma.",
+   "Mit Kisten!"
+  ],
+  "part1": [
+   "Teil 1: aufs Regal."
+  ],
+  "part2": [
+   "Teil 2: springen."
+  ],
+  "part3": [
+   "Teil 3: Kiste war",
+   "nicht leer."
+  ],
+  "laugh": [
+   "Oma hat gelacht.",
+   "Und dann …"
+  ],
+  "end": [
+   "Taro schreibt jeden Tag",
+   "in sein Tagebuch."
+  ],
+  "free": "Comics &amp; Katzentarot, kostenlos"
+ },
+ "en": {
+  "down": "GET DOWN!",
+  "mine": "MINE.",
+  "box": "GRANDMA",
+  "boom": "WHOOOSH!",
+  "name": "Your name is Taro.",
+  "start": [
+   "I always thought",
+   "my name was …"
+  ],
+  "boxes": [
+   "Today Grandma came.",
+   "With boxes!"
+  ],
+  "part1": [
+   "Part 1: onto the shelf."
+  ],
+  "part2": [
+   "Part 2: jump."
+  ],
+  "part3": [
+   "Part 3: the box",
+   "was not empty."
+  ],
+  "laugh": [
+   "Grandma laughed.",
+   "And then …"
+  ],
+  "end": [
+   "Taro writes in his",
+   "diary every day."
+  ],
+  "free": "Comics &amp; cat tarot, all free"
+ }
+}

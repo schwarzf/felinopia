@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { HOME, LANGS, TAG, pagesIn, read, root, site, translationsOf } from '../site.js';
 
 const DIRS = LANGS.map((lang) => translationsOf(read('taros-tagebuch/index.html'), HOME)[TAG[lang]]);
-const days = readdirSync(new URL('data/diary/de/', root)).map((file) => file.slice(0, -3)).sort();
+const days = readdirSync(new URL('data/diary/', root)).sort();
 const pages = pagesIn(site).filter((page) => DIRS.some((dir) => page.startsWith(dir) && page !== dir));
 const python = (args, now) => execFileSync('python3', args, { cwd: root, encoding: 'utf8', maxBuffer: 1e8, env: { ...process.env, DIARY_NOW: now } }).trim();
 const due = (now) => JSON.parse(python(['-c', "import sys,json; sys.path.insert(0,'tools'); import diary; print(json.dumps(diary.due()))"], now));
@@ -92,8 +92,9 @@ test('Zu jedem Eintrag gibt es ein aktuelles Vorschaubild', () => {
   const made = JSON.parse(readFileSync(new URL('data/previews.json', root), 'utf8'));
   const wanted = JSON.parse(python(['tools/diary.py', '--previews']));
   assert.equal(Object.keys(wanted).length, LANGS.length * days.length);
-  for (const day of Object.keys(wanted)) {
-    assert.equal(made[`diary/${day}`], createHash('sha256').update(wanted[day].panel + wanted[day].title).digest('hex').slice(0, 12), day);
-    assert.equal(readFileSync(new URL(`data/diary/previews/${day}.jpg`, root)).readUInt16BE(0), 0xffd8, day);
+  for (const entry of Object.keys(wanted)) {
+    const [lang, day] = entry.split('/');
+    assert.equal(made[`diary/${entry}`], createHash('sha256').update(wanted[entry].panel + wanted[entry].title).digest('hex').slice(0, 12), entry);
+    assert.equal(readFileSync(new URL(`data/diary/${day}/preview-${lang}.jpg`, root)).readUInt16BE(0), 0xffd8, entry);
   }
 });

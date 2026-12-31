@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { chromium } from 'playwright';
+import { launch } from './browser.js';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root));
@@ -40,19 +40,22 @@ for (const lang of languages) {
     jobs.push([`${PREVIEWS}/${lang}/${id}`, `${image(svg)}<div><h1>${name}</h1><p>${open}${quote}${close}</p><small>${site}</small></div>`]);
   }
   const deck = ['02-hohepriesterin', '19-sonne', '18-mond'].map((id) => image(read(`site/cards/${lang}/${id}.svg`))).join('');
-  jobs.push([`${PREVIEWS}/${lang}/katzentarot`, `<span class="deck">${deck}</span><div><h1>${site}</h1><p>${lead}</p></div>`]);
+  const start = `${lang}/katzentarot`;
+  made[start] = createHash('sha256').update(deck + site + lead).digest('hex').slice(0, 12);
+  if (made[start] !== known[start] || !existsSync(new URL(`${PREVIEWS}/${start}.jpg`, root))) jobs.push([`${PREVIEWS}/${start}`, `<span class="deck">${deck}</span><div><h1>${site}</h1><p>${lead}</p></div>`]);
 }
 
 // Taros Tagebuch, auch die Einträge, die erst noch erscheinen
 const hand = `<style>@font-face { font-family: Hand; src: url(data:font/woff2;base64,${read('src/assets/patrick-hand-latin-400-normal.woff2').toString('base64')}); } body { color: #1d1b22; font-family: Hand; } body::before { border-color: #1d1b22; } img { filter: none; height: 520px; } h1 { font-size: 76px; } small { color: #b0452f; font-size: 44px; }</style>`;
-for (const lang of languages) mkdirSync(new URL(`data/diary/previews/${lang}/`, root), { recursive: true });
-for (const [day, { ground, title, name, panel }] of Object.entries(JSON.parse(execFileSync('python3', ['tools/diary.py', '--previews'], { cwd: root, encoding: 'utf8', maxBuffer: 1e8 })))) {
-  made[`diary/${day}`] = createHash('sha256').update(panel + title).digest('hex').slice(0, 12);
-  if (made[`diary/${day}`] === known[`diary/${day}`] && existsSync(new URL(`data/diary/previews/${day}.jpg`, root))) continue;
-  jobs.push([`data/diary/previews/${day}`, `${hand}<style>body { background: ${ground}; }</style>${image(Buffer.from(panel))}<div><h1>${title}</h1><small>${name}</small></div>`]);
+for (const [entry, { ground, title, name, panel }] of Object.entries(JSON.parse(execFileSync('python3', ['tools/diary.py', '--previews'], { cwd: root, encoding: 'utf8', maxBuffer: 1e8 })))) {
+  const [lang, day] = entry.split('/');
+  const target = `data/diary/${day}/preview-${lang}`;
+  made[`diary/${entry}`] = createHash('sha256').update(panel + title).digest('hex').slice(0, 12);
+  if (made[`diary/${entry}`] === known[`diary/${entry}`] && existsSync(new URL(`${target}.jpg`, root))) continue;
+  jobs.push([target, `${hand}<style>body { background: ${ground}; }</style>${image(Buffer.from(panel))}<div><h1>${title}</h1><small>${name}</small></div>`]);
 }
 
-const browser = await chromium.launch({ executablePath: process.env.BROWSER_PATH });
+const browser = await launch();
 await Promise.all(Array.from({ length: 4 }, async () => {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   for (let job = jobs.shift(); job; job = jobs.shift()) {

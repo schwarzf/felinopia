@@ -31,7 +31,7 @@ export default defineConfig([
   { files: ['src/assets/*.js'], languageOptions: { sourceType: 'script' }, rules: { 'no-implicit-globals': ['error', { lexicalBindings: true }] } },
   // Browsertests führen Teile ihres Codes in der Seite aus und brauchen deshalb beide Umgebungen.
   {
-    files: ['*.js', 'tests/**/*.js', 'tools/*.js'],
+    files: ['*.js', 'tests/**/*.js', 'tools/*.js', 'video/*.js'],
     languageOptions: { globals: globals.node },
     rules: { 'sonarjs/code-eval': 'off', 'sonarjs/no-clear-text-protocols': 'off', 'sonarjs/no-os-command-from-path': 'off', 'sonarjs/assertions-in-tests': 'off' }, // Tests führen die eigenen Skripte aus und warten auf Zustände
   },
