@@ -37,6 +37,19 @@ window.Sharing = (() => {
     }
   };
 
+  // Hält den Platz für Bild und Knöpfe frei. Sonst rutschen sie unter dem Finger weg, sobald das Bild fertig ist.
+  const reserve = (height) => {
+    const canShare = Boolean(navigator.canShare?.({ files: [new File([''], 'bild.jpg', { type: 'image/jpeg' })] }));
+    const fine = matchMedia('(pointer: fine)').matches;
+    if (picture.hidden) picture.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="${height}"><rect width="100%" height="100%" fill="#8886"/></svg>`)}`;
+    picture.hidden = false;
+    shareImage.hidden = !canShare;
+    saveImage.hidden = false;
+    // Am Handy sind alle Apps über das Teilen-Menü erreichbar.
+    find('#platforms').hidden = canShare && !fine;
+    find('.holding').textContent = fine ? '' : LABELS.holding;
+  };
+
   // Das Bild entsteht vor dem Tippen auf „Bild teilen“: Safari erlaubt das Teilen nur direkt nach dem Tippen.
   const make = async () => {
     run += 1;
@@ -49,8 +62,10 @@ window.Sharing = (() => {
     setPlatforms();
     const cats = sharedCats();
     const title = titleOf();
+    const format = find('[name=format]:checked').value;
+    reserve(format === 'post' ? 1350 : 1920);
     try {
-      const blob = await window.Picture.paint({ ...content, cards: content.cards.map((card) => ({ ...card, place: card.placeOf?.(cats) })), cats }, find('[name=format]:checked').value);
+      const blob = await window.Picture.paint({ ...content, cards: content.cards.map((card) => ({ ...card, place: card.placeOf?.(cats) })), cats }, format);
       if (current !== run) return;
       const url = URL.createObjectURL(blob);
       await window.Picture.load(url);
@@ -58,16 +73,9 @@ window.Sharing = (() => {
       if (picture.src) URL.revokeObjectURL(picture.src);
       picture.src = url;
       picture.alt = title;
-      picture.hidden = false;
       file = new File([blob], `katzentarot-${content.file}.jpg`, { type: 'image/jpeg' });
       saveImage.href = url;
       saveImage.download = file.name;
-      const canShare = Boolean(navigator.canShare?.({ files: [file] }));
-      shareImage.hidden = !canShare;
-      saveImage.hidden = false;
-      // Am Handy sind alle Apps über das Teilen-Menü erreichbar.
-      find('#platforms').hidden = canShare && !matchMedia('(pointer: fine)').matches;
-      find('.holding').textContent = matchMedia('(pointer: fine)').matches ? '' : LABELS.holding;
     } catch {
       if (current !== run) return;
       picture.hidden = true;

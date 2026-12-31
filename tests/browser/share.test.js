@@ -50,6 +50,21 @@ test('Karte teilen macht ein Bild im Format für Storys und Beiträge', async (t
   assert.deepEqual(problems, []);
 });
 
+test('Die Knöpfe zum Teilen bleiben an ihrem Platz, wenn das Bild fertig wird', async (t) => {
+  // Sonst tippt man auf „Link teilen“ und trifft einen anderen Knopf oder gar keinen.
+  for (const [width, files] of [[360, true], [360, undefined], [1280, undefined]]) {
+    const { page, problems } = await open(t, '#19-sonne', { viewport: { width, height: 800 } });
+    await opened(page);
+    await fakeShare(page, { files });
+    const places = () => page.evaluate(() => [...document.querySelectorAll('#sharing > img, #sharing .actions > :not([hidden])')].map((part) => [part.id, Math.round(part.offsetLeft), Math.round(part.offsetTop), Math.round(part.offsetWidth)].join()));
+    await page.evaluate(() => document.getElementById('share').click());
+    const early = await places();
+    await drawn(page);
+    assert.deepEqual(await places(), early, `${width} Punkte, Dateien teilen: ${files}`);
+    assert.deepEqual(problems, []);
+  }
+});
+
 // Safari meldet Bilder manchmal zu früh als geladen.
 test('Lässt sich die Karte erst verzögert zeichnen, fehlt sie trotzdem nicht auf dem Bild', async (t) => {
   const { page } = await open(t, '#19-sonne');
