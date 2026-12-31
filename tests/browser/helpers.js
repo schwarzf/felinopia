@@ -68,6 +68,7 @@ after(async () => {
 export async function open(t, path, options = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', ...options });
   context.setDefaultTimeout(8000);
+  context.setDefaultNavigationTimeout(25_000); // Auf ausgelasteten Testservern lädt Safari eine Seite manchmal erst nach vielen Sekunden.
   const page = await context.newPage();
   const problems = [];
   page.on('pageerror', (error) => problems.push(error.message));
