@@ -67,7 +67,7 @@ jobs:
     needs: due
     if: needs.due.outputs.publish == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -76,21 +76,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
-      # Die Downloads hängen gelegentlich. Dann setzen sie nach kurzer Zeit neu an, statt den Lauf zu blockieren.
-      - run: |
-          retry() { for attempt in 1 2 3; do "$@" && return 0; sudo dpkg --configure -a; done; return 1; }
-          echo 'Acquire::Retries "5"; Acquire::http::Timeout "15";' | sudo tee /etc/apt/apt.conf.d/99retry
-          retry sudo env "PATH=$PATH" timeout -k 5 240 npx playwright install-deps ${{ matrix.browser }}
-          retry timeout -k 5 120 npx playwright install ${{ matrix.browser }}
-          retry sudo timeout -k 5 60 apt-get install -y pulseaudio pulseaudio-utils
-        timeout-minutes: 15
-      # Der Server hat keine Tonausgabe. Ein stummes Ausgabegerät lässt Töne trotzdem wirklich ablaufen.
-      # Der stille Dauerton hält es wach, sonst holt es neue Töne nur etwa alle zwei Sekunden ab.
-      - run: |
-          pulseaudio --start --exit-idle-time=-1
-          nohup pacat --latency-msec=20 /dev/zero > /dev/null 2>&1 &
-          sleep 1
-          pactl list sinks | grep -E 'Name|Latency'
+      - uses: ./.github/actions/browser
+        with:
+          browser: ${{ matrix.browser }}
+        timeout-minutes: 18
       - run: node tools/check.js --browser --part=${{ matrix.part }}/3
         env:
           BROWSER: ${{ matrix.browser }}
