@@ -6,7 +6,7 @@ import globals from 'globals';
 import sonar from 'eslint-plugin-sonarjs';
 
 export default defineConfig([
-  globalIgnores(['site/', '.cache/', 'package-lock.json', 'data/previews.json']), // gebaut oder erzeugt
+  globalIgnores(['site/', '.cache/', 'package-lock.json', 'data/previews.json', 'video/*/scenes.js']), // gebaut oder erzeugt
   { linterOptions: { reportUnusedDisableDirectives: 'error', reportUnusedInlineConfigs: 'error' } },
   {
     files: ['**/*.js'],

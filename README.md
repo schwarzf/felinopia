@@ -88,7 +88,9 @@ Unter `/taros-tagebuch/` erscheint jeden Morgen gegen 6 Uhr ein Eintrag mit Comi
 
 ## Kurzvideo
 
-`npm run video de en` baut aus `video/` ein Hochkantvideo zu Taros erstem Eintrag, 30 Sekunden, nach `.cache/video/`. Es kommt nicht auf die Website. Die Wörter je Sprache stehen in `words.json`, die Szenen in `film.html`, die Zeichnungen in `sprites.py`. `npm run video de -- --at=3,25` malt nur einzelne Sekunden. Nötig ist `ffmpeg`.
+`npm run video 2 de en` baut aus `video/2/` ein Hochkantvideo zu einem Eintrag, 30 Sekunden, nach `.cache/video/`. Es kommt nicht auf die Website. `npm run video 2 de -- --at=3,25` malt nur einzelne Sekunden. Nötig ist `ffmpeg`.
+
+Je Film ein Ordner: `words.json` (Wörter je Sprache), `sprites.py` (Zeichnungen aus `tools/ink.py`), `scenes.js` (Szenen und Bewegung), `sound.json` (Miauen und Rauschen) und `music.mp3`. Abspann mit Adresse, Schrift und Hilfen für Bewegungen stehen für alle in `film.html`. Film 1 gehört zum 31. Dezember, Film 2 zum 1. Januar. Unten und rechts bleibt Platz für die Knöpfe von YouTube.
 
 ## Suchmaschinen
 

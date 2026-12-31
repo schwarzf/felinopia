@@ -1,0 +1,36 @@
+{
+ "de": {
+  "start": ["Ich kann zaubern.", "Mit Beweis!"],
+  "proof1": ["Beweis 1:", "Napf anstarren."],
+  "food": "FUTTER.",
+  "works": "ES GEHT!",
+  "proof2": ["Beweis 2:", "Bens Käsebrot."],
+  "fall": "FALL.",
+  "nudge": "schubs",
+  "helped": ["(Ich habe nur ein", "bisschen geholfen.)"],
+  "proof3": ["Beweis 3:", "Lottes Hase."],
+  "where": "Wo ist mein Hase?",
+  "lay": ["(Ich lag drauf.)"],
+  "hug": ["Zauberer werden", "oft gedrückt."],
+  "squeak": "Quietsch!",
+  "end": ["Taro schreibt jeden Tag", "in sein Tagebuch."],
+  "free": "Comics &amp; Katzentarot, kostenlos"
+ },
+ "en": {
+  "start": ["I can do magic.", "With proof!"],
+  "proof1": ["Proof 1:", "stare at the bowl."],
+  "food": "FOOD.",
+  "works": "IT WORKS!",
+  "proof2": ["Proof 2:", "Ben’s sandwich."],
+  "fall": "FALL.",
+  "nudge": "nudge",
+  "helped": ["(I only helped", "a tiny little bit.)"],
+  "proof3": ["Proof 3:", "Lotte’s rabbit."],
+  "where": "Where is my rabbit?",
+  "lay": ["(I was lying on it.)"],
+  "hug": ["Magicians get", "hugged a lot."],
+  "squeak": "Squeak!",
+  "end": ["Taro writes in his", "diary every day."],
+  "free": "Comics &amp; cat tarot, all free"
+ }
+}

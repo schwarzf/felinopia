@@ -19,7 +19,7 @@ Katzentarot in sechs Sprachen, live unter https://felinopia.com/. Statische Webs
 | `npm run build` | nur bauen, etwa 1 Sekunde |
 | `npm run find "Karte teilen"` | einen Text in allen sechs Sprachen auf einmal finden, mit Datei und Zeile |
 | `npm run diary` | Vorrat des Tagebuchs, mit `new` nächsten Eintrag anlegen, mit `look <Tag>` Comics ansehen |
-| `npm run video de en` | Kurzvideo nach `.cache/video/`, etwa 45 Sekunden je Sprache |
+| `npm run video 2 de en` | Kurzvideo nach `.cache/video/`, etwa 45 Sekunden je Sprache |
 | `npm run previews` | Vorschaubilder nach Änderungen an Kartenbild, Name oder Spruch |
 
 Ausgegeben werden nur Fehler und je Schritt eine Zeile. In Cloud-Sitzungen findet sich der Browser von selbst, bei Bedarf vorher `npm ci` und `pip install -r tools/requirements.txt`.
@@ -31,7 +31,7 @@ Ausgegeben werden nur Fehler und je Schritt eine Zeile. In Cloud-Sitzungen finde
 | Texten der Seiten und Knöpfe | `tools/texts/<Sprache>.py`, immer in allen Sprachen |
 | Kartentexten | `data/cards/<Sprache>.tsv`, Liebe, Beruf und Ja/Nein der großen Karten in `data/topics/` |
 | Taros Tagebuch (täglicher Eintrag) | alles zu einem Tag in `data/diary/<Tag>/`: `comic.py` und ein Text je Sprache. Vorrat `tools/stock.py`, Seiten `tools/diary.py`, Baukasten für Comics `tools/ink.py` |
-| Kurzvideo | `video/`: Wörter `words.json`, Szenen `film.html`, Zeichnungen `sprites.py`, Ton `render.js` |
+| Kurzvideo | je Film ein Ordner `video/<Nummer>/`, siehe `README.md` unter „Kurzvideo“. Für einen neuen den Ordner des letzten als Vorlage nehmen |
 | Impressum, Datenschutz | `data/legal/<Sprache>/` |
 | Aufbau der Seiten | `tools/pages.py`, Rahmen und Bausteine in `tools/layout.py`, dazu `quiz.py`, `memorial.py`, `app.py`, Fehlerseite in `missing.py` |
 | Verhalten im Browser | `src/assets/<Seite>.js`, Übersicht in `README.md` unter „Programm“ |
@@ -54,4 +54,4 @@ Ausgegeben werden nur Fehler und je Schritt eine Zeile. In Cloud-Sitzungen finde
 - Alte Links, Sicherungen und Einträge im Browserspeicher müssen lesbar bleiben.
 - Karten, Katzennamen und Notizen verlassen den Browser nicht, auch nicht über die Besucherzählung.
 - Tests auf der echten Website setzen vorher `localStorage.tbTrackingEnabled = 'no'`, damit sie nicht als Besuch zählen.
-- Große erzeugte oder lange Dateien nicht ganz lesen: `data/cards/*.tsv`, `data/topics/*.tsv`, `tools/texts/*.py`, `majors.py`, `minors.py`, `video/film.html`. Besser mit `npm run find` oder `grep` suchen.
+- Große erzeugte oder lange Dateien nicht ganz lesen: `data/cards/*.tsv`, `data/topics/*.tsv`, `tools/texts/*.py`, `majors.py`, `minors.py`. Besser mit `npm run find` oder `grep` suchen.
