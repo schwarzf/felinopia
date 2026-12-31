@@ -14,10 +14,13 @@ const html = Object.fromEntries(pages.map((page) => [page, read(`${page}index.ht
 const code = Object.fromEntries(readdirSync(new URL('assets/', site)).filter((file) => file.endsWith('.js')).map((file) => [file, read(`assets/${file}`)]));
 // Dieselbe Seite in einer anderen Sprache
 const inLanguage = (page, lang) => translationsOf(html[page], HOME)[TAG[lang]];
+// Taros Tagebuch gibt es nur auf Deutsch, siehe diary.test.js.
+const DIARY = 'taros-tagebuch/';
+const isDiary = (page) => page.startsWith(DIARY);
 const everywhere = (page) => LANGS.map((lang) => inLanguage(page, lang));
 
 test('Alle Seiten sind da und stehen in der Sitemap', () => {
-  assert.equal(pages.length, LANGS.length * (14 + 78));
+  assert.equal(pages.filter((page) => !isDiary(page)).length, LANGS.length * (14 + 78));
   const listed = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].replace(HOME, ''));
   assert.deepEqual(listed.sort(), [...pages].sort());
 });
@@ -218,6 +221,7 @@ test('Jede Seite hat Sprache, Titel, Beschreibung und die richtige Übersetzung'
     assert.match(html[page], /<title>[^<]+<\/title>/, page);
     assert.match(html[page], /<meta name="description" content="[^"]+">/, page);
     const versions = translationsOf(html[page], HOME);
+    if (isDiary(page)) { assert.deepEqual(versions, {}, page); continue; }
     assert.deepEqual(Object.keys(versions), [...LANGS.map((lang) => TAG[lang]), 'x-default'], page);
     assert.equal(versions[TAG[language(page)]], page);
     assert.equal(versions['x-default'], versions.en);
@@ -262,6 +266,7 @@ test('Jede Seite zeigt dasselbe Menü und markiert den passenden Bereich', () =>
     const [draw, album, cards] = sections[language(page)];
     if (page === album) return album;
     if (page.startsWith(cards)) return cards;
+    if (isDiary(page)) return null;
     return html[page].includes('class="modes"') || ['jahreskarte/', 'quiz/'].includes(inLanguage(page, 'de')) ? draw : null;
   };
   for (const page of pages) {
@@ -294,7 +299,9 @@ test('Jede Seite hat Titel, Text und Bild für die Vorschau eines Links', () => 
     const title = html[page].match(/<title>([^<]+)</)[1];
     assert.ok(tag('og:title') && title.includes(tag('og:title')), page);
     const card = /<article class="reading" data-card="([^"]+)"/.exec(html[page])?.[1];
-    assert.equal(tag('og:image'), `${HOME}assets/previews/${language(page)}/${card ?? 'katzentarot'}.jpg`, page);
+    const day = isDiary(page) && page !== DIARY && /<time datetime="([^"]+)"/.exec(html[page])[1];
+    const entry = day ? `taro-${day}` : undefined;
+    assert.equal(tag('og:image'), `${HOME}assets/previews/${language(page)}/${card ?? entry ?? 'katzentarot'}.jpg`, page);
   }
 });
 
@@ -318,7 +325,8 @@ test('Jede Seite verlinkt Trinkgeld, Impressum und Datenschutz und ist für Such
     const footer = html[page].slice(html[page].indexOf('<footer>'));
     const targets = [...footer.matchAll(/href="([^"]+)"/g)].map(([, target]) => new URL(target, HOME + page).href.replace(HOME, ''));
     const tip = page === inLanguage('erinnerung/', language(page)) ? [] : [KOFI]; // Wer trauert, soll nicht um Geld gebeten werden.
-    assert.deepEqual(targets, [...tip, ...['impressum/', 'datenschutz/'].map((legal) => inLanguage(legal, language(page)))], page);
+    const diary = language(page) === 'de' && tip.length ? [DIARY] : [];
+    assert.deepEqual(targets, [...tip, ...diary, ...['impressum/', 'datenschutz/'].map((legal) => inLanguage(legal, language(page)))], page);
     assert.equal(html[page].includes(KOFI), tip.length > 0, page);
     assert.equal(footer.includes('treat-cat.svg'), tip.length > 0, page);
     assert.doesNotMatch(html[page], /noindex/, page);

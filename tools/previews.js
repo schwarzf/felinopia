@@ -1,4 +1,5 @@
 // Malt die Vorschaubilder für Links in sozialen Medien. Nötig nach Änderungen an Karten, Namen oder Sprüchen: npm run previews. Unverändertes bleibt stehen, mit --all entsteht alles neu.
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -24,6 +25,7 @@ const style = `<style>
 </style>`;
 
 const made = {};
+const PREVIEWS = 'src/assets/previews';
 const jobs = [];
 for (const lang of languages) {
   const { DECK, LABELS } = vm.runInNewContext(`const window = {}; ${read(`site/assets/deck-${lang}.js`)} ${read(`site/assets/labels-${lang}.js`)}; window`);
@@ -35,10 +37,19 @@ for (const lang of languages) {
     const svg = read(`site/cards/${lang}/${id}.svg`);
     made[`${lang}/${id}`] = createHash('sha256').update(svg).update(name + quote).digest('hex').slice(0, 12);
     if (made[`${lang}/${id}`] === known[`${lang}/${id}`] && existsSync(new URL(`src/assets/previews/${lang}/${id}.jpg`, root))) continue;
-    jobs.push([`${lang}/${id}`, `${image(svg)}<div><h1>${name}</h1><p>${open}${quote}${close}</p><small>${site}</small></div>`]);
+    jobs.push([`${PREVIEWS}/${lang}/${id}`, `${image(svg)}<div><h1>${name}</h1><p>${open}${quote}${close}</p><small>${site}</small></div>`]);
   }
   const deck = ['02-hohepriesterin', '19-sonne', '18-mond'].map((id) => image(read(`site/cards/${lang}/${id}.svg`))).join('');
-  jobs.push([`${lang}/katzentarot`, `<span class="deck">${deck}</span><div><h1>${site}</h1><p>${lead}</p></div>`]);
+  jobs.push([`${PREVIEWS}/${lang}/katzentarot`, `<span class="deck">${deck}</span><div><h1>${site}</h1><p>${lead}</p></div>`]);
+}
+
+// Taros Tagebuch, auch die Einträge, die erst noch erscheinen
+const hand = `<style>@font-face { font-family: Hand; src: url(data:font/woff2;base64,${read('src/assets/patrick-hand-latin-400-normal.woff2').toString('base64')}); } body { color: #1d1b22; font-family: Hand; } body::before { border-color: #1d1b22; } img { filter: none; height: 520px; } h1 { font-size: 76px; } small { color: #b0452f; font-size: 44px; }</style>`;
+mkdirSync(new URL('data/diary/previews/', root), { recursive: true });
+for (const [day, { ground, title, name, panel }] of Object.entries(JSON.parse(execFileSync('python3', ['tools/diary.py', '--previews'], { cwd: root, encoding: 'utf8', maxBuffer: 1e8 })))) {
+  made[`diary/${day}`] = createHash('sha256').update(panel + title).digest('hex').slice(0, 12);
+  if (made[`diary/${day}`] === known[`diary/${day}`] && existsSync(new URL(`data/diary/previews/${day}.jpg`, root))) continue;
+  jobs.push([`data/diary/previews/${day}`, `${hand}<style>body { background: ${ground}; }</style>${image(Buffer.from(panel))}<div><h1>${title}</h1><small>${name}</small></div>`]);
 }
 
 const browser = await chromium.launch({ executablePath: process.env.BROWSER_PATH });
@@ -47,8 +58,8 @@ await Promise.all(Array.from({ length: 4 }, async () => {
   for (let job = jobs.shift(); job; job = jobs.shift()) {
     const [path, content] = job;
     await page.setContent(`<!doctype html><meta charset="utf-8">${style}<body>${content}`);
-    await page.evaluate(() => Promise.all([document.fonts.load('44px Federo'), ...[...document.images].map((picture) => picture.decode())]));
-    await page.screenshot({ path: fileURLToPath(new URL(`src/assets/previews/${path}.jpg`, root)), type: 'jpeg', quality: 80 });
+    await page.evaluate(() => Promise.all([document.fonts.load('44px Federo'), document.fonts.load('44px Hand'), ...[...document.images].map((picture) => picture.decode())]));
+    await page.screenshot({ path: fileURLToPath(new URL(`${path}.jpg`, root)), type: 'jpeg', quality: 80 });
   }
 }));
 await browser.close();

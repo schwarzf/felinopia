@@ -13,8 +13,10 @@ const topics = args.filter((arg) => !arg.startsWith('--'));
 const filesOf = (kind) => readdirSync(new URL(`tests/${kind}/`, root)).filter((file) => file.endsWith('.test.js') && (!topics.length || topics.includes(file.split('.')[0]))).map((file) => `tests/${kind}/${file}`);
 
 // Startet ein Programm und zeigt seine Ausgabe erst am Ende, damit sich die Schritte nicht vermischen.
+// Getestet wird auch, was in Taros Tagebuch erst noch erscheint. So fällt ein Fehler nicht erst am Morgen auf.
+const env = { DIARY_NOW: '2099-01-01T12:00', ...process.env };
 const run = (name, command, ...rest) => new Promise((done) => {
-  const child = spawn(command, rest, { cwd: root });
+  const child = spawn(command, rest, { cwd: root, env });
   let output = '';
   for (const stream of [child.stdout, child.stderr]) stream.on('data', (data) => { output += data; });
   child.on('error', () => done({ name, ok: false, output: `${command} fehlt, siehe README.md` }));

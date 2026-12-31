@@ -27,6 +27,7 @@ Ausgegeben werden nur Fehler und je Schritt eine Zeile. In Cloud-Sitzungen vorhe
 |---|---|
 | Texten der Seiten und Knöpfe | `tools/texts/<Sprache>.py`, immer in allen Sprachen |
 | Kartentexten | `data/cards/<Sprache>.tsv`, Liebe, Beruf und Ja/Nein der großen Karten in `data/topics/` |
+| Taros Tagebuch (täglicher Eintrag) | Texte `data/diary/<Tag>.md`, Comics `tools/comics.py`, Seiten `tools/diary.py`, Ablauf in `README.md` |
 | Impressum, Datenschutz | `data/legal/<Sprache>/` |
 | Aufbau der Seiten | `tools/pages.py`, Rahmen und Bausteine in `tools/layout.py`, dazu `quiz.py`, `memorial.py`, `app.py`, Fehlerseite in `missing.py` |
 | Verhalten im Browser | `src/assets/<Seite>.js`, Übersicht in `README.md` unter „Programm“ |
@@ -43,4 +44,4 @@ Ausgegeben werden nur Fehler und je Schritt eine Zeile. In Cloud-Sitzungen vorhe
 - Alte Links, Sicherungen und Einträge im Browserspeicher müssen lesbar bleiben.
 - Karten, Katzennamen und Notizen verlassen den Browser nicht, auch nicht über die Besucherzählung.
 - Tests auf der echten Website setzen vorher `localStorage.tbTrackingEnabled = 'no'`, damit sie nicht als Besuch zählen.
-- Große erzeugte oder lange Dateien nicht ganz lesen: `data/cards/*.tsv`, `data/topics/*.tsv`, `tools/texts/*.py`, `majors.py`, `minors.py`. Besser gezielt suchen.
+- Große erzeugte oder lange Dateien nicht ganz lesen: `data/cards/*.tsv`, `data/topics/*.tsv`, `tools/comics.py`, `tools/texts/*.py`, `majors.py`, `minors.py`. Besser gezielt suchen.

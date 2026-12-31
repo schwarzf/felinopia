@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Taros Tagebuch: jeden Morgen ein neuer Eintrag. GitHub rechnet in UTC, in Deutschland ist das je nach Jahreszeit 5:37 oder 6:37 Uhr (im Winter auch 4:37 Uhr, dann ist noch nichts fällig).
+  # Der spätere Lauf holt nach, was beim früheren nicht geklappt hat. Ist alles online, endet er sofort.
+  schedule:
+    - cron: '37 3,4,5 * * *'
 
 permissions:
   contents: read
@@ -16,7 +20,27 @@ env:
   FORCE_COLOR: 0
 
 jobs:
+  due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      publish: ${{ steps.check.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v7
+        if: github.event_name == 'schedule'
+      - id: check
+        run: |
+          publish=true
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            pip install -q -r tools/requirements.txt
+            curl -sSf --retry 5 --retry-all-errors --max-time 30 -o published.xml https://felinopia.com/sitemap.xml
+            publish=$(python3 tools/diary.py --due published.xml)
+          fi
+          echo "publish=$publish" | tee -a "$GITHUB_OUTPUT"
+
   build:
+    needs: due
+    if: needs.due.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -40,6 +64,8 @@ jobs:
 
   # WebKit ist die Technik hinter Safari auf iPad und iPhone, Chromium steckt in Chrome, Edge und den meisten Android-Browsern.
   browser:
+    needs: due
+    if: needs.due.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:

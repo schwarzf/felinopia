@@ -3,6 +3,11 @@
   src: url("federo-latin-400-normal.woff2") format("woff2");
   font-display: swap;
 }
+@font-face {
+  font-family: "Patrick Hand";
+  src: url("patrick-hand-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
 
 :root {
   color-scheme: light;
@@ -50,7 +55,7 @@ body {
 }
 header, main, footer { width: min(100% - 2.5rem, 62rem); margin-inline: auto; }
 header { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .5rem; padding-block: .75rem; }
-header a, .languages summary, button#theme, button#sound, .actions button, .actions a, #prompt button, .own a, #editor button, .answers button {
+header a, .languages summary, button#theme, button#sound, .actions button, .actions a, #prompt button, .own a, .diary-new a, #editor button, .answers button {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
@@ -91,7 +96,7 @@ h1 { margin: 0; font-size: clamp(2.75rem, 9vw, 4.75rem); text-align: center; }
 .modes [aria-current]:hover { color: var(--ground); }
 .lead:has(+ .modes) { margin-bottom: 1.25rem; }
 .sound { margin: 2.25rem 0 0; text-align: center; }
-.sound + .own { margin-top: 1.25rem; }
+.sound + .own, .sound + .diary-new { margin-top: 1.25rem; }
 .sound button { color: var(--soft); }
 .sound .help { display: block; color: var(--soft); font-size: 1rem; }
 .sound .help[hidden] { display: none; }
@@ -174,8 +179,8 @@ main > .yearly { margin: 1.5rem 0 0; text-align: center; }
 .text h3, article .text h2 { margin: 2rem 0 .4rem; font-size: 1.4rem; }
 .text h3 + p, article .text h2 + p { margin: 0; }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0; }
-.actions button, .actions a, #prompt button, .own a, #editor button, .answers button { border: 1.5px solid var(--line); text-decoration: none; }
-.actions button:hover, .actions a:hover, #prompt button:hover, .own a:hover, #editor button:hover, .answers button:hover { background: var(--ink); color: var(--ground); }
+.actions button, .actions a, #prompt button, .own a, .diary-new a, #editor button, .answers button { border: 1.5px solid var(--line); text-decoration: none; }
+.actions button:hover, .actions a:hover, #prompt button:hover, .own a:hover, .diary-new a:hover, #editor button:hover, .answers button:hover { background: var(--ink); color: var(--ground); }
 #sharing { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem 1.5rem; max-width: 54rem; margin: 1.25rem auto 0; padding: 1.25rem; border: 1.5px solid var(--line); border-radius: .8rem; }
 #sharing > img { border-radius: .4rem; box-shadow: 0 .3rem 1rem rgb(0 0 0 / .3); }
 #sharing > img { max-width: 13rem; margin-inline: auto; }
@@ -222,8 +227,8 @@ main > .yearly { margin: 1.5rem 0 0; text-align: center; }
 #quiz .actions { max-width: 34rem; margin: 1.25rem auto 0; }
 #quiz .actions[hidden] { display: none; }
 .verdict { margin-top: .75rem; }
-.own { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: center; gap: 1.5rem; max-width: 34rem; margin: 3rem auto 0; padding: 1.25rem 1.5rem; border: 1.5px solid var(--line); border-radius: .8rem; }
-.own + .own { margin-top: 1rem; }
+.own, .diary-new { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: center; gap: 1.5rem; max-width: 34rem; margin: 3rem auto 0; padding: 1.25rem 1.5rem; border: 1.5px solid var(--line); border-radius: .8rem; }
+.own + .own, .diary-new + .own { margin-top: 1rem; }
 .intro { max-width: 34rem; margin: 2.5rem auto 0; }
 .intro h2 { font-size: 1.6rem; }
 .intro a { color: inherit; text-decoration-color: var(--line); text-underline-offset: .2em; }
@@ -235,8 +240,8 @@ main > .yearly { margin: 1.5rem 0 0; text-align: center; }
 .others a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); text-decoration-color: var(--line); text-underline-offset: .3em; }
 .others a:hover { color: var(--accent); }
 .others span { display: block; margin-top: -.35rem; color: var(--soft); font-size: 1rem; }
-.own h2 { font-size: 1.6rem; }
-.own p { margin: .4rem 0 1rem; line-height: 1.45; }
+.own h2, .diary-new h2 { font-size: 1.6rem; }
+.own p, .diary-new p { margin: .4rem 0 1rem; line-height: 1.45; }
 
 .studio { display: grid; grid-template-columns: clamp(13rem, 28vw, 17rem) minmax(0, 34rem); justify-content: center; align-items: start; gap: clamp(2rem, 5vw, 4rem); }
 .stage { position: sticky; top: 1.5rem; }
@@ -265,6 +270,29 @@ input.link { margin-top: .75rem; font-size: 1rem; }
 .hint { margin: 1rem 0 0; color: var(--soft); font-size: 1rem; }
 #status:empty { display: none; }
 
+.diary { max-width: 40rem; margin-inline: auto; }
+.diary > p, .diary > ul, .diary > ol:not(.comic) { margin-block: 1rem 0; }
+.diary li + li { margin-top: .35rem; }
+.diary .place { margin-bottom: .4rem; text-align: center; }
+.diary .place a { color: inherit; text-decoration-color: var(--line); text-underline-offset: .2em; }
+.comic { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.25rem; margin: 1.5rem 0 1.75rem; padding: 0; list-style: none; }
+.comic li + li { margin-top: 0; }
+.comic figure { margin: 0; }
+.comic img, .entries img { display: block; width: 100%; height: auto; }
+.comic figcaption { margin-top: .4rem; font: 1.35rem/1.25 "Patrick Hand", Georgia, serif; }
+.drawn a { display: flex; align-items: center; gap: 1.25rem; margin-top: 2rem; color: var(--ink); text-decoration-color: var(--line); text-underline-offset: .2em; }
+.drawn img { width: 5rem; height: auto; border-radius: .3rem; }
+.drawn strong { display: block; font-size: 1.3rem; }
+.entries { max-width: 40rem; margin: 2rem auto 0; padding: 0; list-style: none; }
+.entries li + li { margin-top: 1.5rem; }
+.entries a { display: grid; grid-template-columns: minmax(6rem, 11rem) minmax(0, 1fr); align-items: center; gap: 1.25rem; color: var(--ink); text-decoration: none; }
+.entries time, .entries strong { display: block; }
+.entries time { color: var(--soft); font-size: 1rem; }
+.entries strong { font-size: 1.3rem; line-height: 1.25; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .2em; }
+.entries a:hover strong { color: var(--accent); }
+@media (max-width: 26rem) { .entries a { grid-template-columns: minmax(0, 1fr); gap: .6rem; } }
+@media (max-width: 40rem) { .diary + .pages { grid-template-columns: minmax(0, 1fr); } .diary + .pages a:last-child { justify-self: start; text-align: left; } .diary + .pages span { display: none; } }
+.diary-new img { width: 100%; height: auto; }
 .pages { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .5rem 1rem; margin-top: 3.5rem; }
 .pages a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); text-decoration-color: var(--line); text-underline-offset: .3em; }
 .pages a:hover { color: var(--accent); }
@@ -379,7 +407,7 @@ select { min-height: 2.75rem; padding: .4rem .9rem; border: 1.5px solid var(--li
   .hair .options, .age .options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .options label { padding-inline: .2rem; }
   .pattern img, .hair img, .age img { height: 6rem; }
-  .own { grid-template-columns: 5rem minmax(0, 1fr); gap: 1rem; padding: 1rem; }
+  .own, .diary-new { grid-template-columns: 5rem minmax(0, 1fr); gap: 1rem; padding: 1rem; }
   .cards { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 1.5rem 1rem; }
   .card { position: static; width: min(100%, 15rem); margin-inline: auto; }
 }

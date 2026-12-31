@@ -1,6 +1,6 @@
 """Vorlagen aller Seiten. Den Rahmen liefert layout.py, die Texte stehen in texts/ und data/."""
 import html
-import app,legal,memorial,missing,quiz
+import app,diary,legal,memorial,missing,quiz
 from deck import TOPICS,cards,ids,art,slug,topics
 from layout import HOME_URL,KEYS,EARLY,SOUND,up,write,folder,folders,facedown,open_card,drawing,choice,modes,more,invite,sharing,own_panel
 from texts import LANGS,LANGUAGE,T,HOME,CARD,SPREAD,YEAR,ALBUM,EDITOR,APP,MEMORIAL,LABELS
@@ -53,7 +53,7 @@ def home_page(lang):
       </div>
     </section>
     <p class="yearly" data-text="{YEAR[lang]['hint']}" hidden><span></span> <a href="{YEAR[lang]['dir'].removeprefix(path)}/">{YEAR[lang]['link']}</a></p>
-    {SOUND}
+    {SOUND}{diary.teaser() if lang==diary.LANG else ''}
 {own_panel(base,lang)}{more(base,lang)}
 {intro(base,lang)}''',drawing('years.js','notes.js','home.js'),linked=SITE_NAME if not path else None)
 
@@ -317,6 +317,7 @@ def app_page(lang):
 
 def build():
     missing.page()
+    diary.build()
     for lang in LANGS:
         home_page(lang)
         for number in range(len(SPREAD[lang]['layouts'])): spread_page(lang,number)

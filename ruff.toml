@@ -5,4 +5,4 @@ select = ["F", "E9", "B"]
 ignore = ["B905"]
 [lint.per-file-ignores]
 # Die Zeichnungen benutzen den ganzen Baukasten. Fehlt ein Name, scheitert der Bau.
-"tools/{basis,kit,majors,minors}.py" = ["F403", "F405"]
+"tools/{basis,kit,majors,minors,comics}.py" = ["F403", "F405"]

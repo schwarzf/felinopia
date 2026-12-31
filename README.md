@@ -73,6 +73,17 @@ npm run build
 python3 -m http.server -d site 8000
 ```
 
+## Taros Tagebuch
+
+Unter `/taros-tagebuch/` erscheint jeden Morgen gegen 6 Uhr ein Eintrag mit Comic, bisher nur auf Deutsch.
+
+- **Vorrat:** Je Tag eine Datei `data/diary/<Tag>.md` mit Titel, Beschreibung und Karte im Kopf, darunter Absätze und Listen. Der Bau nimmt einen Eintrag erst ab 5:30 Uhr deutscher Zeit an seinem Tag auf. Ist der Vorrat leer, erscheint nichts Neues. Im Repo sind künftige Einträge schon lesbar.
+- **Comic:** `tools/comics.py` hat je Tag eine Funktion, `tools/ink.py` den Baukasten: Tuschestil, Taro (schwarz), Nachbarskater Knödel (weiß), Möbel. Von Menschen sieht man nur Beine und Hände, man erkennt sie an den Füßen: Mama rote Schuhe, Papa graue Socken mit Loch, Ben gelbe Socken, Lotte Ringelsocken, Oma Hausschuhe mit Bommel.
+- **Neuer Eintrag:** Textdatei und Comic anlegen, in `COMICS` eintragen, `npm run previews`, `npm run check`, Push. Die Tests bauen auch alle künftigen Einträge.
+- **Probelesen:** `DIARY_NOW=2027-01-13T12:00 npm run build` baut die Website mit dem Stand dieses Tages.
+- **Morgenlauf:** `.github/workflows/pages.yml` startet nach Zeitplan und veröffentlicht nur, wenn ein fälliger Eintrag noch nicht online ist. GitHub kann den Start verzögern.
+- **Fortsetzung:** Karten der Reihe nach, jede einmal. Offene Rätsel: Wo ist das letzte T von „Tarot“ (Eintrag 1)? Was ist in Omas neunter Kiste, auf der „Erst im Frühling“ steht (12. Januar)?
+
 ## Suchmaschinen
 
 - **Kopfdaten:** Titel, Beschreibung, kanonische Adresse, Sprachverweise und strukturierte Daten entstehen in `tools/layout.py` und `tools/pages.py`.
