@@ -117,6 +117,12 @@ Der lange Rundgang durch die Website (`npm run video tour de en`, gut drei Minut
 - **Sitemap:** Sie nennt zu jeder Seite, wann sich ihr Inhalt geändert hat, und als Kommentar eine Prüfzahl dieses Inhalts. Bei der Veröffentlichung vergleicht der Bau mit der Sitemap, die gerade online ist. Google wertet das nur aus, solange es stimmt. Lokal gebaut steht überall jetzt.
 - **IndexNow:** Nach jeder Veröffentlichung meldet `tools/indexnow.py` die geänderten Seiten an Bing, Yandex, Naver, Seznam und Yep. Der Nachweis dafür ist die Textdatei mit dem langen Namen in `src/`. Google nimmt nicht teil und liest die Sitemap über die Search Console.
 
+## Geschwindigkeit
+
+- **Nichts springt:** Was erst die Skripte füllen, hält seinen Platz vorher frei. `tests/browser/speed.test.js` misst das mit verspäteten Skripten.
+- **Nächste Seite:** Zeigt oder tippt jemand auf einen Link, holt der Browser die Seite schon vorab (`AHEAD` in `tools/layout.py`).
+- **Ausprobiert und verworfen:** Die Schrift der Überschriften vorab zu laden, verzögerte auf langsamen Handys das erste Bild.
+
 ## Besucherzählung
 
 `src/assets/stats.js` meldet dem eigenen Zähler (`counter/`, läuft bei Cloudflare) jeden Seitenaufruf über ein unsichtbares Bild, auf allen Seiten außer Album und Erinnerungskarte (`counted=False` in `tools/`). Übertragen werden nur die Seite und der Name der Website, von der jemand kommt. Bildschirmgröße, Zeitzone und Ähnliches liest die Seite bewusst nicht aus, dafür könnte nach § 25 TDDDG eine Einwilligung nötig sein. `tests/browser/stats.test.js` prüft, dass nichts anderes hinausgeht. Wer der Zählung in der Datenschutzerklärung widerspricht (Eintrag `tbTrackingEnabled`, Name vom früheren Dienst Trackboxx), meldet nichts mehr.

@@ -11,7 +11,7 @@ def page(lang):
     data=''.join(f' data-{k}="{html.escape(m[k])}"' for k in ('heading','alt','file','failed','unshared'))
     write(lang,folders(MEMORIAL),f"{m['title']} | {T[lang]['site']}",m['about'],f'''    <h1>{m['h']}</h1>
     <p class="lead">{m['lead']}</p>
-    <noscript><p>{m['noscript']}</p></noscript>
+    <noscript><p>{m['noscript']}</p><style>.studio, .which {{ display: none !important; }}</style></noscript>
     <div class="studio memorial" hidden>
       <div class="stage"><img id="keepsake-picture" src="{base}cards/own/memorial.svg" alt="{m['alt']}" width="1080" height="1350"></div>
       <form id="keepsake">

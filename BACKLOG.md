@@ -6,6 +6,17 @@
 2. **Tagebuch teilen:** Knopf zum Teilen unter jedem Eintrag, möglichst mit Comicbild.
 3. **Folgen:** Link zum YouTube-Kanal `@felinopia` im Tagebuch, als einfacher Link ohne Skripte von dort.
 
+### Mehr Reichweite
+
+4. **Ja-Nein-Tarot:** eigene Seite „Frag die Katze: ja oder nein?“. Die Antworten je Karte gibt es schon (`data/topics/`), und danach wird oft gesucht.
+5. **Sternzeichen deiner Katze:** Geburtstag oder Tag des Einzugs eingeben, dazu kommen Sternzeichen, passende Karte und ein Bild zum Teilen.
+6. **Katzen aus dem Tierheim:** Tierheime gestalten ihre Katzen als Tarotkarte und teilen das Bild, um ein Zuhause für sie zu finden. Dazu eine kurze Anleitung für Tierheime.
+7. **Hintergrundbilder:** Karten, Taro und die eigene Katze als Hintergrund fürs Handy zum Herunterladen, mit kleiner Adresse am Rand.
+8. **Karte zum Einbetten:** Andere Websites und Blogs zeigen „Karte des Tages“ mit einer Zeile Code und einem Link hierher, ohne Skripte und ohne Daten.
+9. **Feed fürs Tagebuch:** RSS je Sprache, damit Leser und Dienste neue Einträge von selbst bekommen.
+10. **Pinterest:** Hochformatbilder zu den beliebtesten Karten und Comics, jedes mit Link zur passenden Seite.
+11. **Shorts auf Spanisch und Portugiesisch:** Die Einträge sind schon übersetzt. Erst wenn feststeht, wie sich mehrere Sprachen auf einem Kanal vertragen.
+
 ## Umgesetzt
 
 Alle dreizehn Ideen vom Dezember 2026 sind umgesetzt: Karte des Tages, Sammelalbum mit Sicherung, App und Erinnerung, Teilen als Bild, Tagebuch, Belohnungen, besondere Tage mit Jahreskarte, vier Legungen, Quiz und Erinnerungskarte. Wie sie funktionieren, steht in der `README.md`.

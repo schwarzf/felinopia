@@ -245,7 +245,7 @@ def editor_page(lang):
     data=''.join(f' data-{k}="{html.escape(e[k])}"' for k in ('draw','draw-named','draw-both','cleared','blocked','failed'))
     write(lang,folders(EDITOR),e['title'],e['lead'],f'''    <h1>{e['h']}</h1>
     <p class="lead">{e['lead']}</p>
-    <noscript><p>{e['noscript']}</p></noscript>
+    <noscript><p>{e['noscript']}</p><style>.studio, .which {{ display: none !important; }}</style></noscript>
     <nav class="modes which" id="which" aria-label="{e['which']}" hidden><a href="#1">{e['first']}</a><a href="#2">{e['second']}</a></nav>
     <div class="studio" hidden>
       <div class="stage"><img id="preview" src="{base}cards/back.svg" alt="{e['preview']}" width="700" height="1200"></div>

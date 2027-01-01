@@ -43,7 +43,7 @@
 }
 
 * { box-sizing: border-box; }
-[hidden] { display: none !important; } /* eslint-disable-line css/no-important -- muss jede andere Anzeige schlagen */
+[hidden]:not(.studio, .which) { display: none !important; } /* eslint-disable-line css/no-important -- muss jede andere Anzeige schlagen */
 body {
   margin: 0;
   min-height: 100svh;
@@ -88,6 +88,7 @@ header a:hover, .languages summary:hover, .choice summary:hover, button#theme:ho
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 
 main { flex: 1; padding-block: 1rem 3rem; }
+main:has(#album) { min-height: 100vh; } /* Der Inhalt kommt aus dem Browserspeicher, bis dahin soll der Fuß nicht hochrutschen. */
 h1, h2, h3 { font-family: Federo, Georgia, serif; font-weight: 400; line-height: 1.1; text-wrap: balance; overflow-wrap: anywhere; }
 h1 { margin: 0; font-size: clamp(2.75rem, 9vw, 4.75rem); text-align: center; }
 .lead { margin: .6rem auto 2.25rem; max-width: 36rem; color: var(--soft); text-align: center; text-wrap: balance; }
@@ -255,6 +256,8 @@ main > .yearly { margin: 1.5rem 0 0; text-align: center; }
 .own h2 { font-size: 1.6rem; }
 .own p { margin: .4rem 0 1rem; line-height: 1.45; }
 
+/* Bis die Skripte da sind, hält der Editor unsichtbar seinen Platz frei, damit nichts springt. */
+.studio[hidden], .which[hidden] { visibility: hidden; }
 .studio { display: grid; grid-template-columns: clamp(13rem, 28vw, 17rem) minmax(0, 34rem); justify-content: center; align-items: start; gap: clamp(2rem, 5vw, 4rem); }
 .stage { position: sticky; top: 1.5rem; }
 #editor fieldset { min-width: 0; margin: 0 0 2.25rem; padding: 0; border: 0; }

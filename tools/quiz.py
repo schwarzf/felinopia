@@ -17,7 +17,7 @@ def page(lang):
     assert list(q['results'])==list(ANSWERS)==[key for key in ids if key in ANSWERS]
     count=len(q['questions'])
     questions=''.join(f'''
-      <section class="ask" data-weight="{WEIGHTS[i]}" hidden>
+      <section class="ask" data-weight="{WEIGHTS[i]}"{' hidden' if i else ''}>
         <p class="day">{q['step'].format(i+1,count)}</p>
         <h2 tabindex="-1">{question}</h2>
         <div class="answers">'''+''.join(f'''
@@ -29,7 +29,7 @@ def page(lang):
     write(lang,folders(QUIZ),f"{q['title']} | {T[lang]['site']}",q['about'],f'''    <h1>{q['h']}</h1>
     <p class="lead">{q['lead']}</p>
     {choose(lang,path)}
-    <noscript><p>{q['noscript']}</p></noscript>
+    <noscript><p>{q['noscript']}</p><style>#quiz {{ display: none; }}</style></noscript>
     <div id="quiz" data-mine="{html.escape(q['mine'])}">{questions}
       <p class="actions" hidden><button id="back" type="button">{q['back']}</button></p>
     </div>

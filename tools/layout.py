@@ -44,6 +44,9 @@ def shorten(title,description):
 # Gewählte Farben gelten, bevor etwas zu sehen ist.
 THEME="""<script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>"""
 
+# Wer auf einen Link zielt oder tippt, hat die nächste Seite schon geladen. Skripte laufen dabei noch nicht, gezählt wird also nichts. Browser ohne diese Technik übergehen es.
+AHEAD='<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>'
+
 # Nur auf der deutschen Startseite, der Adresse zum Eintippen: Wer sie von außen öffnet, kommt gleich zur Startseite in der eigenen Sprache.
 # Es gilt die selbst gewählte Sprache (page.js), sonst die erste passende des Browsers, sonst Englisch. Innerhalb der Website, in der App und bei Suchmaschinen bleibt es beim Deutschen.
 # Ohne Herkunft, damit die Zählung den Sprung nicht für einen Klick innerhalb der Website hält.
@@ -95,7 +98,8 @@ def write(lang,paths,title,description,main,scripts=(),data='',preview='katzenta
   <meta name="theme-color" content="{DARK['ground']}" media="(prefers-color-scheme: dark)">
   {THEME}
   <link rel="stylesheet" href="{base}assets/style.css">
-{scripts}</head>
+{scripts}  {AHEAD}
+</head>
 <body data-base="{base}"{data}>
   <header>
     <a class="brand" href="{base+own['home'] or './'}">Felinopia</a>
