@@ -1,0 +1,33 @@
+{
+ "meow": [0.6, 12.4],
+ "de": {
+  "title": "Was ist in Omas geheimer Kiste?! 📦",
+  "about": "Neun Kisten hat Oma mitgebracht. Acht sind ausgepackt. Unter der neunten klebt ein Zettel. Was glaubst du, was drin ist?",
+  "start": ["Die Welt steht", "falsch herum."],
+  "ceiling": ["Papa läuft", "an der Decke."],
+  "nine": ["Nur Omas neunte Kiste", "bleibt immer zu."],
+  "box": "OMA 9",
+  "time": "Die hat Zeit.",
+  "below": ["Aber von UNTEN hat", "noch keiner geguckt!"],
+  "stuck": ["Da klebt ein Zettel!"],
+  "reads": ["Darauf steht:"],
+  "note": "Erst im\nFrühling!",
+  "what": ["Was ist da DRIN?!"],
+  "guess": ["Schreib es in", "die Kommentare!"]
+ },
+ "en": {
+  "title": "What is in Grandma’s secret box?! 📦",
+  "about": "Grandma brought nine boxes. Eight are unpacked. A note is stuck under the ninth. What do you think is inside?",
+  "start": ["The world is", "upside down."],
+  "ceiling": ["Dad walks", "on the ceiling."],
+  "nine": ["Only Grandma’s ninth box", "always stays shut."],
+  "box": "GRANDMA 9",
+  "time": "It can wait.",
+  "below": ["But nobody has looked", "from BELOW!"],
+  "stuck": ["There is a note!"],
+  "reads": ["It says:"],
+  "note": "Not until\nspring!",
+  "what": ["What is IN there?!"],
+  "guess": ["Tell me in", "the comments!"]
+ }
+}

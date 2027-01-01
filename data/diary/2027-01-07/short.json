@@ -1,0 +1,31 @@
+{
+ "meow": [0.4, 12.8],
+ "de": {
+  "title": "Mein Kater fährt jetzt Auto 🚗",
+  "about": "Aus Omas Umzugskiste wird ein Rennwagen. Er hat keine Bremse, aber einen sehr guten Fahrer.",
+  "start": ["Ich habe jetzt", "ein Auto."],
+  "motor": ["Ich fahre.", "Ben ist der Motor."],
+  "brumm": "BRUMMM!",
+  "apart": ["Ben will nach links.", "Lotte nach rechts!"],
+  "creak": "KNARZ!",
+  "ask": ["Oma ruft: „Fragt doch", "den FAHRER!“"],
+  "ahead": ["Ich will GERADEAUS."],
+  "bump": "RUMMS!",
+  "brake": ["Eine Bremse", "hatten wir nicht."],
+  "need": ["(Brauchten wir nicht.)"]
+ },
+ "en": {
+  "title": "My cat drives a car now 🚗",
+  "about": "Grandma’s moving box becomes a racing car. It has no brakes, but a very good driver.",
+  "start": ["I have a car now."],
+  "motor": ["I drive.", "Ben is the engine."],
+  "brumm": "VROOOM!",
+  "apart": ["Ben wants to go left.", "Lotte wants to go right!"],
+  "creak": "CREAK!",
+  "ask": ["Grandma: “Why not", "ask the DRIVER?”"],
+  "ahead": ["I want to go STRAIGHT ON."],
+  "bump": "WHOOMP!",
+  "brake": ["We had", "no brakes."],
+  "need": ["(We did not need any.)"]
+ }
+}

@@ -6,4 +6,4 @@ ignore = ["B905"]
 [lint.per-file-ignores]
 # Die Zeichnungen benutzen den ganzen Baukasten. Fehlt ein Name, scheitert der Bau.
 "tools/{basis,kit,majors,minors,comics}.py" = ["F403", "F405"]
-"{data/diary/*/comic,video/*/sprites}.py" = ["F403", "F405"]
+"{data/diary/*/{comic,short},video/{*/sprites,story}}.py" = ["F403", "F405"]

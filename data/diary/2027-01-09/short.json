@@ -1,0 +1,37 @@
+{
+ "meow": [0.3, 12.7],
+ "de": {
+  "title": "Der Kater ist WEG. Alle suchen ihn.",
+  "about": "Taro sitzt im Schrank und hört genau zu, was die Familie über ihn sagt.",
+  "start": ["Ben übt Flöte.", "Ich ziehe aus."],
+  "hide": ["Ich bin jetzt hier."],
+  "secret": ["(Ich verrate nicht, wo.)"],
+  "search": ["Alle suchen mich."],
+  "call": "TARO? TARO!",
+  "best": "Er ist der Beste!",
+  "listen": ["(Ich höre noch", "ein bisschen zu.)"],
+  "papa": ["Papa: „Er darf aufs Sofa.", "Von mir aus …“"],
+  "forever": "FÜR IMMER!",
+  "out": ["Da bin ich wieder!"],
+  "tin": ["(Nicht wegen der Dose.)"],
+  "sofa": ["Das Sofa gehört", "jetzt mir."],
+  "said": ["Papa hat es gesagt."]
+ },
+ "en": {
+  "title": "The cat is GONE. Everybody is searching.",
+  "about": "Taro sits in the wardrobe and listens very closely to what his family says about him.",
+  "start": ["Ben plays the recorder.", "I am moving out."],
+  "hide": ["I live here now."],
+  "secret": ["(I won’t say where.)"],
+  "search": ["They all look for me."],
+  "call": "TARO? TARO!",
+  "best": "He’s the best!",
+  "listen": ["(I’ll listen", "a little longer.)"],
+  "papa": ["Dad: “He can have", "the sofa …”"],
+  "forever": "FOREVER!",
+  "out": ["Here I am again!"],
+  "tin": ["(Not because of the tin.)"],
+  "sofa": ["The sofa is", "mine now."],
+  "said": ["Dad said so."]
+ }
+}

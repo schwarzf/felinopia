@@ -1,0 +1,23 @@
+{
+ "meow": [0.5, 9],
+ "de": {
+  "title": "Kater testet jeden Schlafplatz im Haus",
+  "about": "Heizung, Waschbecken, Mama-Bauch: Taro vergibt Punkte. Der Sieger bekommt 10 von 10.",
+  "start": ["Wo schläft eine Katze", "am allerbesten?"],
+  "heater": ["Test 1:", "die Heizung."], "bump": "PLUMPS!", "six": ["6 von 10 Punkten."],
+  "sink": ["Test 2:", "das Waschbecken."], "splash": "PLATSCH!", "minus": ["MINUS 100!"],
+  "tummy": ["Mama ist krank.", "Ich teste ihren Bauch."], "ten": ["10 VON 10!"],
+  "stay": ["„Ich kann nicht aufstehen.", "Der Kater schläft!“"], "hush": "PSSST!",
+  "rest": ["Mama flüstert:", "„Bleib bloß liegen.“"], "help": ["(Man hilft ja,", "wo man kann.)"]
+ },
+ "en": {
+  "title": "My cat rates every sleeping spot in the house",
+  "about": "The radiator, the sink, Mum’s tummy: Taro gives points. The winner gets 10 out of 10.",
+  "start": ["Where does a cat", "sleep best?"],
+  "heater": ["Test 1:", "the radiator."], "bump": "THUMP!", "six": ["6 out of 10."],
+  "sink": ["Test 2:", "the sink."], "splash": "SPLASH!", "minus": ["MINUS 100!"],
+  "tummy": ["Mum is ill.", "I test her tummy."], "ten": ["10 OUT OF 10!"],
+  "stay": ["“I can’t get up.", "The cat is asleep!”"], "hush": "SHHH!",
+  "rest": ["Mum whispers:", "“Don’t you dare move.”"], "help": ["(I help", "where I can.)"]
+ }
+}

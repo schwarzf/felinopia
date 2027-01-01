@@ -19,7 +19,7 @@ Katzentarot in sechs Sprachen, live unter https://felinopia.com/. Statische Webs
 | `npm run build` | nur bauen, etwa 1 Sekunde |
 | `npm run find "Karte teilen"` | einen Text in allen sechs Sprachen auf einmal finden, mit Datei und Zeile |
 | `npm run diary` | Vorrat des Tagebuchs, mit `new` nächsten Eintrag anlegen, mit `look <Tag>` Comics ansehen |
-| `npm run video 2 de en` | Kurzvideo nach `.cache/video/`, etwa 45 Sekunden je Sprache |
+| `npm run video 2027-01-03 de en` | Kurzvideo nach `.cache/video/`, etwa 45 Sekunden je Sprache |
 | `npm run previews` | Vorschaubilder zum Ansehen malen. Nötig ist das nie, sie entstehen bei jeder Veröffentlichung |
 | `npm run care` | was demnächst zu tun ist: Vorrat des Tagebuchs, neuere Pakete. Ohne Ausgabe ist alles gut |
 
@@ -32,7 +32,7 @@ Ausgegeben werden nur Fehler und je Schritt eine Zeile. In Cloud-Sitzungen finde
 | Texten der Seiten und Knöpfe | `tools/texts/<Sprache>.py`, immer in allen Sprachen |
 | Kartentexten | `data/cards/<Sprache>.tsv`, Liebe, Beruf und Ja/Nein der großen Karten in `data/topics/` |
 | Taros Tagebuch (täglicher Eintrag) | alles zu einem Tag in `data/diary/<Tag>/`: `comic.py` und ein Text je Sprache. Vorrat `tools/stock.py`, Seiten `tools/diary.py`, Baukasten für Comics `tools/ink.py` |
-| Kurzvideo | je Film ein Ordner `video/<Nummer>/`, siehe `README.md` unter „Kurzvideo“. Für einen neuen den Ordner des letzten als Vorlage nehmen |
+| Kurzvideo zum Tagebucheintrag | `short.py`, `short.json` und `music.mp3` in `data/diary/<Tag>/`, Bausteine in `video/story.py`, siehe `README.md` unter „Kurzvideo“. Die ersten drei liegen in `video/1` bis `3` |
 | Langes Video, Rundgang durch die Website | `video/tour/`, `npm run video tour de` |
 | Impressum, Datenschutz | `data/legal/<Sprache>/` |
 | Aufbau der Seiten | `tools/pages.py`, Rahmen und Bausteine in `tools/layout.py`, dazu `quiz.py`, `memorial.py`, `app.py`, Fehlerseite in `missing.py` |
@@ -47,7 +47,7 @@ Ausgegeben werden nur Fehler und je Schritt eine Zeile. In Cloud-Sitzungen finde
 ## Häufige Aufgaben
 
 - **Text ändern:** `npm run find "…"` zeigt die Stelle in allen Sprachen. In `tools/texts/` steht jeder Text in jeder Sprache in derselben Zeile, dort also mit `sed -n '54p' tools/texts/*.py` lesen und gezielt ändern. Danach `npm run check -- --quick`.
-- **Tagebucheintrag:** `npm run diary new`, die Vorlagen im neuen Ordner füllen (`???` muss überall weg), `npm run diary look`, `npm run check`. Stil, Figuren und offene Rätsel stehen in `README.md` unter „Taros Tagebuch“.
+- **Tagebucheintrag:** `npm run diary new`, die Vorlagen im neuen Ordner füllen (`???` muss überall weg), `npm run diary look`, `npm run check`. Dazu gehört immer ein Kurzvideo: `short.py` und `short.json` nach dem Vorbild des letzten Tages, mit `npm run video <Tag> de -- --at=2,5,9` ansehen. Stil, Figuren und offene Rätsel stehen in `README.md` unter „Taros Tagebuch“.
 - **Neue Seite:** Texte als Abschnitt in Großbuchstaben in allen `tools/texts/*.py`, Aufbau in `tools/pages.py`, Skript in `src/assets/`, Test nach dem Vorbild eines vorhandenen Themas. Bei `write` nur das eigene Skript nennen, was es über `window.X` nutzt, kommt von selbst dazu.
 - **Neue Legung oder neues Spiel:** zusätzlich eine Zeile unter `CHOICE` in allen `tools/texts/*.py`, dann steht die Seite in der Auswahl und gehört im Menü zu „Ziehen“. Auf die Seite selbst kommt `choose(lang,path)`. Zeichen des Menüs stehen in `tools/icons.py`.
 - **Echte Website prüfen:** `gh api -X POST repos/schwarzf/felinopia/actions/workflows/live.yml/dispatches -f ref=main` geht felinopia.com in Chrome, Edge, Firefox und Safari-Technik durch (`tools/live.js`). Hier nur Chromium: `node tools/live.js`.

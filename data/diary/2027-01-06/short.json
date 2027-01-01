@@ -1,0 +1,33 @@
+{
+ "meow": [0.6, 14],
+ "de": {
+  "title": "Da sitzt ein fremder Kater im Fenster!",
+  "about": "Er macht Taro alles nach. Bis er plötzlich niest. Und Taro hat NICHT geniest.",
+  "start": ["Im Fenster wohnt", "ein fremder Kater."],
+  "copies": ["Er macht mir", "ALLES nach!"],
+  "cheeky": "Frech.",
+  "ben": ["Ben sagt: „Das ist", "dein Spiegelbild.“"],
+  "knew": ["(Wusste ich natürlich.)"],
+  "then": ["Und dann hat er", "GENIEST."],
+  "sneeze": "HATSCHI!",
+  "notme": ["ICH habe nicht geniest!"],
+  "dumpling": ["Das ist Knödel."],
+  "next": ["Er wohnt nebenan."],
+  "noses": ["Jetzt sind am Fenster", "zwei Nasenabdrücke."]
+ },
+ "en": {
+  "title": "There is a strange cat in our window!",
+  "about": "He copies everything Taro does. Until he sneezes. And Taro did NOT sneeze.",
+  "start": ["A strange cat lives", "in our window."],
+  "copies": ["He copies", "EVERYTHING I do!"],
+  "cheeky": "Cheeky.",
+  "ben": ["Ben says: “That is", "your reflection.”"],
+  "knew": ["(I knew that, of course.)"],
+  "then": ["And then", "he SNEEZED."],
+  "sneeze": "ATCHOO!",
+  "notme": ["I did NOT sneeze!"],
+  "dumpling": ["This is Dumpling."],
+  "next": ["He lives next door."],
+  "noses": ["Now there are two", "nose prints on the glass."]
+ }
+}

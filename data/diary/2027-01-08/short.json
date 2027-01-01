@@ -1,0 +1,31 @@
+{
+ "meow": [0.6, 12.4],
+ "de": {
+  "title": "In unserem Schrank wohnt ein UNGEHEUER",
+  "about": "Es brüllt und frisst Krümel. Taro hat natürlich keine Angst. Dann findet er den Trick.",
+  "start": ["In unserem Schrank", "wohnt ein Ungeheuer."],
+  "roar": ["Es brüllt. Es frisst", "MEINE Krümel!"],
+  "noise": "WROOOAR!",
+  "brave": ["Ich habe KEINE Angst."],
+  "chance": ["(Ich bin nur zufällig", "unter dem Sofa.)"],
+  "tail": ["Aber es hat einen", "Schwanz …"],
+  "plop": "PLOPP!",
+  "sweet": ["Zieht man daran,", "ist es ganz lieb."],
+  "paw": ["Nächstes Mal halten", "wir uns die Pfote."],
+  "next": ["Lotte und ich."]
+ },
+ "en": {
+  "title": "There is a MONSTER in our cupboard",
+  "about": "It roars and eats crumbs. Taro is not scared, of course. Then he finds the trick.",
+  "start": ["A monster lives", "in our cupboard."],
+  "roar": ["It roars. It eats", "MY crumbs!"],
+  "noise": "RROOOAR!",
+  "brave": ["I am NOT scared."],
+  "chance": ["(I just happen to be", "under the sofa.)"],
+  "tail": ["But it has", "a tail …"],
+  "plop": "PLOP!",
+  "sweet": ["Pull it, and the monster", "is very sweet."],
+  "paw": ["Next time", "we will hold paws."],
+  "next": ["Lotte and I."]
+ }
+}

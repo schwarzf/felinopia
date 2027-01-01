@@ -95,6 +95,14 @@ Unter `/taros-tagebuch/` erscheint jeden Morgen gegen 6 Uhr ein Eintrag mit Comi
 
 Je Film ein Ordner: `words.json` (Wörter je Sprache), `sprites.py` (Zeichnungen aus `tools/ink.py`), `scenes.js` (Szenen und Bewegung), `sound.json` (Miauen und Rauschen) und `music.mp3`. Abspann mit Adresse, Schrift und Hilfen für Bewegungen stehen für alle in `film.html`. Film 1 gehört zum 31. Dezember, Film 2 zum 1. Januar, Film 3 zum 2. Januar. Unten und rechts bleibt Platz für die Knöpfe von YouTube.
 
+**Zu jedem Tagebucheintrag ab dem 3. Januar 2027 gehört ein Kurzvideo**, es liegt beim Eintrag in `data/diary/<Tag>/`: `npm run video 2027-01-03 de en`.
+
+- `short.py`: die Szenen, zusammen 24 Sekunden. Bausteine und Bewegungen erklärt `video/story.py`, gezeichnet wird wie im Comic.
+- `short.json`: je Sprache Titel und Beschreibung für YouTube und alle Wörter im Bild. `meow` sagt, bei welchen Sekunden die Karte des Tages miaut.
+- `music.mp3`: 30 Sekunden ohne Gesang.
+- Erste Szene: eine Frage oder Behauptung, die neugierig macht. Danach fünf kurze Szenen mit wenigen Wörtern, am Ende eine Pointe.
+- Auf YouTube erscheint Deutsch um 7:30 Uhr und Englisch um 19 Uhr desselben Tages.
+
 Der lange Rundgang durch die Website (`npm run video tour de en`, gut drei Minuten, Querformat) liegt in `video/tour/`. `film.json` legt Größe und Länge fest, `capture.js` fotografiert vorher die gebaute Website. Für eine weitere Sprache genügen ihre Wörter in `words.json`. `--keep` nimmt die vorhandenen Aufnahmen.
 
 ## Suchmaschinen

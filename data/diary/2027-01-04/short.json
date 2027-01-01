@@ -1,0 +1,23 @@
+{
+ "meow": [0.5, 12.2],
+ "de": {
+  "title": "Um FÜNF Uhr geweckt. Vom Kater.",
+  "about": "Taro arbeitet jetzt als Wecker. Papa ist nicht begeistert, bis er aus dem Fenster schaut.",
+  "start": ["Ich bin jetzt Wecker.", "Frühstück ist um FÜNF."],
+  "nose": ["Methode 1:", "Pfote auf die Nase."], "nothing": ["(Papa schläft weiter.)"],
+  "push": ["Methode 2:", "Dinge runterschieben."], "clack": "KLACK!",
+  "sing": ["Methode 3: Singen."], "song": "MIAAAU!", "five": "Es ist FÜNF!",
+  "window": ["Da schaut Papa", "aus dem Fenster …"],
+  "snow": ["ES HAT GESCHNEIT!"], "me": ["Ohne mich hätten sie", "das alles verschlafen!"]
+ },
+ "en": {
+  "title": "My cat wakes us at FIVE. Every. Single. Day.",
+  "about": "Taro works as an alarm clock now. Dad is not amused, until he looks out of the window.",
+  "start": ["I am the alarm clock now.", "Breakfast is at FIVE."],
+  "nose": ["Method 1:", "paw on the nose."], "nothing": ["(Dad sleeps on.)"],
+  "push": ["Method 2:", "push things off."], "clack": "CLACK!",
+  "sing": ["Method 3: singing."], "song": "MEEEOW!", "five": "It’s FIVE!",
+  "window": ["Then Dad looks", "out of the window …"],
+  "snow": ["IT HAS SNOWED!"], "me": ["Without me they would", "have missed all of this!"]
+ }
+}

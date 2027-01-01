@@ -1,0 +1,33 @@
+{
+ "meow": [1.6, 20.6],
+ "de": {
+  "title": "Mein Kater nimmt Abschied 😿 (mit Happy End)",
+  "about": "Der alte Kratzbaum ist umgefallen. Dann geht Oma in den Keller und kommt mit acht leeren Kisten zurück.",
+  "start": ["Mein Kratzbaum …"],
+  "crash": "KRACH!",
+  "papa": ["Papa: „Der muss weg.“"],
+  "no": ["NEIN."],
+  "bye": ["Wir machen einen", "richtigen Abschied."],
+  "scratch": "Krrrk.",
+  "friend": ["Mach’s gut, alter Freund."],
+  "empty": ["Jetzt ist", "die Ecke leer."],
+  "boxes": ["Da holt Oma", "acht leere Kisten …"],
+  "king": ["HOCH LEBE", "DER KÖNIG!"],
+  "mine": ["(Das bin ich.)"]
+ },
+ "en": {
+  "title": "My cat says goodbye 😿 (happy ending)",
+  "about": "The old scratching post has fallen over. Then Grandma goes down to the cellar and returns with eight empty boxes.",
+  "start": ["My scratching post …"],
+  "crash": "CRASH!",
+  "papa": ["Dad: “That has to go.”"],
+  "no": ["NO."],
+  "bye": ["We give it", "a proper goodbye."],
+  "scratch": "Krrrk.",
+  "friend": ["Farewell, old friend."],
+  "empty": ["Now the corner", "is empty."],
+  "boxes": ["Then Grandma brings", "eight empty boxes …"],
+  "king": ["LONG LIVE", "THE KING!"],
+  "mine": ["(That’s me.)"]
+ }
+}

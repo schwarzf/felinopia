@@ -1,0 +1,31 @@
+{
+ "meow": [0.5, 8.6],
+ "de": {
+  "title": "Jeden Abend sitzt der Kater auf den Karten",
+  "about": "Oma will Karten ziehen. Taro sitzt drauf. Jeden Abend. Das ist Tradition, seit Donnerstag.",
+  "start": ["Jeden Abend sitze ich", "auf Omas Karten."],
+  "sit": ["Dann sagt Oma:"],
+  "move": "Taro, rück mal.",
+  "shift": ["Ich rücke ein Stück …"],
+  "drawn": ["… und DIE Karte", "ist es dann!"],
+  "late": ["Heute ist Oma spät dran.", "Alle warten."],
+  "what": ["Oma: „Was ist denn", "hier los?“"],
+  "always": "Das machen wir\ndoch immer so!",
+  "since": ["(Immer heißt:", "seit Donnerstag.)"],
+  "tradition": ["Das ist Tradition."]
+ },
+ "en": {
+  "title": "Every evening the cat sits on the cards",
+  "about": "Grandma wants to draw a card. Taro sits on them. Every evening. It is tradition, since Thursday.",
+  "start": ["Every evening I sit", "on Grandma’s cards."],
+  "sit": ["Then Grandma says:"],
+  "move": "Taro, move over.",
+  "shift": ["I move a little …"],
+  "drawn": ["… and THAT", "is the card!"],
+  "late": ["Grandma is late today.", "Everybody waits."],
+  "what": ["Grandma: “What is", "going on here?”"],
+  "always": "We always\ndo it this way!",
+  "since": ["(Always means:", "since Thursday.)"],
+  "tradition": ["It is tradition."]
+ }
+}

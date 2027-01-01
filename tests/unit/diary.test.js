@@ -19,6 +19,10 @@ test('Kein Tag fehlt im Vorrat', () => {
   days.forEach((day, index) => assert.equal(day, new Date(Date.UTC(2026, 11, 31 + index)).toISOString().slice(0, 10)));
 });
 
+test('Zu jedem Eintrag ab dem 3. Januar 2027 gehört ein Kurzvideo auf Deutsch und Englisch', () => {
+  assert.equal(python(['video/story.py']), '');
+});
+
 test('Ein Eintrag erscheint erst am Morgen seines Tages, der neueste steht vorn', () => {
   assert.deepEqual(due('2026-12-31T05:29'), []);
   assert.deepEqual(due('2026-12-31T05:30'), ['2026-12-31']);

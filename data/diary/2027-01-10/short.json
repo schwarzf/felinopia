@@ -1,0 +1,33 @@
+{
+ "meow": [0.5, 8.7],
+ "de": {
+  "title": "Papas Glückssocke ist eingelaufen 🧦",
+  "about": "Taro schaut Waschmaschine. Die Hauptrolle spielt eine rote Socke. Das Ende überrascht alle.",
+  "start": ["Das beste Fernsehen", "der Welt: Wäsche."],
+  "up": ["Die Socke fährt hoch."],
+  "down": ["Die Socke fällt runter.", "SPANNEND!"],
+  "spin": ["Beim Schleudern habe", "ich mitgemacht."],
+  "bonk": "BONK!",
+  "papa": ["Da kommt Papa:", "„Ist da etwa meine …"],
+  "lucky": "GLÜCKSSOCKE?!“",
+  "small": ["Papas Glückssocke.", "Jetzt neu: in KLEIN."],
+  "toe": ["(Passt noch", "an einen Zeh.)"],
+  "won": ["Er hat damit", "beim Kegeln GEWONNEN!"],
+  "years": ["Zum ersten Mal", "seit elf Jahren."]
+ },
+ "en": {
+  "title": "Dad’s lucky sock has shrunk 🧦",
+  "about": "Taro watches the washing machine. The star is a red sock. Nobody saw that ending coming.",
+  "start": ["The best TV in the world:", "laundry."],
+  "up": ["The sock goes up."],
+  "down": ["The sock falls down.", "SO EXCITING!"],
+  "spin": ["I joined in for", "the spin cycle."],
+  "bonk": "BONK!",
+  "papa": ["In comes Dad:", "“Is that my …"],
+  "lucky": "LUCKY SOCK?!”",
+  "small": ["Dad’s lucky sock.", "Now in SMALL."],
+  "toe": ["(It still fits", "one toe.)"],
+  "won": ["He took it bowling", "and WON!"],
+  "years": ["For the first time", "in eleven years."]
+ }
+}

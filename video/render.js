@@ -1,5 +1,6 @@
 // Baut ein Kurzvideo zu Taros Tagebuch: npm run video 2 de en → .cache/video/taro-2-<Sprache>.mp4, 30 Sekunden, 1080 × 1920.
 //   npm run video 2 de -- --at=3,12,25   nur diese Sekunden als Einzelbilder, zum Ansehen
+//   npm run video 2027-01-03 de en       das Kurzvideo zu diesem Tagebucheintrag
 //   npm run video tour de                der lange Rundgang durch die Website, --keep nimmt die vorhandenen Aufnahmen
 // Je Film ein Ordner: words.json (Wörter je Sprache), sprites.py (Zeichnungen), scenes.js (Bewegung), sound.json und music.mp3.
 import { execFileSync } from 'node:child_process';
@@ -14,11 +15,19 @@ const read = (path, encoding = 'utf8') => readFileSync(new URL(path, root), enco
 const args = process.argv.slice(2);
 const wanted = args.find((arg) => arg.startsWith('--at='))?.slice('--at='.length).split(',').map(Number);
 const [number, ...languages] = args.filter((arg) => !arg.startsWith('--'));
-const folder = `video/${number}/`;
-const words = JSON.parse(read(`${folder}words.json`));
+// Ein Tag wie 2027-01-03 nimmt das Drehbuch aus dem Tagebuch, siehe story.py.
+const story = /^\d{4}-/.test(number);
+const folder = story ? `data/diary/${number}/` : `video/${number}/`;
+const words = JSON.parse(read(`${folder}${story ? 'short' : 'words'}.json`));
 // film.json nur, wenn ein Film anders ist als die Kurzvideos. page: eigene Filmseite, photos: capture.js fotografiert vorher die Website
 const has = (file) => existsSync(new URL(folder + file, root));
 const { width: WIDTH, height: HEIGHT, seconds: SECONDS, name: NAME } = { width: 1080, height: 1920, seconds: 30, name: `taro-${number}`, ...(has('film.json') ? JSON.parse(read(`${folder}film.json`)) : {}) };
+
+// Abspann der Kurzvideos zum Tagebuch
+const END = {
+  de: { end: ['Taro schreibt jeden Tag', 'in sein Tagebuch.'], free: 'Comics &amp; Katzentarot, kostenlos' },
+  en: { end: ['Taro writes in his', 'diary every day.'], free: 'Comics &amp; cat tarot, all free' },
+};
 
 // Miauen ([Karte, Sekunde, Lautstärke]) und Rauschen vor Sprüngen (Sekunde) über der Musik
 const soundOf = ({ meows, rushes }) => {
@@ -32,6 +41,9 @@ const soundOf = ({ meows, rushes }) => {
   return [...extras.flatMap(([input]) => input), '-filter_complex', [...tracks.map((filter, index) => `[${index + 1}]${filter}[t${index}]`), mix].join(';')];
 };
 
+// Beim Tagebuch miaut die Karte des Tages: in short.json unter „meow“ steht, wann.
+const soundFile = () => (story ? { meows: [...words.meow, 24.9].map((at) => [/^CARD='(.+)'/m.exec(read(`${folder}comic.py`))[1], at, 0.85]), rushes: [] } : JSON.parse(read(`${folder}sound.json`)));
+
 const filmOf = (lang) => {
   const sprites = execFileSync('python3', ['video/draw.py', number, lang], { cwd: root, encoding: 'utf8', maxBuffer: 1e8 });
   const font = `data:font/woff2;base64,${read('src/assets/patrick-hand-latin-400-normal.woff2', 'base64')}`;
@@ -42,12 +54,12 @@ const filmOf = (lang) => {
     for (const file of readdirSync(new URL(shots, root))) if (file.endsWith('.jpg')) photos[file.slice(0, -'.jpg'.length)] = `data:image/jpeg;base64,${read(shots + file, 'base64')}`;
     photos.spots = JSON.parse(read(`${shots}spots.json`));
   }
-  const parts = { '=PHOTOS': `=${JSON.stringify(photos)}`, 'FONT)': `${font})`, '=SPRITES': `=${sprites}`, '=WORDS': `=${JSON.stringify(words[lang])}`, SCENES_OF_FILM: read(`${folder}scenes.js`) };
+  const parts = { '=PHOTOS': `=${JSON.stringify(photos)}`, 'FONT)': `${font})`, '=SPRITES': `=${sprites}`, '=WORDS': `=${JSON.stringify({ ...END[lang], ...words[lang] })}`, SCENES_OF_FILM: read(story ? 'video/story.js' : `${folder}scenes.js`) };
   return Object.entries(parts).reduce((film, [mark, content]) => film.replace(mark, () => content), read(has('film.html') ? `${folder}film.html` : 'video/film.html'));
 };
 
 const browser = await launch();
-for (const lang of languages.length ? languages : Object.keys(words)) {
+for (const lang of languages.length ? languages : Object.keys(words).filter((key) => key !== 'meow')) {
   const target = `.cache/video/${number}-${lang}/`;
   const frames = pathOf(target);
   rmSync(frames, { recursive: true, force: true });
@@ -68,7 +80,7 @@ for (const lang of languages.length ? languages : Object.keys(words)) {
   }));
   if (wanted) { console.log(target); continue; }
   const file = `.cache/video/${NAME}-${lang}.mp4`;
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', `${frames}%05d.jpg`, '-i', pathOf(`${folder}music.mp3`), ...soundOf(JSON.parse(read(`${folder}sound.json`))), '-map', '0:v', '-map', '[out]',
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', `${frames}%05d.jpg`, '-i', pathOf(`${folder}music.mp3`), ...soundOf(soundFile()), '-map', '0:v', '-map', '[out]',
     '-c:v', 'libx264', '-preset', 'fast', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-t', String(SECONDS), '-movflags', '+faststart', pathOf(file)]);
   rmSync(frames, { recursive: true });
   console.log(file);

@@ -1,0 +1,33 @@
+{
+ "meow": [0.5, 11.6],
+ "de": {
+  "title": "UNFAIR! Der andere Kater hat drei Stück mehr",
+  "about": "Knödel kommt zum Essen, und Taro zählt nach. Dann holt Oma die Waage.",
+  "start": ["Knödel isst heute mit."],
+  "unfair": "UNFAIR!",
+  "count": ["Ich habe nachgezählt."],
+  "three": "DREI mehr!",
+  "scales": ["Oma holt die Waage."],
+  "hush": ["(Alle halten die Luft an.)"],
+  "oh": ["Oh."],
+  "bigger": ["MEINE sind größer."],
+  "quiet": ["Es wird sehr", "still hier."],
+  "share": ["Na gut. Hier,", "für dich."],
+  "fair": ["Gerecht geteilt."]
+ },
+ "en": {
+  "title": "UNFAIR! The other cat got three pieces more",
+  "about": "Dumpling comes for dinner and Taro counts. Then Grandma gets out the scales.",
+  "start": ["Dumpling eats", "with us today."],
+  "unfair": "UNFAIR!",
+  "count": ["I counted."],
+  "three": "THREE more!",
+  "scales": ["Grandma gets the scales."],
+  "hush": ["(Everyone holds", "their breath.)"],
+  "oh": ["Oh."],
+  "bigger": ["MINE are bigger."],
+  "quiet": ["It gets very quiet."],
+  "share": ["Fine. Here,", "this one is yours."],
+  "fair": ["Fair and square."]
+ }
+}
