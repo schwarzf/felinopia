@@ -1,17 +1,20 @@
-// Prüft die Sicherung von Album, Tagebuch und Jahreskarten ohne Browser.
+// Prüft die Sicherung von Album, Tagebuch, Jahreskarten und eigenen Katzen ohne Browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { plain, run, storage } from '../site.js';
 
 const KEYS = { album: 'katzentarot-album', notes: 'katzentarot-notizen', years: 'katzentarot-jahreskarten' };
+const CATS = ['cat', 'cat-2'];
 
-function start(data = {}) {
+function start(data = {}, cats = []) {
   const store = new Map(Object.entries(data).map(([name, value]) => [KEYS[name], JSON.stringify(value)]));
+  cats.forEach((cat, slot) => { if (cat) store.set(CATS[slot], JSON.stringify(cat)); });
   const Page = { dateWriter: () => (date) => date, fill: (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]) };
-  const context = { window: { Page }, btoa, atob, TextEncoder, TextDecoder, localStorage: storage(store) };
-  const scripts = run(['deck-de.js', 'labels-de.js', 'days.js', 'years.js', 'notes.js', 'backup.js'], context);
+  const context = { window: { Page }, btoa, atob, TextEncoder, TextDecoder, URLSearchParams, localStorage: storage(store) };
+  const scripts = run(['common.js', 'deck-de.js', 'labels-de.js', 'cat.js', 'days.js', 'years.js', 'notes.js', 'backup.js'], context);
   const stored = () => Object.fromEntries(Object.entries(KEYS).map(([name, key]) => [name, JSON.parse(store.get(key) ?? 'null')]));
-  return { ...scripts, stored };
+  const storedCats = () => CATS.map((key) => JSON.parse(store.get(key) ?? 'null'));
+  return { ...scripts, stored, storedCats };
 }
 const FULL = { album: [{ date: '2027-01-05', id: '19-sonne' }, { date: '2027-01-06', id: 'kelche-01' }], notes: { '2027-01-05': 'Zeile 1\nMinka 🐈 „ä“ <b> & ~ #' }, years: { 2027: '19-sonne' } };
 const LINK = '#album=2-m81.36~eyJub3RlcyI6eyIyMDI3LTAxLTA1IjoiWmVpbGUgMVxuTWlua2Eg8J-QiCDigJ7DpOKAnCA8Yj4gJiB-ICMifSwieWVhcnMiOnsiMjAyNyI6IjE5LXNvbm5lIn19~PRUEFZAHL';
@@ -23,25 +26,25 @@ test('Der Sicherungslink bringt Karten, Notizen und Jahreskarten vollständig zu
   assert.equal(link.slice(0, link.lastIndexOf('~')), LINK.slice(0, LINK.lastIndexOf('~')));
   const fresh = start();
   const backup = fresh.Backup.read(`Meine Sicherung: https://example.org/album/${link}. Bis bald!`);
-  assert.deepEqual(plain(backup), FULL);
-  assert.deepEqual(plain(fresh.Backup.news(backup)), { cards: 2, notes: 1, years: 1 });
+  assert.deepEqual(plain(backup), { ...FULL, cats: [] });
+  assert.deepEqual(plain(fresh.Backup.news(backup)), { cards: 2, notes: 1, years: 1, cats: 0 });
   assert.equal(fresh.Backup.add(backup), true);
   assert.deepEqual(fresh.stored(), FULL);
-  assert.deepEqual(plain(fresh.Backup.news(backup)), { cards: 0, notes: 0, years: 0 }, 'zweimal laden verdoppelt nichts');
+  assert.deepEqual(plain(fresh.Backup.news(backup)), { cards: 0, notes: 0, years: 0, cats: 0 }, 'zweimal laden verdoppelt nichts');
 });
 
 test('Nur Karten ergeben den kurzen Link, den auch früher gespeicherte Seiten verstehen', () => {
   const { Backup, Days } = start({ album: FULL.album });
   assert.equal(Backup.toLink(), Days.toLink());
   assert.match(Backup.toLink(), /^#album=1-/);
-  assert.deepEqual(plain(start().Backup.read(Backup.toLink())), { album: FULL.album, notes: {}, years: {} });
+  assert.deepEqual(plain(start().Backup.read(Backup.toLink())), { album: FULL.album, notes: {}, years: {}, cats: [] });
 });
 
 test('Auch nur eine Jahreskarte oder nur eine Notiz lässt sich sichern', () => {
   for (const data of [{ years: { 2027: '19-sonne' } }, { notes: { '2027-01-05': 'x' } }]) {
     const { Backup } = start(data);
     assert.equal(Backup.isEmpty(), false);
-    assert.deepEqual(plain(start().Backup.read(Backup.toLink())), { album: [], notes: {}, years: {}, ...data });
+    assert.deepEqual(plain(start().Backup.read(Backup.toLink())), { album: [], notes: {}, years: {}, cats: [], ...data });
   }
   assert.equal(start().Backup.isEmpty(), true);
 });
@@ -53,7 +56,7 @@ test('Wird es für einen Link zu viel, gibt es nur noch die Datei', () => {
   assert.ok(start(FULL).Backup.toLink().length <= 1900);
   const fresh = start();
   const backup = fresh.Backup.read(Backup.toText());
-  assert.deepEqual(plain(backup), long);
+  assert.deepEqual(plain(backup), { ...long, cats: [] });
   assert.equal(fresh.Backup.add(backup), true);
   assert.deepEqual(fresh.stored(), long);
 });
@@ -63,7 +66,7 @@ test('Zehn Jahre mit langen Notizen passen in die Datei', () => {
   const notes = Object.fromEntries(album.map(({ date }) => [date, 'Miau 🐈 '.repeat(100).trim()]));
   const { Backup } = start({ album, notes });
   assert.equal(Backup.toLink(), null);
-  assert.deepEqual(plain(start().Backup.read(Backup.toText())), { album, notes, years: {} });
+  assert.deepEqual(plain(start().Backup.read(Backup.toText())), { album, notes, years: {}, cats: [] });
 });
 
 test('Jede abgeschnittene oder vertippte Sicherung fällt auf', () => {
@@ -91,5 +94,44 @@ test('Früher gespeicherte Tagebuch-Dateien bleiben lesbar', () => {
   const { check } = start().Days;
   const data = '{"album":[{"date":"2027-01-05","id":"19-sonne"}],"notes":{"2027-01-05":"Gr\\u00fc\\u00dfe"},"years":{}}';
   const old = `Mein Katzentarot-Tagebuch\n\n5. Januar 2027: Die Sonne\nGrüße\n\n#tagebuch-1-${check(data)}-${data}\n`;
-  assert.deepEqual(plain(start().Backup.read(old)), { album: [FULL.album[0]], notes: { '2027-01-05': 'Grüße' }, years: {} });
+  assert.deepEqual(plain(start().Backup.read(old)), { album: [FULL.album[0]], notes: { '2027-01-05': 'Grüße' }, years: {}, cats: [] });
+});
+
+const MINKA = { coat: 'black', pattern: 'bib', eyes: 'green', hair: 'long', age: 'adult', scarf: true, hat: false, name: 'Minka' };
+const LUNA = { coat: 'grey', pattern: 'plain', eyes: 'yellow', hair: 'short', age: 'kitten', scarf: false, hat: false, name: '' };
+
+test('Eigene Katzen ziehen mit um, als Link und als Datei, auch ohne Album', () => {
+  for (const data of [FULL, {}]) {
+    for (const cats of [[MINKA, LUNA], [MINKA], [null, LUNA]]) {
+      const { Backup } = start(data, cats);
+      assert.equal(Backup.isEmpty(), false);
+      for (const text of [Backup.toLink(), Backup.toText()]) {
+        const fresh = start();
+        const backup = fresh.Backup.read(text);
+        assert.equal(fresh.Backup.news(backup).cats, cats.filter(Boolean).length);
+        assert.equal(fresh.Backup.add(backup), true);
+        assert.deepEqual(fresh.storedCats(), [cats[0] ?? null, cats[1] ?? null]);
+        assert.equal(fresh.Backup.news(backup).cats, 0);
+      }
+    }
+  }
+});
+
+test('Die Katze, die es hier schon gibt, bleibt', () => {
+  const mine = start({}, [LUNA]);
+  const backup = mine.Backup.read(start({}, [MINKA, LUNA]).Backup.toLink());
+  assert.equal(mine.Backup.news(backup).cats, 1);
+  mine.Backup.add(backup);
+  assert.deepEqual(mine.storedCats(), [LUNA, LUNA]);
+});
+
+test('Zusammengeführte Notizen bleiben auch beim Weiterschreiben vollständig', () => {
+  const [mine, other] = ['A'.repeat(1500), 'B'.repeat(1500)];
+  const { Notes } = start({ notes: { '2027-01-05': mine } });
+  Notes.add({ '2027-01-05': other });
+  const text = `${Notes.get('2027-01-05')}!`;
+  Notes.set('2027-01-05', text);
+  assert.equal(Notes.get('2027-01-05'), text);
+  assert.ok(Notes.lengthFor(text) >= text.length, 'das Feld lässt so viel Text zu');
+  assert.equal(Notes.lengthFor('kurz'), 2000);
 });

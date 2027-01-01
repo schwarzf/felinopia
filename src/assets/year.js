@@ -14,13 +14,16 @@
   let shown = null; // offene Karte und Katze
   document.querySelector('h1').textContent = fill(LABELS.title, { year });
 
+  const clearTable = () => {
+    document.getElementById('prompt').hidden = true;
+    deck.hidden = true;
+  };
   const show = async (card, cat) => {
     writeCard(reading, card, await depict(card, cat));
     shown = { card, cat };
     setOpen(card.id);
     preload([]);
-    document.getElementById('prompt').hidden = true;
-    deck.hidden = true;
+    clearTable();
     reading.hidden = false;
   };
 
@@ -31,13 +34,12 @@
 
   const drawn = find(get(year));
   if (drawn) {
-    deck.hidden = true;
+    clearTable();
     show(drawn, load());
     return;
   }
   const cards = pickRandom(picks.length, choices);
   preload(cards);
-  document.getElementById('prompt').hidden = false;
   picks.forEach((button, index) => button.addEventListener('click', async () => {
     const cat = load();
     // In einem anderen Tab kann sie inzwischen gezogen sein.

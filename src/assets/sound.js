@@ -4,6 +4,7 @@
 // Jede große Karte hat ihren eigenen Ton, die kleinen teilen sich einen je Farbe (tools/sounds.py).
 // Bewusst mit <audio> statt Web Audio: Das bleibt in Safari nach App-Wechsel, Sperrbildschirm oder Anruf oft stumm.
 window.Meow = (() => {
+  const { read, write } = window.Common;
   const KITTEN = 1.3; // schneller abgespielt klingt sie höher und jünger
   const { src } = document.currentScript;
   const nameOf = (id) => (/^\d/.test(id) ? id : id.split('-')[0]);
@@ -11,8 +12,7 @@ window.Meow = (() => {
   const available = 'Audio' in window && new Audio().canPlayType('audio/mpeg') !== '';
 
   // An, solange es niemand ausdrücklich ausschaltet. Gespeichert wird nur das Ausschalten.
-  let on = true;
-  try { on = localStorage.getItem('sound') !== 'off'; } catch { /* Speicher gesperrt: Ton bleibt an */ }
+  let on = read('sound') !== 'off';
   const playing = new Set(); // hält laufende Töne fest, bis sie zu Ende sind
   const isOn = () => on;
   const turn = (value) => {
@@ -21,7 +21,7 @@ window.Meow = (() => {
       for (const player of playing) player.pause();
       playing.clear();
     }
-    try { if (on) localStorage.removeItem('sound'); else localStorage.setItem('sound', 'off'); } catch { /* Wahl gilt nur für diese Seite */ }
+    write('sound', on ? null : 'off'); // Ist der Speicher gesperrt, gilt die Wahl nur für diese Seite.
   };
 
   // Töne der ausliegenden Karten vorab laden, damit das Miauen nicht zu spät kommt.

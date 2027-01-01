@@ -1,9 +1,8 @@
 'use strict';
 
-// Besondere Tage: Jeder hat einen eigenen Spruch und eine eigene Kartenrückseite (cards/back-<Anlass>.svg).
+// Besondere Tage (tools/occasions.py): Jeder hat einen eigenen Spruch und eine eigene Kartenrückseite (cards/back-<Anlass>.svg).
 window.Occasions = (() => {
-  const LABELS = window.LABELS.occasions;
-  const FIXED = { '1-1': ['newyear', LABELS.newyear], '8-8': ['catday', LABELS.catday], '10-31': ['halloween', LABELS.halloween] };
+  const LABELS = window.LABELS.occasions; // days und texts, aus tools/occasions.py und tools/texts/
 
   // Zeitpunkt des Vollmonds Nummer k, gezählt ab Januar 2000. Größte Glieder nach Jean Meeus, Astronomical Algorithms, Kapitel 49.
   // Bis 2076 mit einer Astronomie-Bibliothek verglichen: höchstens vier Minuten daneben.
@@ -25,12 +24,12 @@ window.Occasions = (() => {
   // Anlass eines Kalendertags in Ortszeit oder null
   const of = (now) => {
     const [year, month, day] = [now.getFullYear(), now.getMonth(), now.getDate()];
-    const fixed = FIXED[`${month + 1}-${day}`];
-    if (fixed) return { key: fixed[0], text: fixed[1] };
+    const fixed = LABELS.days[`${month + 1}-${day}`];
+    if (fixed) return { key: fixed, text: LABELS.texts[fixed] };
     const [from, to] = [new Date(year, month, day), new Date(year, month, day + 1)];
     const near = Math.round((from / 864e5 - FIRST) / MONTH - 0.5);
     const k = [near - 1, near, near + 1].find((n) => fullMoon(n) >= from && fullMoon(n) < to);
-    return k === undefined ? null : { key: 'fullmoon', text: LABELS.fullmoon[k % LABELS.fullmoon.length] };
+    return k === undefined ? null : { key: 'fullmoon', text: LABELS.texts.fullmoon[k % LABELS.texts.fullmoon.length] };
   };
 
   return { of };

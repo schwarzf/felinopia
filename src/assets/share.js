@@ -16,7 +16,7 @@ window.Sharing = (() => {
   let describe = null;
   let content = null;
   let file = null;
-  let run = 0;
+  const begin = window.Common.newest();
 
   // Die Katzen so, wie sie geteilt werden: auf Wunsch ohne ihre Namen
   const sharedCats = () => content.cats.map((cat) => (cat && !withName.checked ? { ...cat, name: '' } : cat));
@@ -54,8 +54,7 @@ window.Sharing = (() => {
 
   // Das Bild entsteht vor dem Tippen auf „Bild teilen“: Safari erlaubt das Teilen nur direkt nach dem Tippen.
   const make = async () => {
-    run += 1;
-    const current = run;
+    const isNewest = begin();
     file = null;
     box.setAttribute('aria-busy', 'true');
     for (const button of [shareImage, saveImage]) button.classList.add('waiting');
@@ -68,10 +67,10 @@ window.Sharing = (() => {
     reserve(format === 'post' ? 1350 : 1920);
     try {
       const blob = await window.Picture.paint({ ...content, cards: content.cards.map((card) => ({ ...card, place: card.placeOf?.(cats) })), cats }, format);
-      if (current !== run) return;
+      if (!isNewest()) return;
       const url = URL.createObjectURL(blob);
       await window.Picture.load(url);
-      if (current !== run) { URL.revokeObjectURL(url); return; }
+      if (!isNewest()) { URL.revokeObjectURL(url); return; }
       if (picture.src) URL.revokeObjectURL(picture.src);
       picture.src = url;
       picture.alt = title;
@@ -79,7 +78,7 @@ window.Sharing = (() => {
       saveImage.href = url;
       saveImage.download = file.name;
     } catch {
-      if (current !== run) return;
+      if (!isNewest()) return;
       picture.hidden = true;
       shareImage.hidden = true;
       saveImage.hidden = true;
@@ -90,7 +89,7 @@ window.Sharing = (() => {
   };
 
   const close = () => {
-    run += 1;
+    begin(); // Ein Bild, das noch entsteht, wird nicht mehr gebraucht.
     box.hidden = true;
     hideLink(sendLink);
     opener?.setAttribute('aria-expanded', 'false');

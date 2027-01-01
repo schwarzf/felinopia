@@ -18,7 +18,7 @@ function start({ blocked = false } = {}) {
       return { ok: true, text: async () => read(file), json: async () => JSON.parse(read(file)) };
     },
   };
-  return { OwnCat: run(['cat.js'], context).OwnCat, store, requested };
+  return { OwnCat: run(['common.js', 'cat.js'], context).OwnCat, store, requested };
 }
 const minka = { coat: 'black', pattern: 'bib', eyes: 'green', hair: 'short', age: 'adult', scarf: false, hat: false, name: 'Minka' };
 const decode = (src) => decodeURIComponent(src.replace('data:image/svg+xml,', ''));

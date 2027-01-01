@@ -1,6 +1,6 @@
 'use strict';
 
-// Auf jeder Seite: Sprache, Hell-Dunkel-Umschalter, Teilen und das Feld der eigenen Katze.
+// Auf jeder Seite: Sprache, Hell-Dunkel-Umschalter und Teilen.
 window.Page = (() => {
   const root = document.documentElement;
   const lang = root.lang.slice(0, 2); // Kürzel für Dateien, „pt-BR“ wird zu „pt“
@@ -35,7 +35,7 @@ window.Page = (() => {
   };
   themeButton.addEventListener('click', () => {
     root.dataset.theme = isDark() ? 'light' : 'dark';
-    try { localStorage.setItem('theme', root.dataset.theme); } catch { /* Speicher gesperrt: Wahl gilt nur für diese Seite */ }
+    window.Common.write('theme', root.dataset.theme); // Ist der Speicher gesperrt, gilt die Wahl nur für diese Seite.
     labelTheme();
   });
   systemDark.addEventListener('change', labelTheme);
@@ -92,18 +92,6 @@ window.Page = (() => {
     languages.open = false;
     languages.querySelector('summary').focus();
   });
-
-  // Felder für die eigenen Katzen: zeigen, welche gespeichert ist.
-  const describeCat = async (own) => {
-    const isSecond = own.dataset.slot === '1';
-    const cat = window.OwnCat.load(isSecond ? 1 : 0);
-    if (!cat) return;
-    own.querySelector('h2').textContent = fill(isSecond ? LABELS.joining : LABELS.starring, { name: cat.name || (isSecond ? LABELS.second : LABELS.unnamed) });
-    own.querySelector('p').textContent = isSecond ? LABELS.place : LABELS.note;
-    own.querySelector('a').textContent = LABELS.change;
-    try { own.querySelector('img').src = await window.OwnCat.portrait(base, cat, 'body'); } catch { /* Vorlage nicht geladen: Beispielkatze bleibt stehen */ }
-  };
-  document.querySelectorAll('.own').forEach(describeCat);
 
   // Als App auf dem Startbildschirm geöffnet? Safari meldet das auf iPhone und iPad auf eigene Art.
   const isApp = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;

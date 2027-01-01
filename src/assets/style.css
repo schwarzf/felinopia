@@ -95,7 +95,7 @@ h1 { margin: 0; font-size: clamp(2.75rem, 9vw, 4.75rem); text-align: center; }
 .modes [aria-current] { background: var(--ink); color: var(--ground); }
 .modes [aria-current]:hover { color: var(--ground); }
 .lead:has(+ .modes) { margin-bottom: 1.25rem; }
-.sound { margin: 2.25rem 0 0; text-align: center; }
+.sound { min-height: 2.75rem; margin: 2.25rem 0 0; text-align: center; } /* Platz für den Knopf, der erst mit dem Programm erscheint */
 .sound + .own { margin-top: 1.25rem; }
 .sound button { color: var(--soft); }
 .sound .help { display: block; color: var(--soft); font-size: 1rem; }
@@ -164,7 +164,8 @@ h2:focus { outline: none; }
 .place { margin: .5rem 0 0; color: var(--soft); font-size: 1rem; }
 blockquote { margin: 1rem 0; color: var(--accent); font-size: 1.4rem; font-style: italic; line-height: 1.4; }
 #prompt { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1rem; margin: 0 0 1.25rem; text-align: center; }
-#prompt[hidden] { display: none; }
+/* Steht schon vor dem Programm da, damit die Karten beim Laden nicht nach unten rutschen. */
+@media (scripting: none) { #prompt { display: none; } }
 .day { margin: 0 0 .3rem; color: var(--soft); font-size: 1rem; }
 .asleep { margin: 1rem 0 0; color: var(--soft); }
 .reward { margin: .4rem 0 0; }

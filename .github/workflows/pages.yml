@@ -30,6 +30,8 @@ jobs:
           python3 tools/build.py published.xml
           python3 tools/indexnow.py --list published.xml site/sitemap.xml > "$RUNNER_TEMP/changed.txt"
           wc -l < "$RUNNER_TEMP/changed.txt"
+      # Chrome ist auf den Rechnern von GitHub schon da, so hängt die Veröffentlichung an keinem weiteren Download.
+      - run: BROWSER_PATH=$(command -v google-chrome) node tools/previews.js
       - uses: actions/upload-artifact@v7
         with:
           name: changed

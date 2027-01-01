@@ -7,7 +7,7 @@ const KEY = 'katzentarot-album';
 
 function start(entries) {
   const store = new Map(entries ? [[KEY, typeof entries === 'string' ? entries : JSON.stringify(entries)]] : []);
-  const { Days, DECK } = run(['deck-de.js', 'days.js'], { localStorage: storage(store) });
+  const { Days, DECK } = run(['common.js', 'deck-de.js', 'days.js'], { localStorage: storage(store) });
   return { Days, ids: plain(DECK.map(({ id }) => id)), stored: () => JSON.parse(store.get(KEY)) };
 }
 const { ids } = start();

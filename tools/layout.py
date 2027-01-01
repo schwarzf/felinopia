@@ -1,8 +1,10 @@
 """Rahmen und wiederkehrende Bausteine aller Seiten."""
 import html,json,re
 from address import HOME_URL
+from colours import DARK,LIGHT
 from deck import SITE,cards,slug
 from legal import O as OPERATOR
+from scripts import ordered
 from texts import LANGS,LANGUAGE,T,MODES,MORE,CARD,SHARE,ALBUM,EDITOR,APP,DIARY
 
 KEYS=(None,'staebe','kelche','schwerter','muenzen') # Reihenfolge der Gruppen in T, None steht für die großen Arkana
@@ -38,14 +40,18 @@ def shorten(title,description):
     if len(html.unescape(description))>160: description=re.sub(r'(?<=[.!?])\s[^.!?]+[.!?]$','',description)
     return title,description
 
-def write(lang,paths,title,description,main,scripts=('page.js',),data='',preview='katzentarot',foot=None,counted=True,linked=None):
-    """Schreibt eine Seite mit gemeinsamem Kopf und Fuß. paths nennt ihre Adresse je Sprache: Sie endet mit /, die deutsche Startseite ist leer. foot ersetzt den Satz und das Trinkgeld im Fuß. counted: Besuche zählen (stats.js). linked: strukturierte Daten für Suchmaschinen (schema.org)."""
+# Gewählte Farben gelten, bevor etwas zu sehen ist.
+THEME="""<script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>"""
+
+def write(lang,paths,title,description,main,scripts=(),data='',preview='katzentarot',foot=None,counted=True,linked=None):
+    """Schreibt eine Seite mit gemeinsamem Kopf und Fuß. paths nennt ihre Adresse je Sprache: Sie endet mit /, die deutsche Startseite ist leer. scripts nennt nur das eigene Skript der Seite, was es braucht, findet scripts.py. foot ersetzt den Satz und das Trinkgeld im Fuß. counted: Besuche zählen (stats.js). linked: strukturierte Daten für Suchmaschinen (schema.org)."""
     title,description=shorten(title,description)
     t,own,path=T[lang],LANGUAGE[lang],paths[lang]; base=up(path)
     diary=f'<a href="{base}{DIARY[lang]["dir"]}/">{DIARY[lang]["h"]}</a> ' if foot is None else ''
     foot=f'<p>{t["foot"]}</p>{treat(lang,base)}' if foot is None else foot
     alternates=''.join(f'  <link rel="alternate" hreflang="{tag}" href="{HOME_URL}{paths[l]}">\n' for tag,l in (*((LANGUAGE[l]['tag'],l) for l in LANGS),('x-default','en')))
-    scripts=''.join(f'  <script src="{base}assets/{s}" defer></script>\n' for s in (f'labels-{lang}.js',*(f'deck-{lang}.js' if s=='deck.js' else s for s in scripts),*(('stats.js',) if counted else ())))
+    wanted=[{'deck.js':f'deck-{lang}.js','labels.js':f'labels-{lang}.js'}.get(s,s) for s in ordered(('page.js',*(('own.js',) if 'class="own"' in main else ()),*scripts,*(('stats.js',) if counted else ())))]
+    scripts=''.join(f'  <script src="{base}assets/{s}" defer></script>\n' for s in wanted)
     linked='' if linked is None else '  <script type="application/ld+json">'+json.dumps({'@context':'https://schema.org',**linked},ensure_ascii=False).replace('<','\\u003c')+'</script>\n'
     out=SITE/path; out.mkdir(parents=True,exist_ok=True)
     (out/'index.html').write_text(f'''<!doctype html>
@@ -70,9 +76,9 @@ def write(lang,paths,title,description,main,scripts=('page.js',),data='',preview
 {alternates}{linked}  <link rel="icon" href="{base}assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="{base}assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="{base}assets/app-{lang}.webmanifest">
-  <meta name="theme-color" content="#f1e8d4" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b1222" media="(prefers-color-scheme: dark)">
-  <script>try{{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}}catch(e){{}}</script>
+  <meta name="theme-color" content="{LIGHT['ground']}" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="{DARK['ground']}" media="(prefers-color-scheme: dark)">
+  {THEME}
   <link rel="stylesheet" href="{base}assets/style.css">
 {scripts}</head>
 <body data-base="{base}"{data}>
@@ -92,10 +98,6 @@ def write(lang,paths,title,description,main,scripts=('page.js',),data='',preview
 def folder(key,lang): return f"{T[lang]['dir']}/{slug(cards[lang][key]['name'])}/" # Seite einer Karte
 def facedown(base,label): return f'<button class="pick" type="button" aria-label="{label}"><img src="{base}cards/back.svg" alt="" width="700" height="1200"></button>'
 def open_card(base): return f'<div class="card"><img class="front" alt="" width="700" height="1200"><img class="back" src="{base}cards/back.svg" alt="" width="700" height="1200"></div>'
-def drawing(*own):
-    """Skripte einer Seite, auf der man Karten zieht. Zuletzt steht das Skript der Seite selbst."""
-    *extra,page=own
-    return ('deck.js','cat.js','days.js',*extra,'sound.js','page.js','picture.js','share.js','occasions.js','rewards.js','draw.js',page)
 def choice(lang,key,options):
     """Auswahl für das Aussehen der eigenen Katze, zum Beispiel ihr Fell"""
     e=EDITOR[lang]
@@ -143,6 +145,17 @@ def sharing(lang,base):
           {treat(lang,base)}
         </div>
       </section>'''
+def share_button(label,hidden=False): return f'<button id="share" type="button" data-label="{label}"{" hidden" if hidden else ""}>{label}</button>'
+def reading(lang,base,buttons,day='',result='',meaning='',more=''):
+    """Feld mit der gezogenen Karte, ihren Knöpfen und dem Feld zum Teilen. Titel und Spruch setzt draw.js ein.
+    day steht über dem Titel, result darunter, meaning unter dem Spruch, buttons neben „Karte teilen“ und more am Ende."""
+    lines=lambda *parts: ''.join(f'\n        {part}' for part in parts if part)
+    return f'''    <section id="reading" class="reading" hidden>
+      {open_card(base)}
+      <div class="text">{lines(day,'<h2 tabindex="-1"></h2>')}{result}{lines('<blockquote></blockquote>',meaning)}
+        <p class="actions">{share_button(CARD[lang]['share'])} {buttons}</p>{sharing(lang,base)}{lines(more)}
+      </div>
+    </section>'''
 def own_panel(base,lang,slot=0):
     h,about,link=CARD[lang][('own','second')[slot]]
     return f"""    <aside class="own" data-slot="{slot}" aria-labelledby="own-{slot}">

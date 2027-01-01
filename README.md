@@ -13,7 +13,9 @@ Adresse: https://felinopia.com/ (weitere Sprachen: `/en/`, `/fr/`, `/es/`, `/pt/
 - `tools/`: zeichnet die Karten. `kit.py` enthält Posen, Fellfarben, Symbole und Kulissen, `majors.py` die großen und `minors.py` die kleinen Arkana.
 - `tools/build.py` baut alles. `pictures.py` schreibt die Bilder, `pages.py` die Seiten mit dem Rahmen aus `layout.py`, `finish.py` Sitemap und Stempel, `deck.py` verbindet Texte und Zeichnungen.
 - `tools/texts/`: alle Texte der Seiten, je Sprache eine Datei. Unter `LABELS` stehen dort auch die kurzen Texte, die erst im Browser erscheinen, geordnet nach Skript. Fehlt in einer Sprache etwas, bricht der Bau ab. Jeder Text steht in allen Sprachen in derselben Zeile, `npm run find "…"` zeigt eine Stelle in allen zugleich.
-- `tools/previews.js`: malt die Vorschaubilder für Links in sozialen Medien nach `src/assets/previews/`. Nach Änderungen an Kartenbild, Name oder Spruch einmal `npm run previews` starten, ein Test erinnert daran.
+- `tools/previews.js`: malt die Vorschaubilder für Links in sozialen Medien in die gebaute Website. Sie entstehen bei jeder Veröffentlichung neu (etwa zehn Sekunden) und stehen deshalb nicht in git. Fehlt zu einer Seite das Bild, wird nicht veröffentlicht. `npm run previews` malt sie zum Ansehen nach `site/assets/previews/`.
+- `tools/occasions.py`: besondere Tage. Ein neuer braucht dort einen Eintrag mit Datum und Rückseite und in allen `tools/texts/*.py` einen Spruch unter `occasions`.
+- `tools/colours.py`: liest die Grundfarben aus `style.css`. Nur dort werden sie geändert.
 - `tools/app.py`: App auf dem Startbildschirm und Kalenderdateien für die tägliche Erinnerung. Die Symbole zeichnet `npm run icons` aus `favicon.svg`, das ist nur nach einer Änderung am Gesicht nötig.
 - `data/legal/`: Impressum und Datenschutzerklärung je Sprache. `tools/legal.py` setzt die Angaben des Betreibers aus `data/operator.json` ein. Neue Funktionen, die Daten speichern oder übertragen, gehören auch dort hinein. In `operator.json` steht auch die Adresse der Ko-fi-Seite (`kofi`). Der Link dorthin steht im Fuß und im Feld zum Teilen, bewusst nicht auf der Erinnerungskarte.
 - `tests/`: Prüfungen ohne Browser (`unit`) und im Browser (`browser`), je Datei ein Thema.
@@ -22,23 +24,24 @@ Adresse: https://felinopia.com/ (weitere Sprachen: `/en/`, `/fr/`, `/es/`, `/pt/
 
 1. `tools/texts/<Sprache>.py`, `data/cards/<Sprache>.tsv`, `data/topics/<Sprache>.tsv` und `data/legal/<Sprache>/` nach dem Vorbild einer vorhandenen Sprache anlegen.
 2. Das Kürzel in `LANGS` in `tools/texts/__init__.py` ergänzen.
-3. `npm run previews` für die Vorschaubilder.
 
-Sprachauswahl, Sitemap, Verweise für Suchmaschinen, App und Kalenderdateien entstehen von selbst, und die Tests prüfen die neue Sprache mit. Die Kartenschrift Federo enthält nicht alle Buchstaben, zum Beispiel fehlen polnische und türkische.
+Sprachauswahl, Vorschaubilder, Sitemap, Verweise für Suchmaschinen, App und Kalenderdateien entstehen von selbst, und die Tests prüfen die neue Sprache mit. Die Kartenschrift Federo enthält nicht alle Buchstaben, zum Beispiel fehlen polnische und türkische.
 
 ### Programm
 
-Jede Seite lädt nur, was sie braucht. Welche Skripte das sind, steht in `tools/pages.py`. Die Skripte teilen sich nur, was sie an `window` hängen.
+Die Skripte teilen sich nur, was sie an `window` hängen. Jede Seite nennt in `tools/` nur ihr eigenes Skript. `tools/scripts.py` liest aus `window.Days`, `window.Page` und so weiter heraus, was es braucht, und lädt es in der richtigen Reihenfolge davor.
 
 | Datei | Aufgabe | bietet |
 |---|---|---|
-| `page.js` | auf jeder Seite: Hell und Dunkel, Links teilen, Adressen, Datum, Feld der eigenen Katze | `Page` |
+| `common.js` | Browserspeicher lesen und schreiben, auch wenn er gesperrt ist, und überholte Aufrufe erkennen | `Common` |
+| `page.js` | auf jeder Seite: Hell und Dunkel, Links teilen, Adressen, Datum | `Page` |
+| `own.js` | Felder der eigenen Katzen, auf jeder Seite mit `own_panel` | |
 | `deck-<Sprache>.js` | Kartentexte, erzeugt | `DECK` |
 | `labels-<Sprache>.js` | kurze Texte für die Skripte, erzeugt | `LABELS` |
 | `cat.js` | eigene Katze: Farben, Muster, Speicher, Link | `OwnCat` |
 | `days.js` | Karte des Tages, Album und Sicherungslink im Speicher | `Days` |
 | `notes.js` | Notizen je Tag | `Notes` |
-| `backup.js` | Sicherung von Album, Notizen und Jahreskarten als Link oder Datei | `Backup` |
+| `backup.js` | Sicherung von Album, Notizen, Jahreskarten und eigenen Katzen als Link oder Datei | `Backup` |
 | `rewards.js` | Belohnungen fürs Sammeln und die gewählte Kartenrückseite | `Rewards` |
 | `occasions.js` | Besondere Tage mit eigenem Spruch und eigener Rückseite, auch Vollmond | `Occasions` |
 | `years.js` | Jahreskarten | `Years` |
@@ -77,11 +80,11 @@ python3 -m http.server -d site 8000
 
 Unter `/taros-tagebuch/` erscheint jeden Morgen gegen 6 Uhr ein Eintrag mit Comic, in allen sechs Sprachen zugleich.
 
-- **Vorrat:** Je Tag ein Ordner `data/diary/<Tag>/` mit dem Comic (`comic.py`), einem Text je Sprache (`de.md`, …: Titel und Beschreibung im Kopf, darunter Absätze, Listen und Bilder) und den Vorschaubildern. Fehlt eine Sprache oder ist sie anders aufgebaut als die deutsche, bricht der Bau ab. Ein Eintrag erscheint ab 5:30 Uhr deutscher Zeit an seinem Tag. Ist der Vorrat leer, erscheint nichts Neues, `npm run diary` zeigt, wie lange er reicht. Im Repo sind künftige Einträge schon lesbar.
+- **Vorrat:** Je Tag ein Ordner `data/diary/<Tag>/` mit dem Comic (`comic.py`), einem Text je Sprache (`de.md`, …: Titel und Beschreibung im Kopf, darunter Absätze, Listen und Bilder). Fehlt eine Sprache oder ist sie anders aufgebaut als die deutsche, bricht der Bau ab. Ein Eintrag erscheint ab 5:30 Uhr deutscher Zeit an seinem Tag. Ist der Vorrat leer, erscheint nichts Neues. `npm run diary` zeigt, wie lange er reicht, und unter fünf Tagen legt `care.yml` ein Issue an. Im Repo sind künftige Einträge schon lesbar.
 - **Bilder im Text:** Eine Zeile `! Bildunterschrift | Beschreibung für Vorleser | Wort im Bild | …` setzt das nächste Bild an diese Stelle, zwei Zeilen hintereinander setzen zwei Bilder nebeneinander.
 - **Comic:** In `comic.py` steht `CARD` für die Tarotkarte des Tages, `comic(w)` zeichnet die Bilder für alle Sprachen. `tools/ink.py` ist der Baukasten: Tuschestil, Taro (schwarz), Nachbarskater Knödel (weiß), Möbel. Lange Wörter werden von selbst kleiner. Von Menschen sieht man nur Beine und Hände, man erkennt sie an den Füßen: Mama rote Schuhe, Papa graue Socken mit Loch, Ben gelbe Socken, Lotte Ringelsocken, Oma Hausschuhe mit Bommel.
 - **Übersetzung:** Frei nacherzählen, einfach und lustig. Taro, Ben, Lotte und Onkel Rolf behalten ihre Namen. Knödel heißt Dumpling, Gnocchi, Albóndigo, Bolinho, Gnocco. Unter das Sofa gerutscht ist das letzte T (en, fr, es), das Hütchen auf dem ô (pt) oder der Rest des Namens (it).
-- **Neuer Eintrag:** `npm run diary new` legt den nächsten Ordner mit Vorlagen und der nächsten Karte an. Texte und Comic füllen, mit `npm run diary look` ansehen (auch wenn noch Sprachen fehlen), dann `npm run previews`, `npm run check`, Push. Solange irgendwo `???` steht, bricht der Bau ab. Die Tests bauen auch alle künftigen Einträge.
+- **Neuer Eintrag:** `npm run diary new` legt den nächsten Ordner mit Vorlagen und der nächsten Karte an. Texte und Comic füllen, mit `npm run diary look` ansehen (auch wenn noch Sprachen fehlen), dann `npm run check`, Push. Solange irgendwo `???` steht, bricht der Bau ab. Die Tests bauen auch alle künftigen Einträge.
 - **Probelesen:** `DIARY_NOW=2027-01-13T12:00 npm run build` baut die Website mit dem Stand dieses Tages.
 - **Morgenlauf:** `.github/workflows/morning.yml` startet nachts, wartet bis 5:45 Uhr und stößt dann `pages.yml` an, falls ein fälliger Eintrag noch nicht online ist. GitHub lässt geplante Läufe oft aus, deshalb gibt es bis zum Vormittag viele Versuche.
 - **Fortsetzung:** Karten der Reihe nach, jede einmal. Offene Rätsel: Wo ist das letzte T von „Tarot“ (Eintrag 1)? Was ist in Omas neunter Kiste, auf der „Erst im Frühling“ steht (12. Januar)?
@@ -126,11 +129,15 @@ Die Adresse steht in `tools/address.py`, `src/assets/picture.js`, `src/assets/st
 npm run check
 ```
 
-prüft alles: Bau, ESLint (JavaScript, CSS, JSON), Ruff (Python) und Tests. Gezeigt werden nur Fehler und je Schritt eine Zeile. `npm run check sound day` beschränkt die Tests auf diese Themen, `npm run check -- --quick` lässt die Browsertests weg.
+prüft alles: Bau, ESLint (JavaScript, CSS, JSON), Ruff (Python), Vorschaubilder und Tests. Gezeigt werden nur Fehler und je Schritt eine Zeile. `npm run check sound day` beschränkt die Tests auf diese Themen, `npm run check -- --quick` lässt die Browsertests weg.
 
 Dasselbe läuft bei jedem Push, die Browsertests in Chromium, WebKit (Safari) und Firefox, jeweils auf drei Rechner verteilt. Schlägt etwas fehl, wird nicht veröffentlicht.
 
 Lokal gilt Chromium. `BROWSER=webkit` oder `BROWSER=firefox` wählt einen anderen Browser. Fehlt er, einmalig `npx playwright install chromium` ausführen oder mit `BROWSER_PATH` einen schon installierten angeben. Den Browser von Cloud-Sitzungen findet `tools/browser.js` selbst.
+
+## Pflege
+
+`.github/workflows/care.yml` schaut täglich nach dem Vorrat des Tagebuchs und am Ersten des Monats nach neueren Paketen und Sicherheitslücken. Ist etwas zu tun, legt es ein Issue an und schließt es wieder, sobald es erledigt ist. Lokal zeigt `npm run care` dasselbe.
 
 ## Funktionen
 
@@ -138,7 +145,7 @@ Besucher können ihre eigene Katze zusammenstellen, sie ersetzt dann auf jeder K
 
 Die erste Karte, die man an einem Tag auf der Startseite umdreht, ist die Karte des Tages (`src/assets/days.js`). Sie gilt bis Mitternacht, danach zieht man frei.
 
-Alle Karten des Tages kommen ins Sammelalbum unter `/album/`. Es zeigt nur gesammelte Karten, die Übersicht unter `/karten/` alle. Alte Links mit `karten/#album` leitet `overview.js` weiter. Nach 78 verschiedenen Karten ist es voll, dann beginnt eine neue Runde. Eine Sicherung bringt Karten, Notizen und Jahreskarten auf ein anderes Gerät: als Link, solange alles hineinpasst, sonst als Datei. Ihr Aufbau steht in `src/assets/backup.js` und `days.js` und muss lesbar bleiben, weil Leute alte Links und Dateien aufheben. Leitlinien und Entscheidungen stehen in `BACKLOG.md`.
+Alle Karten des Tages kommen ins Sammelalbum unter `/album/`. Es zeigt nur gesammelte Karten, die Übersicht unter `/karten/` alle. Alte Links mit `karten/#album` leitet `overview.js` weiter. Nach 78 verschiedenen Karten ist es voll, dann beginnt eine neue Runde. Eine Sicherung bringt Karten, Notizen, Jahreskarten und die eigenen Katzen auf ein anderes Gerät: als Link, solange alles hineinpasst, sonst als Datei. Ihr Aufbau steht in `src/assets/backup.js` und `days.js` und muss lesbar bleiben, weil Leute alte Links und Dateien aufheben. Leitlinien und Entscheidungen stehen in `BACKLOG.md`.
 
 Legungen gibt es vier: `/drei-karten/`, `/du-und-deine-katze/`, `/zwei-katzen/` und `/keltisches-kreuz/` mit zehn Karten. Alle laufen mit `src/assets/spread.js`, ihre Plätze und Texte stehen unter `SPREAD` in `tools/texts/`. Für `/zwei-katzen/` lässt sich unter `/meine-katze/#2` eine zweite Katze gestalten, die Texte über beide stehen in der Spalte `both` von `data/cards/`. Das Quiz unter `/quiz/` steht mit Fragen und Ergebnissen in `tools/quiz.py`: Jede Karte hat eine Antwortfolge, `src/assets/match.js` wählt die ähnlichste. Die Erinnerungskarte unter `/erinnerung/` steht in `tools/memorial.py`. Sie bleibt bewusst ohne Scherze, speichert nichts und ist nur auf `/meine-katze/` verlinkt. Beim Umdrehen miaut es leise, solange man den Ton nicht ausschaltet, abgespielt von `src/assets/sound.js`.
 

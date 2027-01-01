@@ -12,7 +12,7 @@
   const chooser = window.Chooser(form);
   const { line, own, name, years } = form.elements;
   let file = null;
-  let run = 0;
+  const begin = window.Common.newest();
 
   const tidy = (text) => text.replace(/\s+/g, ' ').trim();
   const describe = () => {
@@ -22,14 +22,13 @@
 
   // Das Bild entsteht nach jeder Änderung neu, denn Safari erlaubt das Teilen nur direkt nach dem Tippen.
   const paint = async () => {
-    run += 1;
-    const current = run;
+    const isNewest = begin();
     const content = describe();
     file = null;
     for (const button of [share, save]) button.classList.add('waiting');
     try {
       const [blob] = await Promise.all([window.Picture.paint(content, 'post'), chooser.paint(content.cats[0])]);
-      if (current !== run) return;
+      if (!isNewest()) return;
       if (picture.src.startsWith('blob:')) URL.revokeObjectURL(picture.src);
       picture.src = URL.createObjectURL(blob);
       picture.alt = [alt, content.cats[0].name, content.cards[0].name, content.text].filter(Boolean).join(', ');
@@ -40,7 +39,7 @@
       for (const button of [share, save]) button.classList.remove('waiting');
       status.textContent = '';
     } catch {
-      if (current === run) status.textContent = failed;
+      if (isNewest()) status.textContent = failed;
     }
   };
 

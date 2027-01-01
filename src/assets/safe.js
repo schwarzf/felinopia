@@ -14,9 +14,9 @@
   const heading = document.querySelector('h1');
   const changed = () => dispatchEvent(new Event('albumchange'));
 
-  // „23 Karten, 2 Notizen und eine Jahreskarte“
-  const describe = ({ cards, notes, years }) => {
-    const parts = [[LABELS.cards, cards], [LABELS.notes, notes], [LABELS.years, years]].filter(([, n]) => n > 0).map(([[one, many], n]) => (n === 1 ? one : fill(many, { n })));
+  // „23 Karten, 2 Notizen und eine eigene Katze“
+  const describe = ({ cards, notes, years, cats }) => {
+    const parts = [[LABELS.cards, cards], [LABELS.notes, notes], [LABELS.years, years], [LABELS.cats, cats]].filter(([, n]) => n > 0).map(([[one, many], n]) => (n === 1 ? one : fill(many, { n })));
     return new Intl.ListFormat(lang).format(parts);
   };
   const hasNews = (backup) => describe(Backup.news(backup)) !== '';
@@ -24,6 +24,7 @@
   const render = () => {
     const isEmpty = Backup.isEmpty();
     for (const part of box.querySelectorAll('.filled')) part.hidden = isEmpty;
+    find('#delete').hidden = !Backup.hasAlbum(); // Die eigene Katze löscht man auf ihrer Seite.
     const isShort = Backup.toLink() !== null;
     saveLink.hidden = !isShort;
     find('#too-long').hidden = isShort;
@@ -108,5 +109,5 @@
   render();
   readAddress();
   // In der neuen App ist das Album leer. Wer eine Sicherung mitbringt, findet das Feld dafür sofort.
-  if (isApp && Backup.isEmpty()) safe.open = true;
+  if (isApp && !Backup.hasAlbum()) safe.open = true;
 })();

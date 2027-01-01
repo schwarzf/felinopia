@@ -3,25 +3,20 @@
 // Notizen zu den Tageskarten: ein Text je Kalendertag, nur in diesem Browser. Sie stehen nur in der eigenen Sicherung (backup.js), nie in geteilten Karten oder Bildern.
 window.Notes = (() => {
   const KEY = 'katzentarot-notizen';
+  const { readData, write, writeData } = window.Common;
   const { valid } = window.Days;
   const LONGEST = 2000;
 
   const clean = (notes) => Object.fromEntries(Object.entries(Object(notes)).filter(([date, text]) => valid([{ date, id: window.DECK[0].id }]).length > 0 && typeof text === 'string' && text.trim())
     .map(([date, text]) => [date, text]));
-  const load = () => {
-    try { return clean(JSON.parse(localStorage.getItem(KEY))); } catch { return {}; }
-  };
-  const save = (notes) => {
-    try {
-      if (Object.keys(notes).length > 0) localStorage.setItem(KEY, JSON.stringify(notes));
-      else localStorage.removeItem(KEY);
-      return true;
-    } catch { return false; }
-  };
+  const load = () => clean(readData(KEY));
+  const save = (notes) => (Object.keys(notes).length > 0 ? writeData(KEY, notes) : write(KEY, null));
+  // So viel Text lässt das Feld einer Notiz zu. Zwei zusammengeführte können länger sein und dürfen dann nicht abgeschnitten werden.
+  const lengthFor = (text) => Math.max(LONGEST, text.length);
   const get = (date) => load()[date] ?? '';
   const set = (date, text) => {
     const notes = load();
-    if (text.trim()) notes[date] = text.slice(0, LONGEST);
+    if (text.trim()) notes[date] = text;
     else delete notes[date];
     return save(notes);
   };
@@ -38,5 +33,5 @@ window.Notes = (() => {
   };
   const erase = () => save({});
 
-  return { LONGEST, get, set, all: load, missing, add, erase };
+  return { lengthFor, get, set, all: load, missing, add, erase };
 })();

@@ -1,4 +1,4 @@
-"""Vorrat an Einträgen für Taros Tagebuch. Je Tag ein Ordner data/diary/<Tag>/ mit comic.py, einem Text je Sprache und den Vorschaubildern.
+"""Vorrat an Einträgen für Taros Tagebuch. Je Tag ein Ordner data/diary/<Tag>/ mit comic.py und einem Text je Sprache.
 Eine Zeile „! Bildunterschrift | Beschreibung für Vorleser | Wort im Bild | …“ setzt das nächste Bild an diese Stelle, zwei Zeilen hintereinander setzen Bilder nebeneinander.
 
 npm run diary                         wie lange der Vorrat reicht
@@ -43,8 +43,10 @@ def due(moment=None):
     """Tage aller Einträge, die schon erschienen sind, der neueste zuerst"""
     moment=moment or now(); return [day for day in reversed(days) if datetime.datetime.combine(datetime.date.fromisoformat(day),RELEASE)<=moment]
 
-def status():
-    left=len(days)-len(due(datetime.datetime.now(ZoneInfo('Europe/Berlin')).replace(tzinfo=None))); return f'{len(days)} Einträge, der letzte erscheint am {datetime.date.fromisoformat(days[-1]):%d.%m.%Y}, noch {left} auf Vorrat'
+def supply():
+    """Wie viele Einträge noch nicht erschienen sind und wann der letzte kommt. Hier zählt immer die echte Uhr."""
+    left=len(days)-len(due(datetime.datetime.now(ZoneInfo('Europe/Berlin')).replace(tzinfo=None))); return {'left':left,'last':f'{datetime.date.fromisoformat(days[-1]):%d.%m.%Y}'}
+def status(): return '{0} Einträge, der letzte erscheint am {last}, noch {left} auf Vorrat'.format(len(days),**supply())
 def new():
     """Vorlagen für den Tag nach dem letzten Eintrag und die nächste Karte, die noch nicht dran war"""
     from deck import ids
@@ -58,4 +60,5 @@ if __name__=='__main__':
     command,*rest=sys.argv[1:] or ['status']
     if command=='svg': # für diary-look.js
         lang=next((x for x in rest if x in LANGS),'de'); print(json.dumps({day:drawings(read(lang,day),day) for day in ([x for x in rest if x not in LANGS] or days[-1:])}))
+    elif command=='left': print(json.dumps(supply())) # für care.js
     else: print({'status':status,'new':new}[command]())

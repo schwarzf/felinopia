@@ -5,7 +5,6 @@ Eine neue Sprache braucht eine Datei hier, einen Eintrag in LANGS sowie data/car
 import importlib,re
 
 LANGS=('de','en','fr','es','pt','it')
-SECTIONS=('LANGUAGE','T','HOME','CARD','MODES','MORE','SPREAD','SHARE','YEAR','ALBUM','EDITOR','APP','QUIZ','MEMORIAL','MISSING','MOVE','DIARY','LABELS')
 
 def typography(lang,value):
     """Im Französischen steht vor ? ! : ; und in Anführungszeichen ein Leerzeichen, an dem keine Zeile umbrechen darf."""
@@ -22,6 +21,9 @@ def shape(value):
     return type(value).__name__
 
 modules={lang:importlib.import_module(f'texts.{lang}') for lang in LANGS}
-LANGUAGE,T,HOME,CARD,MODES,MORE,SPREAD,SHARE,YEAR,ALBUM,EDITOR,APP,QUIZ,MEMORIAL,MISSING,MOVE,DIARY,LABELS=({lang:typography(lang,getattr(modules[lang],section)) for lang in LANGS} for section in SECTIONS)
-for section in SECTIONS:
+# Jeder Abschnitt in Großbuchstaben, den die Sprachdateien enthalten, lässt sich von hier importieren: from texts import T,HOME
+def sections(lang): return [name for name in vars(modules[lang]) if name.isupper()]
+for lang in LANGS: assert sections(lang)==sections('de'), f'{lang}: andere Abschnitte als in de'
+for section in sections('de'):
     for lang in LANGS: assert shape(getattr(modules[lang],section))==shape(getattr(modules['de'],section)), f'{section}: {lang} ist anders aufgebaut als de'
+    globals()[section]={lang:typography(lang,getattr(modules[lang],section)) for lang in LANGS}

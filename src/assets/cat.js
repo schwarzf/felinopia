@@ -2,6 +2,7 @@
 
 // Die eigene Katze: Aussehen, Speicher, Link und das Einfärben der Kartenvorlagen aus cards/own/.
 window.OwnCat = (() => {
+  const { readData, write, writeData } = window.Common;
   const WHITE = '#fffdf8';
   const CREAM = '#f3e6c8';
   const INK = '#0d1626';
@@ -43,9 +44,9 @@ window.OwnCat = (() => {
 
   // Platz 0 ist die Hauptkatze, Platz 1 eine zweite für die Legung mit zwei Katzen.
   const KEYS = ['cat', 'cat-2'];
-  const load = (slot = 0) => { try { return check(JSON.parse(localStorage.getItem(KEYS[slot]))); } catch { return null; } };
-  const save = (cat, slot = 0) => { try { localStorage.setItem(KEYS[slot], JSON.stringify(check(cat))); return true; } catch { return false; } };
-  const remove = (slot = 0) => { try { localStorage.removeItem(KEYS[slot]); } catch { /* Speicher gesperrt: nichts zu löschen */ } };
+  const load = (slot = 0) => check(readData(KEYS[slot]));
+  const save = (cat, slot = 0) => writeData(KEYS[slot], check(cat));
+  const remove = (slot = 0) => write(KEYS[slot], null);
 
   // Link: #19-sonne&cat=ginger.tabby.green.long.kitten&name=Minka, die zweite Katze steht in cat2 und name2.
   const looks = ({ coat, pattern, eyes, hair, age, scarf, hat }) => [coat, pattern, eyes, hair === 'long' && hair, age === 'kitten' && age, scarf && 'scarf', hat && 'hat'].filter(Boolean).join('.');
@@ -72,6 +73,12 @@ window.OwnCat = (() => {
     const [cat, second] = ['', '2'].map((n) => readLooks(values.get(`cat${n}`), values.get(`name${n}`)));
     return { id, cat, second };
   };
+
+  // Für die Sicherung: alle Katzen als Text wie im Link. Übernommen werden nur solche, deren Platz noch frei ist.
+  const toText = () => (KEYS.some((_, slot) => load(slot)) ? toHash('', ...KEYS.map((_, slot) => load(slot))) : '');
+  const fromText = (text) => { const { cat, second } = fromHash(String(text)); return cat || second ? [cat, second] : []; };
+  const missing = (cats) => cats.map((cat, slot) => ({ cat, slot })).filter(({ cat, slot }) => cat && !load(slot));
+  const add = (cats) => missing(cats).every(({ cat, slot }) => save(cat, slot));
 
   // Kätzchen: großer Kopf, große Augen, kleiner Körper
   const proportions = (age) => (age === 'kitten' ? { head: 1.24, eye: 1.24, size: 0.8 } : { head: 1, eye: 1, size: 1 });
@@ -183,5 +190,5 @@ window.OwnCat = (() => {
     return dress(template, cat, title);
   };
 
-  return { COATS, PATTERNS, EYES, HAIR, AGES, DEFAULT, cleanName, load, save, remove, toHash, fromHash, render, portrait };
+  return { COATS, PATTERNS, EYES, HAIR, AGES, DEFAULT, cleanName, load, save, remove, toHash, fromHash, toText, fromText, missing, add, render, portrait };
 })();

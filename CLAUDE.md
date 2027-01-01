@@ -20,7 +20,8 @@ Katzentarot in sechs Sprachen, live unter https://felinopia.com/. Statische Webs
 | `npm run find "Karte teilen"` | einen Text in allen sechs Sprachen auf einmal finden, mit Datei und Zeile |
 | `npm run diary` | Vorrat des Tagebuchs, mit `new` nächsten Eintrag anlegen, mit `look <Tag>` Comics ansehen |
 | `npm run video 2 de en` | Kurzvideo nach `.cache/video/`, etwa 45 Sekunden je Sprache |
-| `npm run previews` | Vorschaubilder nach Änderungen an Kartenbild, Name oder Spruch |
+| `npm run previews` | Vorschaubilder zum Ansehen malen. Nötig ist das nie, sie entstehen bei jeder Veröffentlichung |
+| `npm run care` | was demnächst zu tun ist: Vorrat des Tagebuchs, neuere Pakete. Ohne Ausgabe ist alles gut |
 
 Ausgegeben werden nur Fehler und je Schritt eine Zeile. In Cloud-Sitzungen findet sich der Browser von selbst, bei Bedarf vorher `npm ci` und `pip install -r tools/requirements.txt`.
 
@@ -35,17 +36,19 @@ Ausgegeben werden nur Fehler und je Schritt eine Zeile. In Cloud-Sitzungen finde
 | Impressum, Datenschutz | `data/legal/<Sprache>/` |
 | Aufbau der Seiten | `tools/pages.py`, Rahmen und Bausteine in `tools/layout.py`, dazu `quiz.py`, `memorial.py`, `app.py`, Fehlerseite in `missing.py` |
 | Verhalten im Browser | `src/assets/<Seite>.js`, Übersicht in `README.md` unter „Programm“ |
-| Gestaltung | `src/assets/style.css` |
+| Gestaltung | `src/assets/style.css`, auch die Grundfarben (`tools/colours.py` liest sie von dort) |
 | Zeichnungen | `tools/kit.py` (Baukasten), `majors.py`, `minors.py` |
 | Eigener Besucherzähler (Cloudflare) | `counter/`, wird nicht über GitHub veröffentlicht, siehe `counter/README.md` |
+| Browserspeicher, überholte Aufrufe | `src/assets/common.js`, nie `localStorage` direkt |
 | Sitemap, Stempel für frische Dateien | `tools/finish.py` |
 | Testhilfen | `tests/site.js`, im Browser `tests/browser/helpers.js` |
 
 ## Häufige Aufgaben
 
 - **Text ändern:** `npm run find "…"` zeigt die Stelle in allen Sprachen. In `tools/texts/` steht jeder Text in jeder Sprache in derselben Zeile, dort also mit `sed -n '54p' tools/texts/*.py` lesen und gezielt ändern. Danach `npm run check -- --quick`.
-- **Tagebucheintrag:** `npm run diary new`, die Vorlagen im neuen Ordner füllen (`???` muss überall weg), `npm run diary look`, `npm run previews`, `npm run check`. Stil, Figuren und offene Rätsel stehen in `README.md` unter „Taros Tagebuch“.
-- **Neue Seite:** Texte als Abschnitt in allen `tools/texts/*.py` und in `SECTIONS`, Aufbau in `tools/pages.py`, Skript in `src/assets/`, Test nach dem Vorbild eines vorhandenen Themas.
+- **Tagebucheintrag:** `npm run diary new`, die Vorlagen im neuen Ordner füllen (`???` muss überall weg), `npm run diary look`, `npm run check`. Stil, Figuren und offene Rätsel stehen in `README.md` unter „Taros Tagebuch“.
+- **Neue Seite:** Texte als Abschnitt in Großbuchstaben in allen `tools/texts/*.py`, Aufbau in `tools/pages.py`, Skript in `src/assets/`, Test nach dem Vorbild eines vorhandenen Themas. Bei `write` nur das eigene Skript nennen, was es über `window.X` nutzt, kommt von selbst dazu.
+- **Neuer besonderer Tag:** Eintrag in `tools/occasions.py`, Spruch unter `occasions` in allen `tools/texts/*.py`.
 
 ## Regeln
 

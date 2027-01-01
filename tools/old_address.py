@@ -2,13 +2,14 @@
 import re,sys
 from pathlib import Path
 from address import HOME_URL,OLD_URL
+from colours import DARK,LIGHT
 from texts import LANGS,LANGUAGE,MOVE,T
 
 SITE=Path(__file__).resolve().parent.parent/'site'
 BASE='/'+OLD_URL.split('/',3)[3]
 # Leitet mit derselben Seite und allem hinter dem # weiter. Das kann nur JavaScript, ohne hilft die einfache Weiterleitung.
 SCRIPT=f"location.replace('{HOME_URL}'+location.pathname.slice({len(BASE)}).replace(/index\\.html$/,'')+location.hash)"
-STYLE='''body{margin:0;padding:12vh 1.25rem;background:#f1e8d4;color:#15233f;font:1.1rem/1.6 system-ui,sans-serif;text-align:center}main{max-width:34rem;margin:auto}h1{line-height:1.2}a{color:inherit}.button{display:inline-block;margin:.4rem;padding:.7rem 1.2rem;border:1.5px solid #b98f45;border-radius:2rem;text-decoration:none}@media(prefers-color-scheme:dark){body{background:#0b1222;color:#f3e6c8}}'''
+STYLE=f'''body{{margin:0;padding:12vh 1.25rem;background:{LIGHT['ground']};color:{LIGHT['ink']};font:1.1rem/1.6 system-ui,sans-serif;text-align:center}}main{{max-width:34rem;margin:auto}}h1{{line-height:1.2}}a{{color:inherit}}.button{{display:inline-block;margin:.4rem;padding:.7rem 1.2rem;border:1.5px solid {LIGHT['line']};border-radius:2rem;text-decoration:none}}@media(prefers-color-scheme:dark){{body{{background:{DARK['ground']};color:{DARK['ink']}}}}}'''
 
 def language(path): return next((l for l in LANGS if l!='de' and path.startswith(LANGUAGE[l]['home'])),'de')
 

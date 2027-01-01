@@ -3,16 +3,15 @@
 Hier entstehen die Seiten. Texte und Comics liegen auf Vorrat in data/diary/, siehe stock.py. Der Bau nimmt nur Einträge auf, deren Tag erreicht ist.
 python3 tools/diary.py --due <veröffentlichte Sitemap>: Fehlt dort ein fälliger Eintrag? Antwort true oder false.
 python3 tools/diary.py --previews: Vorlagen der Vorschaubilder als JSON für previews.js."""
-import datetime,html,json,os,re,shutil,sys
+import datetime,html,json,re,sys
 import comics,ink,stock
 from address import HOME_URL
 from deck import SITE,ROOT,cards,slug
 from ink import WIDTH,HEIGHT,PAPER
 from layout import folder,folders,up,write
-from stock import FOLDER,days,due
+from stock import due
 from texts import LANGS,LANGUAGE,T,DIARY
 
-PREVIEWING='PREVIEWS' in os.environ # Die Vorschaubilder entstehen erst danach.
 SIZE=f'width="{WIDTH+24}" height="{HEIGHT+24}"'
 
 entries=stock.load()
@@ -96,12 +95,11 @@ def build():
         (SITE/'assets/diary'/lang).mkdir(parents=True,exist_ok=True)
         for older,day,newer in zip([*shown[1:],None],shown,[None,*shown]):
             for i,svg in enumerate(drawings(lang,day)): (SITE/picture(lang,day,i)).write_text(svg,encoding='utf-8')
-            if not PREVIEWING: shutil.copy(FOLDER/day/f'preview-{lang}.jpg',SITE/f'assets/previews/{lang}/taro-{day}.jpg')
             entry_page(lang,day,older,newer)
         if shown: overview_page(lang,shown)
     (SITE/TARO).write_text(portrait(),encoding='utf-8')
 
-def previews(): return {f'{lang}/{day}':{'ground':PAPER,'title':entries[lang][day]['title'],'name':DIARY[lang]['h'],'panel':drawings(lang,day)[-1]} for lang in LANGS for day in days}
+def previews(): return {f'{lang}/{day}':{'ground':PAPER,'title':entries[lang][day]['title'],'name':DIARY[lang]['h'],'panel':drawings(lang,day)[-1]} for lang in LANGS for day in due()}
 
 if __name__=='__main__':
     if sys.argv[1]=='--previews': print(json.dumps(previews(),ensure_ascii=False))

@@ -14,12 +14,11 @@ window.Chooser = (form) => {
 
   const read = () => Object.fromEntries(keys.map((key) => [key, form.elements[key].value]));
   const show = (cat) => { for (const key of keys) form.elements[key].value = cat[key]; };
-  let latest = 0;
+  const begin = window.Common.newest();
   const paint = async (cat) => {
-    latest += 1;
-    const run = latest;
+    const isNewest = begin();
     const pictures = await Promise.all(tiles.map(({ input }) => window.OwnCat.portrait(window.Page.base, { ...cat, [input.name]: input.type === 'checkbox' || input.value }, VIEW[input.name] ?? 'body')));
-    if (run === latest) tiles.forEach(({ image }, i) => { image.src = pictures[i]; });
+    if (isNewest()) tiles.forEach(({ image }, i) => { image.src = pictures[i]; });
   };
   return { addPicture, read, show, paint };
 };

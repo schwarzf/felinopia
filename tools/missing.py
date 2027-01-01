@@ -1,6 +1,7 @@
 """Fehlerseite 404.html. GitHub Pages zeigt sie unter jeder Adresse, die es nicht gibt, deshalb beginnen alle Verweise mit /."""
 import html
 from deck import SITE,cards
+from layout import THEME
 from texts import CARD,LABELS,LANGS,LANGUAGE,MISSING,T
 
 FOOL='00-narr' # Der Narr läuft los, ohne auf den Weg zu achten.
@@ -27,7 +28,7 @@ def page():
   <title>{MISSING['en']['h']} | Felinopia</title>
   <meta name="robots" content="noindex">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <script>try{{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}}catch(e){{}}</script>
+  {THEME}
   <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>

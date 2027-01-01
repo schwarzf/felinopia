@@ -20,7 +20,7 @@
   const picks = [...deck.querySelectorAll('.pick')];
   const longDate = dateWriter({ weekday: 'long', day: 'numeric', month: 'long' });
   let drawn = [];
-  let latest = 0;
+  const begin = window.Common.newest();
   let forToday = false; // Die ausliegenden Karten sind für heute, noch ist keine gewählt.
   let shownDay = null; // Datum der offenen Tageskarte
   let shown = null; // offene Karte und Katze
@@ -41,7 +41,9 @@
   // Was nur zur Karte des Tages gehört: Datum, Notiz, Stand des Albums, Belohnung
   const describeDay = (now, isToday, isNew) => {
     shownDay = isToday ? dateOf(now) : null;
-    note.value = isToday ? window.Notes.get(shownDay) : '';
+    const text = isToday ? window.Notes.get(shownDay) : '';
+    note.maxLength = window.Notes.lengthFor(text);
+    note.value = text;
     noted.textContent = '';
     for (const part of ['.day', '.asleep', '.collected', '.jotting']) reading.querySelector(part).hidden = !isToday;
     reading.querySelector('.day').textContent = fill(LABELS.day, { date: longDate(now) });
@@ -60,12 +62,15 @@
     else again.textContent = hasToday || !isUsable() ? LABELS.shuffle : LABELS.mine;
   };
 
+  const clearTable = () => {
+    prompt.hidden = true;
+    deck.hidden = true;
+  };
   const show = async (card, cat, isToday, isNew = false) => {
-    latest += 1;
-    const run = latest;
+    const isNewest = begin();
     const now = new Date();
     const picture = await depict(card, cat);
-    if (run !== latest) return;
+    if (!isNewest()) return;
     close();
     writeCard(reading, card, picture);
     shown = { card, cat };
@@ -73,14 +78,13 @@
     preload([]);
     describeDay(now, isToday, isNew);
     labelButtons(isToday);
-    prompt.hidden = true;
-    deck.hidden = true;
+    clearTable();
     reading.hidden = false;
     setHash(isToday ? '' : toHash(card.id, cat));
   };
 
   const showDeck = () => {
-    latest += 1;
+    begin(); // Eine Karte, die noch lädt, kommt jetzt zu spät.
     const hasToday = today() !== null;
     forToday = isUsable() && !hasToday;
     drawn = pickRandom(picks.length, forToday ? choices() : undefined);
@@ -99,7 +103,7 @@
   const showToday = async () => {
     const card = find(today());
     if (!card) { showDeck(); return; }
-    deck.hidden = true;
+    clearTable();
     await show(card, load(), true);
   };
   // Eine Katze aus einem geteilten Link wird nur gezeigt, nicht gespeichert.
@@ -107,7 +111,7 @@
     const { id, cat } = fromHash(location.hash);
     const card = find(id);
     if (!card) { showToday(); return; }
-    deck.hidden = true;
+    clearTable();
     show(card, cat ?? load(), false);
   };
 

@@ -14,10 +14,12 @@
   const verdicts = [...reading.querySelectorAll('.verdict')];
   const cards = verdicts.map(({ dataset: { id, answers } }) => ({ id, answers }));
   const { best } = window.Match;
+  const begin = window.Common.newest();
   let given = []; // Nummern der gewählten Antworten
   let shown = null; // offene Karte und Katze
 
   const ask = () => {
+    begin(); // Ein Ergebnis, das noch lädt, kommt jetzt zu spät.
     questions.forEach((question, i) => { question.hidden = i !== given.length; });
     back.parentElement.hidden = given.length === 0;
     quiz.hidden = false;
@@ -33,7 +35,9 @@
   };
 
   const show = async (card, cat, isShared) => {
+    const isNewest = begin();
     const picture = await depict(card, cat);
+    if (!isNewest()) return;
     writeCard(reading, card, picture);
     shown = { card, cat };
     setOpen(card.id);

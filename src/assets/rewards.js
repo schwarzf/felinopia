@@ -2,17 +2,20 @@
 
 // Belohnungen fürs Sammeln: Halstuch und Hut für die eigene Katze, zum Schluss eine goldene Kartenrückseite.
 window.Rewards = (() => {
+  const { read, write } = window.Common;
   const { fill } = window.Page;
   const KEY = 'katzentarot-rueckseite';
   const LABELS = window.LABELS.rewards;
   const NEEDED = { scarf: 7, hat: 30, gold: 78 };
 
   // Es zählen verschiedene Karten, auch aus früheren Runden.
-  const count = () => new Set(window.Days.entries().map(({ id }) => id)).size;
+  const count = (entries = window.Days.entries()) => new Set(entries.map(({ id }) => id)).size;
   const isUnlocked = (reward) => count() >= NEEDED[reward];
-  // Satz zur gerade erreichten und zur nächsten Belohnung, null, wenn es keine gibt
+  // Satz zur heute erreichten und zur nächsten Belohnung, null, wenn es keine gibt
   const news = () => {
-    const reached = Object.keys(NEEDED).find((reward) => NEEDED[reward] === count());
+    const today = window.Days.dateOf(new Date());
+    const before = count(window.Days.entries().filter(({ date }) => date !== today));
+    const reached = Object.keys(NEEDED).find((reward) => before < NEEDED[reward] && isUnlocked(reward));
     return reached ? fill(LABELS.unlocked, { what: LABELS.names[reached][0] }) : null;
   };
   const goal = () => {
@@ -22,14 +25,8 @@ window.Rewards = (() => {
     return fill(LABELS.left[n === 1 ? 0 : 1], { n, what: LABELS.names[next][1] });
   };
 
-  const isGold = () => { try { return localStorage.getItem(KEY) === 'gold'; } catch { return false; } };
-  const setGold = (value) => {
-    try {
-      if (value) localStorage.setItem(KEY, 'gold');
-      else localStorage.removeItem(KEY);
-      return true;
-    } catch { return false; }
-  };
+  const isGold = () => read(KEY) === 'gold';
+  const setGold = (value) => write(KEY, value ? 'gold' : null);
 
   return { isUnlocked, news, goal, isGold, setGold };
 })();
