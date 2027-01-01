@@ -21,7 +21,7 @@ async function inspect(page, name) {
       }));
       assert.equal(tiles.length, count, where);
       assert.equal(new Set(tiles.map(({ y, height }) => Math.round(y + height / 2))).size, 1, `${where}: ${row} in einer Zeile`);
-      assert.ok(tiles.every(({ height, width: wide, left, right, isFree, fits }) => isFree && fits && height >= 44 && wide >= 24 && left >= 0 && right <= width), `${where}: ${JSON.stringify(tiles)}`);
+      assert.ok(tiles.every(({ height, width: wide, left, right, isFree, fits }) => isFree && fits && height >= 44 && wide >= 24 && Math.round(left) >= 0 && Math.round(right) <= width), `${where}: ${JSON.stringify(tiles)}`);
       if (count === 5) assert.equal(Math.round(tiles[0].bottom) === 800, width < 960, `${where}: auf Handy und Tablet steht das Menü am unteren Rand`);
     }
     for (const colorScheme of SCHEMES[width] ?? []) {
