@@ -1,0 +1,42 @@
+{
+ "de": {
+  "start": ["Ich weiß etwas,", "was ihr nicht wisst."],
+  "mug": ["10 Uhr.", "Papas Lieblingstasse."],
+  "crash": "KLIRR!",
+  "notme": ["(Ich war es NICHT.", "Das war Ben!)"],
+  "ben": ["Ben hat Angst,", "dass ich petze."],
+  "tell": "Du sagst nichts?",
+  "price": ["Schweigen kostet:"],
+  "eleven": "11 Uhr: Käse",
+  "one": "13 Uhr: Schinken",
+  "three": "15 Uhr: ein Knopf?!",
+  "dinner": ["„Wer hat meine", "Tasse kaputt gemacht?“"],
+  "me": "ICH?!",
+  "itwasme": "Ich war’s!",
+  "grandma": ["Und Oma?", "Die weiß alles."],
+  "munch": "mampf",
+  "too": ["(Auch sie hat", "Käse bekommen.)"],
+  "end": ["Taro schreibt jeden Tag", "in sein Tagebuch."],
+  "free": "Comics &amp; Katzentarot, kostenlos"
+ },
+ "en": {
+  "start": ["I know something", "you don’t."],
+  "mug": ["10 o’clock.", "Dad’s favourite mug."],
+  "crash": "CRASH!",
+  "notme": ["(It was NOT me.", "It was Ben!)"],
+  "ben": ["Ben is scared", "I will tell."],
+  "tell": "You won’t tell?",
+  "price": ["Silence costs:"],
+  "eleven": "11 o’clock: cheese",
+  "one": "1 o’clock: ham",
+  "three": "3 o’clock: a button?!",
+  "dinner": ["“Who broke", "my mug?”"],
+  "me": "ME?!",
+  "itwasme": "It was me!",
+  "grandma": ["And Grandma?", "She knows everything."],
+  "munch": "munch",
+  "too": ["(She got some", "cheese, too.)"],
+  "end": ["Taro writes in his", "diary every day."],
+  "free": "Comics &amp; cat tarot, all free"
+ }
+}
