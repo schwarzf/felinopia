@@ -7,8 +7,8 @@ HERE=Path(__file__).parent; sys.path.insert(0,str(HERE.parent/'tools'))
 from ink import GOLD,floor,heart,rays,rect,seed,sit
 
 film,lang=sys.argv[1:]
-DIARY=HERE.parent/'data/diary'/film # Film zu einem Tagebucheintrag, sonst ein Ordner neben dieser Datei
-story=(DIARY/'short.py').exists(); folder=DIARY if story else HERE/film
+folder=next(f for f in (HERE.parent/'data/diary'/film,HERE/film) if f.exists()) # Film zu einem Tagebucheintrag oder Ordner neben dieser Datei
+story=(folder/'short.py').exists()
 spec=spec_from_file_location('film',folder/('short.py' if story else 'sprites.py')); module=module_from_spec(spec); spec.loader.exec_module(module)
 words=json.loads((folder/('short.json' if story else 'words.json')).read_text(encoding='utf-8'))[lang]
 SHARED={'floor':lambda:floor(440),'heart':lambda:heart(0,0,1),'gold':lambda:rays(0,0,160,640,22,GOLD,10),'plate':lambda:rect(-266,-74,532,148,GOLD,10),
@@ -23,5 +23,7 @@ else: sprites=module.sprites(words)
 for key,draw in (SHARED|sprites).items():
     out[key]=[]
     for version in range(3): seed(f'{key}{version}'); out[key].append(draw())
-if story: out["story"]=scenes
+if story:
+    from story import pictures
+    out|={"story":scenes,"pictures":pictures(lang)}
 print(json.dumps(out))

@@ -1,0 +1,26 @@
+{
+ "card": "19-sonne",
+ "meow": [7.5],
+ "de": {
+  "title": "78 Karten. 78 Katzen. Aber eine fehlt!",
+  "about": "Auf jeder Tarotkarte ist eine Katze. Nur Taro fehlt. Das lässt er sich nicht gefallen. Deine Katze kommt auch auf die Karten, kostenlos auf",
+  "all": ["78 Karten. 78 Katzen."],
+  "missing": ["Aber eine fehlt …"],
+  "who": ["Und zwar"], "me": "ICH!",
+  "unfair": ["Die sind drauf.", "Sogar mit Helm!"], "why": ["(Warum DIE", "und nicht ich?!)"],
+  "made": ["Also habe ich mich", "selbst draufgemacht."], "coat": "schwarz", "eyes": "gelb", "name": "Taro",
+  "now": ["Jetzt bin ich", "auf ALLEN 78."],
+  "end": ["Das geht auch", "mit deiner Katze!"], "free": "Kostenlos, ohne Anmeldung"
+ },
+ "en": {
+  "title": "78 cards. 78 cats. But one is missing!",
+  "about": "There is a cat on every tarot card. Only Taro is missing. He won’t put up with that. Your cat can be on the cards too, free at",
+  "all": ["78 cards. 78 cats."],
+  "missing": ["But one is missing …"],
+  "who": ["It is"], "me": "ME!",
+  "unfair": ["They are on them.", "Even with a helmet!"], "why": ["(Why THEM", "and not me?!)"],
+  "made": ["So I put myself", "on the cards."], "coat": "black", "eyes": "yellow", "name": "Taro",
+  "now": ["Now I am", "on ALL 78."],
+  "end": ["You can do this", "with your cat!"], "free": "Free, no sign-up"
+ }
+}

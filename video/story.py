@@ -30,6 +30,22 @@ def tall(who,gap=78): return legs(0,0,gap=gap,**who)+''.join(rect(i*gap-26,-900,
 def person(who,x,y=440,gap=70,**k): return layer(lambda:tall(who,gap),x,y,**k)
 def hearts(x,y,at=0): return [layer(lambda i=i:heart(0,0,.8+.12*i),x+(i-1)*46,y-i%2*26,'bob',at+i*.3,pop=True,to=[0,-60],go=at+i*.3,dur=2.5) for i in range(3)]
 
+_pictures=set()
+def picture(name,width):
+    """Aufnahme aus dem Rundgang, zum Beispiel card-00-narr oder own-00-narr (mit Taro darauf). Vorher einmal: node video/tour/capture.js de"""
+    _pictures.add(name); height=width*CARD[1]/CARD[0]
+    return f'<use href="#{name}" transform="translate({-width/2} {-height/2}) scale({width/CARD[0]})"/>'
+CARD=(420,720)
+def pictures(lang):
+    """Alle verwendeten Aufnahmen, verkleinert"""
+    import base64,io
+    if not _pictures: return {}
+    from PIL import Image
+    out={}
+    for name in sorted(_pictures):
+        buffer=io.BytesIO(); image=Image.open(ink.ROOT/f'.cache/tour/{lang}/{name}.jpg').convert('RGB'); image.thumbnail((620,930)); image.save(buffer,'JPEG',quality=88); out[name]=base64.b64encode(buffer.getvalue()).decode()
+    return out
+
 def check():
     """Jeder Eintrag ab dem 3. Januar 2027 hat ein Kurzvideo in beiden Sprachen, das gezeichnet werden kann. Nennt, was fehlt."""
     import json
