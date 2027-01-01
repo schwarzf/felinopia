@@ -16,7 +16,7 @@ const wanted = args.find((arg) => arg.startsWith('--at='))?.slice('--at='.length
 const [number, ...languages] = args.filter((arg) => !arg.startsWith('--'));
 const folder = `video/${number}/`;
 const words = JSON.parse(read(`${folder}words.json`));
-// film.json nur, wenn ein Film anders ist als die Kurzvideos. page: eigene Filmseite, photos: capture.js fotografiert vorher die Website, music.py: eigene Musik statt music.mp3
+// film.json nur, wenn ein Film anders ist als die Kurzvideos. page: eigene Filmseite, photos: capture.js fotografiert vorher die Website
 const has = (file) => existsSync(new URL(folder + file, root));
 const { width: WIDTH, height: HEIGHT, seconds: SECONDS, name: NAME } = { width: 1080, height: 1920, seconds: 30, name: `taro-${number}`, ...(has('film.json') ? JSON.parse(read(`${folder}film.json`)) : {}) };
 
@@ -68,9 +68,7 @@ for (const lang of languages.length ? languages : Object.keys(words)) {
   }));
   if (wanted) { console.log(target); continue; }
   const file = `.cache/video/${NAME}-${lang}.mp4`;
-  const music = has('music.py') ? `.cache/video/${NAME}.wav` : `${folder}music.mp3`;
-  if (has('music.py')) execFileSync('python3', [`${folder}music.py`, music], { cwd: root });
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', `${frames}%05d.jpg`, '-i', pathOf(music), ...soundOf(JSON.parse(read(`${folder}sound.json`))), '-map', '0:v', '-map', '[out]',
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', `${frames}%05d.jpg`, '-i', pathOf(`${folder}music.mp3`), ...soundOf(JSON.parse(read(`${folder}sound.json`))), '-map', '0:v', '-map', '[out]',
     '-c:v', 'libx264', '-preset', 'fast', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-t', String(SECONDS), '-movflags', '+faststart', pathOf(file)]);
   rmSync(frames, { recursive: true });
   console.log(file);

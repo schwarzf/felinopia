@@ -95,7 +95,7 @@ Unter `/taros-tagebuch/` erscheint jeden Morgen gegen 6 Uhr ein Eintrag mit Comi
 
 Je Film ein Ordner: `words.json` (Wörter je Sprache), `sprites.py` (Zeichnungen aus `tools/ink.py`), `scenes.js` (Szenen und Bewegung), `sound.json` (Miauen und Rauschen) und `music.mp3`. Abspann mit Adresse, Schrift und Hilfen für Bewegungen stehen für alle in `film.html`. Film 1 gehört zum 31. Dezember, Film 2 zum 1. Januar, Film 3 zum 2. Januar. Unten und rechts bleibt Platz für die Knöpfe von YouTube.
 
-Der lange Rundgang durch die Website (`npm run video tour de`, gut drei Minuten, Querformat) liegt in `video/tour/`. `film.json` legt Größe und Länge fest, `capture.js` fotografiert vorher die gebaute Website, `music.py` rechnet die Musik aus. Für eine weitere Sprache genügen ihre Wörter in `words.json`. `--keep` nimmt die vorhandenen Aufnahmen.
+Der lange Rundgang durch die Website (`npm run video tour de en`, gut drei Minuten, Querformat) liegt in `video/tour/`. `film.json` legt Größe und Länge fest, `capture.js` fotografiert vorher die gebaute Website. Für eine weitere Sprache genügen ihre Wörter in `words.json`. `--keep` nimmt die vorhandenen Aufnahmen.
 
 ## Suchmaschinen
 
