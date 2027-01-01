@@ -1,13 +1,13 @@
 // Baut ein Kurzvideo zu Taros Tagebuch: npm run video 2 de en → .cache/video/taro-2-<Sprache>.mp4, 30 Sekunden, 1080 × 1920.
 //   npm run video 2 de -- --at=3,12,25   nur diese Sekunden als Einzelbilder, zum Ansehen
+//   npm run video tour de                der lange Rundgang durch die Website, --keep nimmt die vorhandenen Aufnahmen
 // Je Film ein Ordner: words.json (Wörter je Sprache), sprites.py (Zeichnungen), scenes.js (Bewegung), sound.json und music.mp3.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { launch } from '../tools/browser.js';
 
 const FPS = 30;
-const SECONDS = 30;
 const root = new URL('../', import.meta.url);
 const pathOf = (path) => fileURLToPath(new URL(path, root));
 const read = (path, encoding = 'utf8') => readFileSync(new URL(path, root), encoding);
@@ -16,6 +16,9 @@ const wanted = args.find((arg) => arg.startsWith('--at='))?.slice('--at='.length
 const [number, ...languages] = args.filter((arg) => !arg.startsWith('--'));
 const folder = `video/${number}/`;
 const words = JSON.parse(read(`${folder}words.json`));
+// film.json nur, wenn ein Film anders ist als die Kurzvideos. page: eigene Filmseite, photos: capture.js fotografiert vorher die Website, music.py: eigene Musik statt music.mp3
+const has = (file) => existsSync(new URL(folder + file, root));
+const { width: WIDTH, height: HEIGHT, seconds: SECONDS, name: NAME } = { width: 1080, height: 1920, seconds: 30, name: `taro-${number}`, ...(has('film.json') ? JSON.parse(read(`${folder}film.json`)) : {}) };
 
 // Miauen ([Karte, Sekunde, Lautstärke]) und Rauschen vor Sprüngen (Sekunde) über der Musik
 const soundOf = ({ meows, rushes }) => {
@@ -32,8 +35,15 @@ const soundOf = ({ meows, rushes }) => {
 const filmOf = (lang) => {
   const sprites = execFileSync('python3', ['video/draw.py', number, lang], { cwd: root, encoding: 'utf8', maxBuffer: 1e8 });
   const font = `data:font/woff2;base64,${read('src/assets/patrick-hand-latin-400-normal.woff2', 'base64')}`;
-  const parts = { 'FONT)': `${font})`, '=SPRITES': `=${sprites}`, '=WORDS': `=${JSON.stringify(words[lang])}`, SCENES_OF_FILM: read(`${folder}scenes.js`) };
-  return Object.entries(parts).reduce((film, [mark, content]) => film.replace(mark, () => content), read('video/film.html'));
+  const photos = {};
+  if (has('capture.js')) {
+    const shots = `.cache/${number}/${lang}/`;
+    if (!args.includes('--keep')) execFileSync(process.execPath, [`${folder}capture.js`, lang], { cwd: root });
+    for (const file of readdirSync(new URL(shots, root))) if (file.endsWith('.jpg')) photos[file.slice(0, -'.jpg'.length)] = `data:image/jpeg;base64,${read(shots + file, 'base64')}`;
+    photos.spots = JSON.parse(read(`${shots}spots.json`));
+  }
+  const parts = { '=PHOTOS': `=${JSON.stringify(photos)}`, 'FONT)': `${font})`, '=SPRITES': `=${sprites}`, '=WORDS': `=${JSON.stringify(words[lang])}`, SCENES_OF_FILM: read(`${folder}scenes.js`) };
+  return Object.entries(parts).reduce((film, [mark, content]) => film.replace(mark, () => content), read(has('film.html') ? `${folder}film.html` : 'video/film.html'));
 };
 
 const browser = await launch();
@@ -46,19 +56,21 @@ for (const lang of languages.length ? languages : Object.keys(words)) {
   const times = wanted ?? Array.from({ length: SECONDS * FPS }, (_, index) => index / FPS);
   const left = [...times.entries()];
   await Promise.all(Array.from({ length: 4 }, async () => {
-    const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+    const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT } });
     page.on('pageerror', (error) => { throw error; });
     await page.setContent(film);
-    await page.evaluate(() => document.fonts.load('50px Hand'));
+    await page.evaluate(() => Promise.all([document.fonts.load('50px Hand'), window.ready]));
     for (let next = left.shift(); next; next = left.shift()) {
       await page.evaluate((time) => window.at(time), next[1]);
-      await page.screenshot({ path: `${frames}${String(next[0]).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 93 });
+      await page.screenshot({ path: `${frames}${String(next[0]).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 93 });
     }
     await page.close();
   }));
   if (wanted) { console.log(target); continue; }
-  const file = `.cache/video/taro-${number}-${lang}.mp4`;
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', `${frames}%04d.jpg`, '-i', pathOf(`${folder}music.mp3`), ...soundOf(JSON.parse(read(`${folder}sound.json`))), '-map', '0:v', '-map', '[out]',
+  const file = `.cache/video/${NAME}-${lang}.mp4`;
+  const music = has('music.py') ? `.cache/video/${NAME}.wav` : `${folder}music.mp3`;
+  if (has('music.py')) execFileSync('python3', [`${folder}music.py`, music], { cwd: root });
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', `${frames}%05d.jpg`, '-i', pathOf(music), ...soundOf(JSON.parse(read(`${folder}sound.json`))), '-map', '0:v', '-map', '[out]',
     '-c:v', 'libx264', '-preset', 'fast', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-t', String(SECONDS), '-movflags', '+faststart', pathOf(file)]);
   rmSync(frames, { recursive: true });
   console.log(file);

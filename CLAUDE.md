@@ -33,6 +33,7 @@ Ausgegeben werden nur Fehler und je Schritt eine Zeile. In Cloud-Sitzungen finde
 | Kartentexten | `data/cards/<Sprache>.tsv`, Liebe, Beruf und Ja/Nein der großen Karten in `data/topics/` |
 | Taros Tagebuch (täglicher Eintrag) | alles zu einem Tag in `data/diary/<Tag>/`: `comic.py` und ein Text je Sprache. Vorrat `tools/stock.py`, Seiten `tools/diary.py`, Baukasten für Comics `tools/ink.py` |
 | Kurzvideo | je Film ein Ordner `video/<Nummer>/`, siehe `README.md` unter „Kurzvideo“. Für einen neuen den Ordner des letzten als Vorlage nehmen |
+| Langes Video, Rundgang durch die Website | `video/tour/`, `npm run video tour de` |
 | Impressum, Datenschutz | `data/legal/<Sprache>/` |
 | Aufbau der Seiten | `tools/pages.py`, Rahmen und Bausteine in `tools/layout.py`, dazu `quiz.py`, `memorial.py`, `app.py`, Fehlerseite in `missing.py` |
 | Verhalten im Browser | `src/assets/<Seite>.js`, Übersicht in `README.md` unter „Programm“ |
