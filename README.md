@@ -107,6 +107,8 @@ Je Film ein Ordner: `words.json` (Wörter je Sprache), `sprites.py` (Zeichnungen
 - Erste Szene: eine Frage oder Behauptung, die neugierig macht. Danach fünf kurze Szenen mit wenigen Wörtern, am Ende eine Pointe.
 - Auf YouTube erscheint Deutsch um 7:30 Uhr und Englisch um 19 Uhr desselben Tages.
 
+`video/meme/` ist ein Meme aus dem ersten Kurzvideo (`npm run video meme en`, 14 Sekunden, 4:5): weiße Zeile oben, Adresse nur klein am Rand, kein Abspann.
+
 `video/4/` ist die Kurzfassung des Rundgangs, mit denselben Dateien. `picture()` zeigt dort Karten, die `node video/tour/capture.js de` vorher fotografiert hat.
 
 Der lange Rundgang durch die Website (`npm run video tour de en`, gut drei Minuten, Querformat) liegt in `video/tour/`. `film.json` legt Größe und Länge fest, `capture.js` fotografiert vorher die gebaute Website. Für eine weitere Sprache genügen ihre Wörter in `words.json`. `--keep` nimmt die vorhandenen Aufnahmen.
