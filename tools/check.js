@@ -2,7 +2,7 @@
 //   npm run check              alles
 //   npm run check sound day    nur diese Themen, also tests/*/sound.test.js und tests/*/day.test.js
 //   npm run check -- --quick   ohne Browser
-// Auf GitHub: --browser nur Bau und Browsertests, --part=1/3 davon ein Drittel. BROWSER wählt chromium, webkit oder firefox.
+// Auf GitHub: --browser nur Bau und Browsertests, --part=1/4 davon ein Viertel. BROWSER wählt chromium, webkit oder firefox.
 import { spawn } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
@@ -36,8 +36,8 @@ if (topics.length && !unit.length && !browser.length) {
   process.exit(1);
 }
 const cores = availableParallelism();
-// Chromium wartet viel, deshalb laufen mehr Tests als Kerne. WebKit und Firefox malen langsamer und kämen damit ins Stocken.
-const atOnce = (process.env.BROWSER ?? 'chromium') === 'chromium' ? cores + 2 : Math.max(1, cores - 1);
+// Chromium wartet viel, deshalb laufen mehr Tests als Kerne. WebKit und Firefox malen langsamer und kämen damit ins Stocken. Die Hälfte der Kerne bleibt für die Browser selbst.
+const atOnce = (process.env.BROWSER ?? 'chromium') === 'chromium' ? cores + 2 : Math.max(1, Math.floor(cores / 2));
 const results = await run('Bau', 'python3', 'tools/build.py') && await Promise.all([
   onlyBrowser || run('ESLint', process.execPath, 'node_modules/eslint/bin/eslint.js', '--max-warnings=0', '--cache', '--cache-location=.cache/eslint', '.'),
   onlyBrowser || run('Tagebuch', 'python3', 'tools/stock.py'),
