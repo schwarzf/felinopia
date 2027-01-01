@@ -1,7 +1,8 @@
 {
  "de": {
   "start": ["Ich weiß etwas,", "was ihr nicht wisst."],
-  "mug": ["10 Uhr.", "Papas Lieblingstasse."],
+  "juggle": ["10 Uhr.", "Ben jongliert."],
+  "mug": ["Oh nein. Papas", "Lieblingstasse!"],
   "crash": "KLIRR!",
   "notme": ["(Ich war es NICHT.", "Das war Ben!)"],
   "ben": ["Ben hat Angst,", "dass ich petze."],
@@ -21,7 +22,8 @@
  },
  "en": {
   "start": ["I know something", "you don’t."],
-  "mug": ["10 o’clock.", "Dad’s favourite mug."],
+  "juggle": ["10 o’clock.", "Ben is juggling."],
+  "mug": ["Oh no. Dad’s", "favourite mug!"],
   "crash": "CRASH!",
   "notme": ["(It was NOT me.", "It was Ben!)"],
   "ben": ["Ben is scared", "I will tell."],
