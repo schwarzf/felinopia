@@ -1,7 +1,7 @@
 // Quiz „Welche Karte ist deine Katze?“
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MINKA, axeClean, calls, fakeShare, heading, home, open, opened, overflow, ownPicture, saveMinka, shareLink, switchTo } from './helpers.js';
+import { MINKA, axeClean, calls, choose, fakeShare, heading, home, open, opened, overflow, ownPicture, saveMinka, shareLink, switchTo } from './helpers.js';
 
 const step = (page) => page.locator('.ask:visible .day').innerText();
 const answer = async (page, digits) => { for (const digit of digits) await page.locator('.ask:visible button').nth(Number(digit)).click(); };
@@ -9,9 +9,9 @@ const answer = async (page, digits) => { for (const digit of digits) await page.
 test('Quiz: sechs Fragen führen zur passenden Karte mit der eigenen Katze', async (t) => {
   const { page, problems } = await open(t, '');
   await saveMinka(page);
-  await page.locator('.others a').first().click();
+  await choose(page, 'Quiz');
   await page.waitForURL('**/quiz/');
-  assert.equal(await page.locator('.menu [aria-current]').innerText(), 'Karte ziehen');
+  assert.equal(await page.locator('.menu [aria-current]').innerText(), 'Ziehen');
   assert.equal(await step(page), 'Frage 1 von 6');
   assert.equal(await page.locator('#back').isVisible(), false);
   await axeClean(page, 'Frage');

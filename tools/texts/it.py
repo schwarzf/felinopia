@@ -78,24 +78,30 @@ CARD=dict(
  alt='Carta dei tarocchi {}',
 )
 
-# Umschalter über den Karten: Name, dann Ordner und Beschriftung der drei Seiten
-MODES=(
- 'Stesa',
- (
-  ('it/','Una carta'),
-  ('it/tre-carte/','Tre carte'),
-  ('it/tu-e-il-tuo-gatto/','Tu e il gatto'),
- ),
+# Hauptmenü. Die Namen von Tagebuch und Album stehen bei DIARY und ALBUM.
+MENU=dict(
+ draw='Pesca',
+ cards='Carte',
+ cat='Il mio gatto',
 )
 
-# Weitere Seiten zum Ziehen, die nicht im Umschalter stehen: Ordner, Name und ein Satz dazu
-MORE=(
- 'Altre carte ancora',
- (
-  ('it/quiz/','Quale carta è il tuo gatto?','Sei domande, una risposta.'),
-  ('it/croce-celtica/','Croce celtica','Dieci carte per una grande domanda.'),
-  ('it/due-gatti/','Due gatti','Come vanno d’accordo?'),
-  ('it/carta-dell-anno/','Carta dell’anno','Una carta per tutto l’anno.'),
+# Auswahl auf allen Seiten zum Ziehen: Gruppen mit Ordner, Name und einem Satz dazu. Eine neue Seite braucht hier nur eine Zeile.
+CHOICE=dict(
+ label='Stesa:',
+ change='cambia',
+ h='Che cosa vuoi pescare?',
+ groups=(
+  ('Per te',(
+   ('it/','Carta del giorno','Una carta nuova ogni giorno.'),
+   ('it/tre-carte/','Tre carte','Passato, presente, futuro.'),
+   ('it/croce-celtica/','Croce celtica','Dieci carte per una grande domanda.'),
+   ('it/carta-dell-anno/','Carta dell’anno','Una carta per tutto l’anno.'),
+  )),
+  ('Con il tuo gatto',(
+   ('it/tu-e-il-tuo-gatto/','Tu e il tuo gatto','Che cosa vi unisce?'),
+   ('it/due-gatti/','Due gatti','Come vanno d’accordo?'),
+   ('it/quiz/','Quiz','Quale carta è il tuo gatto?'),
+  )),
  ),
 )
 

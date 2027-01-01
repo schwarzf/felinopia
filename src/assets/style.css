@@ -55,7 +55,7 @@ body {
 }
 header, main, footer { width: min(100% - 2.5rem, 62rem); margin-inline: auto; }
 header { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .5rem; padding-block: .75rem; }
-header a, .languages summary, button#theme, button#sound, .actions button, .actions a, #prompt button, .own a, #editor button, .answers button {
+header a, .languages summary, button#theme, .choice summary, button#sound, .actions button, .actions a, #prompt button, .own a, #editor button, .answers button {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
@@ -71,17 +71,20 @@ header a, .languages summary, button#theme, button#sound, .actions button, .acti
   cursor: pointer;
 }
 header { gap: .25rem; }
+.icon { flex: none; fill: none; stroke: currentcolor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+header .brand { margin-right: auto; padding-inline: 0; font-family: Federo, Georgia, serif; font-size: 1.4rem; text-decoration: none; }
 .menu { display: flex; margin-right: auto; }
-header .menu a { text-decoration: none; }
+header .menu a { gap: .4rem; padding-inline: .7rem; text-decoration: none; white-space: nowrap; }
 .languages { position: relative; }
-.languages summary { gap: .4rem; list-style: none; white-space: nowrap; }
-.languages summary::-webkit-details-marker { display: none; }
-.languages summary::after { content: ""; width: .4rem; height: .4rem; margin-top: -.2rem; border: solid; border-width: 0 2px 2px 0; rotate: 45deg; }
-.languages[open] summary::after { margin-top: .2rem; rotate: 225deg; }
-.languages div { position: absolute; z-index: 5; right: 0; min-width: 100%; padding: .3rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--ground); box-shadow: 0 .5rem 1.5rem #0004; }
+.languages summary::-webkit-details-marker, .choice summary::-webkit-details-marker { display: none; }
+.languages summary, .choice summary { list-style: none; }
+.languages summary { gap: .35rem; padding-inline: .5rem; text-decoration: none; }
+button#theme { flex: none; justify-content: center; width: 2.75rem; padding: 0; }
+#theme.dark .moon, #theme:not(.dark) .sun { display: none; }
+.languages div { position: absolute; z-index: 9; right: 0; min-width: 100%; padding: .3rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--ground); box-shadow: 0 .5rem 1.5rem #0004; }
 header .languages div a { display: flex; padding-inline: .9rem; font-size: 1rem; white-space: nowrap; text-decoration: none; }
 header .menu a[aria-current] { color: var(--accent); box-shadow: inset 0 -2px var(--accent); border-radius: 0; }
-header a:hover, .languages summary:hover, button#theme:hover, button#sound:hover, .more:hover { color: var(--accent); }
+header a:hover, .languages summary:hover, .choice summary:hover, button#theme:hover, button#sound:hover, .more:hover { color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 
 main { flex: 1; padding-block: 1rem 3rem; }
@@ -94,7 +97,22 @@ h1 { margin: 0; font-size: clamp(2.75rem, 9vw, 4.75rem); text-align: center; }
 .modes a:hover { color: var(--accent); }
 .modes [aria-current] { background: var(--ink); color: var(--ground); }
 .modes [aria-current]:hover { color: var(--ground); }
-.lead:has(+ .modes) { margin-bottom: 1.25rem; }
+.lead:has(+ .modes), .lead:has(+ .choice) { margin-bottom: 1.25rem; }
+/* Auswahl der Legung: am Computer ein Kasten unter dem Knopf, auf dem Handy eine Liste am unteren Rand */
+.choice { position: relative; max-width: 24rem; margin: 0 auto 2.25rem; }
+.choice summary { display: flex; justify-content: space-between; gap: .75rem; padding: .4rem 1.25rem; border: 1.5px solid var(--line); border-radius: 2rem; background: var(--chosen); font-size: 1.0625rem; font-weight: bold; text-decoration: none; }
+.choice summary small, .choice .change { color: var(--soft); font-size: 1rem; font-weight: normal; }
+.choice .change { flex: none; display: inline-flex; align-items: center; gap: .5rem; }
+.choice .change::after { content: ""; width: .45rem; height: .45rem; margin-top: -.25rem; border: solid; border-width: 0 2px 2px 0; rotate: 45deg; }
+.choice > div { position: absolute; z-index: 7; top: calc(100% + .5rem); left: 50%; translate: -50%; display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; width: min(40rem, 100vw - 2.5rem); padding: 1.25rem; border: 1.5px solid var(--line); border-radius: .8rem; background: var(--ground); box-shadow: 0 .5rem 2rem var(--shadow); }
+.choice h2 { grid-column: 1 / -1; margin: 0; font-size: 1.5rem; }
+.choice h3 { margin: .9rem 0 .2rem; color: var(--soft); font: bold .95rem Georgia, "Times New Roman", serif; }
+.choice ul { margin: 0; padding: 0; list-style: none; }
+.choice li + li { border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); }
+.choice li a { display: block; padding: .5rem .7rem; border-radius: .6rem; color: var(--ink); line-height: 1.3; text-decoration: none; }
+.choice li small { display: block; color: var(--soft); font-size: .95rem; }
+.choice li a:hover { color: var(--accent); }
+.choice li [aria-current], .choice li [aria-current]:hover, .choice li [aria-current] small { background: var(--ink); color: var(--ground); }
 .sound { min-height: 2.75rem; margin: 2.25rem 0 0; text-align: center; } /* Platz für den Knopf, der erst mit dem Programm erscheint */
 .sound + .own { margin-top: 1.25rem; }
 .sound button { color: var(--soft); }
@@ -234,13 +252,6 @@ main > .yearly { margin: 1.5rem 0 0; text-align: center; }
 .intro h2 { font-size: 1.6rem; }
 .intro a { color: inherit; text-decoration-color: var(--line); text-underline-offset: .2em; }
 .intro a:hover { color: var(--accent); }
-.others { max-width: 34rem; margin: 2.5rem auto 0; }
-.others h2 { font-size: 1.6rem; }
-.others ul { margin: .75rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-.others li { padding-block: .2rem .7rem; border-bottom: 1px solid var(--line); }
-.others a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); text-decoration-color: var(--line); text-underline-offset: .3em; }
-.others a:hover { color: var(--accent); }
-.others span { display: block; margin-top: -.35rem; color: var(--soft); font-size: 1rem; }
 .own h2 { font-size: 1.6rem; }
 .own p { margin: .4rem 0 1rem; line-height: 1.45; }
 
@@ -385,6 +396,24 @@ footer a:hover, .prose a:hover { color: var(--accent); }
 select { min-height: 2.75rem; padding: .4rem .9rem; border: 1.5px solid var(--line); border-radius: .5rem; background: var(--ground); color: var(--ink); font: 1.125rem/1.3 Georgia, "Times New Roman", serif; }
 .prose p, .prose ul, .prose ol, .prose address { margin-block: .75rem; }
 
+/* Handys und Tablets: Das Hauptmenü steht fest am unteren Rand, wie in einer App. */
+@media (max-width: 60rem) {
+  html { scroll-padding-bottom: 5rem; }
+  body { padding-bottom: calc(4.1rem + env(safe-area-inset-bottom)); }
+  .menu { position: fixed; z-index: 6; inset: auto 0 0; justify-content: center; margin: 0; padding: 0 clamp(0rem, 1vw, .5rem) env(safe-area-inset-bottom); border-top: 1px solid var(--line); background: var(--chosen); }
+  header .menu a { flex: 1 1 auto; flex-direction: column; justify-content: center; gap: .2rem; max-width: 9rem; min-height: 4rem; padding: .35rem clamp(.1rem, .8vw, .5rem); font-size: clamp(.7rem, 3.2vw, .875rem); }
+  header .menu a[aria-current] { box-shadow: inset 0 3px var(--accent); font-weight: bold; }
+}
+
+@media (max-width: 60rem) and (max-height: 34rem) { /* Handy quer: Zeichen neben dem Namen spart Höhe. */
+  body { padding-bottom: calc(3rem + env(safe-area-inset-bottom)); }
+  header .menu a { flex-direction: row; gap: .4rem; max-width: 12rem; min-height: 2.9rem; }
+}
+@media (max-width: 44rem), (max-height: 34rem) {
+  .choice > div { position: fixed; z-index: 8; inset: auto 0 0; translate: none; width: auto; max-height: 88svh; overflow-y: auto; padding: 1.1rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); border-width: 1.5px 0 0; border-radius: 1.2rem 1.2rem 0 0; }
+  .choice[open] summary::before { content: ""; position: fixed; z-index: 7; inset: 0; background: #0008; } /* Ein Tipp daneben schließt die Liste. */
+}
+
 @media (max-width: 44rem) {
   #deck, .trio { gap: .6rem; }
   .cross, .staff { gap: .4rem .5rem; }
@@ -393,15 +422,8 @@ select { min-height: 2.75rem; padding: .4rem .9rem; border: 1.5px solid var(--li
   #spread .many { grid-template-columns: minmax(0, 34rem); }
   .readings { grid-template-columns: minmax(0, 34rem); gap: 2rem; justify-content: center; }
   .readings section:nth-child(n) { grid-column: 1; }
-  /* Menü, Sprache und Umschalter passen auch auf schmale Handys in eine Zeile: Sprache als Kürzel, Umschalter als Zeichen. */
-  header { flex-wrap: nowrap; gap: 0; width: min(100% - 1.5rem, 62rem); }
-  header a, .languages summary, button#theme { padding-inline: clamp(.3rem, 2vw, .75rem); font-size: clamp(.9rem, 4.1vw, 1rem); white-space: nowrap; }
-  .languages summary { gap: .25rem; }
-  .languages summary span { display: none; }
-  .languages summary::before { content: attr(data-code); text-transform: uppercase; }
-  button#theme { flex: none; width: 2.25rem; padding: 0; justify-content: center; font-size: 0; }
-  button#theme::before { content: ""; width: 1.15rem; height: 1.15rem; border: 2px solid; border-radius: 50%; background: linear-gradient(90deg, currentcolor 50%, transparent 50%); }
-  .modes { margin-bottom: 1.5rem; }
+  .modes, .choice { margin-bottom: 1.5rem; }
+  .choice > div { display: block; }
   .modes a { padding-inline: clamp(.45rem, 2.6vw, 1.25rem); font-size: clamp(.85rem, 3.9vw, 1rem); }
   .lead { margin-bottom: 1.5rem; }
   .reading { grid-template-columns: minmax(0, 26rem); gap: 1.5rem; }

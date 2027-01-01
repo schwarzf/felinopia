@@ -48,6 +48,7 @@ Ausgegeben werden nur Fehler und je Schritt eine Zeile. In Cloud-Sitzungen finde
 - **Text ändern:** `npm run find "…"` zeigt die Stelle in allen Sprachen. In `tools/texts/` steht jeder Text in jeder Sprache in derselben Zeile, dort also mit `sed -n '54p' tools/texts/*.py` lesen und gezielt ändern. Danach `npm run check -- --quick`.
 - **Tagebucheintrag:** `npm run diary new`, die Vorlagen im neuen Ordner füllen (`???` muss überall weg), `npm run diary look`, `npm run check`. Stil, Figuren und offene Rätsel stehen in `README.md` unter „Taros Tagebuch“.
 - **Neue Seite:** Texte als Abschnitt in Großbuchstaben in allen `tools/texts/*.py`, Aufbau in `tools/pages.py`, Skript in `src/assets/`, Test nach dem Vorbild eines vorhandenen Themas. Bei `write` nur das eigene Skript nennen, was es über `window.X` nutzt, kommt von selbst dazu.
+- **Neue Legung oder neues Spiel:** zusätzlich eine Zeile unter `CHOICE` in allen `tools/texts/*.py`, dann steht die Seite in der Auswahl und gehört im Menü zu „Ziehen“. Auf die Seite selbst kommt `choose(lang,path)`. Zeichen des Menüs stehen in `tools/icons.py`.
 - **Neuer besonderer Tag:** Eintrag in `tools/occasions.py`, Spruch unter `occasions` in allen `tools/texts/*.py`.
 
 ## Regeln

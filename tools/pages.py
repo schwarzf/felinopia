@@ -2,7 +2,7 @@
 import html
 import app,diary,legal,memorial,missing,quiz
 from deck import TOPICS,cards,ids,art,slug,topics
-from layout import HOME_URL,KEYS,EARLY,SOUND,up,write,folder,folders,facedown,choice,modes,more,invite,share_button,sharing,own_panel,reading
+from layout import HOME_URL,KEYS,EARLY,SOUND,up,write,folder,folders,facedown,choice,choose,invite,share_button,sharing,own_panel,reading
 from texts import LANGS,LANGUAGE,T,HOME,CARD,SPREAD,YEAR,ALBUM,EDITOR,APP,MEMORIAL,LABELS
 
 # So soll Google die Website nennen. Das zählt nur auf der Startseite der Domain.
@@ -22,7 +22,7 @@ def home_page(lang):
     picks='\n'.join(f'''        {facedown(base,x['turn'].format(i))}''' for i in range(1,5))
     write(lang,{l:LANGUAGE[l]['home'] for l in LANGS},x['title'],x['about'],f'''{diary.teaser(lang)}    <h1>{x['h']}</h1>
     <p class="lead">{x['lead']}</p>
-    {modes(lang,path)}
+    {choose(lang,path)}
     <noscript><p>{x['noscript']}</p></noscript>
     {EARLY}
     <p id="prompt"><span>&nbsp;</span> <button class="today" type="button" hidden>{x['today']}</button></p>
@@ -45,7 +45,6 @@ def home_page(lang):
         </div>''')}
     <p class="yearly" data-text="{YEAR[lang]['hint']}" hidden><span></span> <a href="{YEAR[lang]['dir'].removeprefix(path)}/">{YEAR[lang]['link']}</a></p>
     {SOUND}
-{own_panel(base,lang)}{more(base,lang)}
 {intro(base,lang)}''',('home.js',),linked=SITE_NAME if not path else None)
 
 def trail(lang,key):
@@ -115,7 +114,7 @@ def spread_page(lang,number):
     panels='\n'.join(own_panel(base,lang,slot) for slot in ((0,1) if any(kind=='second' for kind,_,_ in x['spots']) else (0,)))
     write(lang,{l:SPREAD[l]['layouts'][number]['dir']+'/' for l in LANGS},f"{x['title']} | {T[lang]['site']}",x['about'],f'''    <h1>{x['h']}</h1>
     <p class="lead">{x['lead']}</p>
-    {modes(lang,path)}
+    {choose(lang,path)}
     <noscript><p>{s['noscript']}</p></noscript>
     {EARLY}
     <div id="spread">
@@ -129,7 +128,7 @@ def spread_page(lang,number):
       <p class="actions" hidden>{share_button(s['share'])} <button id="again" type="button">{s['again']}</button></p>{sharing(lang,base)}
     </div>
     {SOUND}
-{panels}{more(base,lang,path)}''',('spread.js',))
+{panels}''',('spread.js',))
 
 def year_page(lang):
     y,x=YEAR[lang],HOME[lang]; path=y['dir']+'/'; base=up(path); album_url=f"{base}{ALBUM[lang]['dir']}/"
@@ -137,6 +136,7 @@ def year_page(lang):
       {facedown(base,x['turn'].format(i))}''' for i in range(1,5))
     write(lang,folders(YEAR),f"{y['title']} | {T[lang]['site']}",y['about'],f'''    <h1>{y['h']}</h1>
     <p class="lead">{y['lead']}</p>
+    {choose(lang,path)}
     <noscript><p>{x['noscript']}</p></noscript>
     {EARLY}
     <p id="prompt">{y['prompt']}</p>
@@ -148,7 +148,7 @@ def year_page(lang):
         <h3>{y['question']}</h3>
         <p class="question"></p>''')}
     {SOUND}
-{own_panel(base,lang)}{more(base,lang,path)}''',('year.js',))
+{own_panel(base,lang)}''',('year.js',))
 
 def groups(lang,base,hidden=''):
     """Alle Karten nach Gruppen. Im Album sind sie versteckt, bis man sie hat."""

@@ -5,8 +5,7 @@ import { MINKA, drawFreely, heading, home, open, opened, ownPicture } from './he
 
 test('Eigene Katze: gestalten, ziehen, löschen', async (t) => {
   const { page, problems } = await open(t, '');
-  assert.equal(await page.locator('.own h2').innerText(), 'Deine Katze auf den Karten');
-  await page.click('.own a');
+  await page.locator('.menu a', { hasText: 'Meine Katze' }).click();
   await page.waitForURL('**/meine-katze/');
   await ownPicture(page, '#preview');
   assert.equal(await page.evaluate(() => localStorage.length), 0, 'ohne Eingabe wird nichts gespeichert');
@@ -18,13 +17,14 @@ test('Eigene Katze: gestalten, ziehen, löschen', async (t) => {
   assert.equal(await page.locator('[type=submit]').innerText(), 'Mit Minka ziehen');
   await page.click('[type=submit]');
   await page.waitForURL(home);
-  assert.equal(await page.locator('.own h2').innerText(), 'Minka spielt die Hauptrolle');
-  await ownPicture(page, '.own img');
-
   await drawFreely(page);
   assert.match(await heading(page), /^Minka als „.+“$/);
   assert.ok(page.url().endsWith(MINKA));
   await ownPicture(page, '.front');
+
+  await page.goto(`${home}drei-karten/`);
+  assert.equal(await page.locator('.own h2').innerText(), 'Minka spielt die Hauptrolle');
+  await ownPicture(page, '.own img');
 
   await page.goto(`${home}en/my-cat/`);
   assert.equal(await page.inputValue('#name'), 'Minka');

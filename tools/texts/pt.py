@@ -78,24 +78,30 @@ CARD=dict(
  alt='Carta de tarô {}',
 )
 
-# Umschalter über den Karten: Name, dann Ordner und Beschriftung der drei Seiten
-MODES=(
- 'Tiragem',
- (
-  ('pt/','Uma carta'),
-  ('pt/tres-cartas/','Três cartas'),
-  ('pt/voce-e-seu-gato/','Você e o gato'),
- ),
+# Hauptmenü. Die Namen von Tagebuch und Album stehen bei DIARY und ALBUM.
+MENU=dict(
+ draw='Tirar',
+ cards='Cartas',
+ cat='Meu gato',
 )
 
-# Weitere Seiten zum Ziehen, die nicht im Umschalter stehen: Ordner, Name und ein Satz dazu
-MORE=(
- 'Ainda mais cartas',
- (
-  ('pt/quiz/','Que carta é o seu gato?','Seis perguntas, uma resposta.'),
-  ('pt/cruz-celta/','Cruz Celta','Dez cartas para uma grande pergunta.'),
-  ('pt/dois-gatos/','Dois gatos','Como eles se dão?'),
-  ('pt/carta-do-ano/','Carta do ano','Uma carta para o ano inteiro.'),
+# Auswahl auf allen Seiten zum Ziehen: Gruppen mit Ordner, Name und einem Satz dazu. Eine neue Seite braucht hier nur eine Zeile.
+CHOICE=dict(
+ label='Tiragem:',
+ change='mudar',
+ h='O que você quer tirar?',
+ groups=(
+  ('Para você',(
+   ('pt/','Carta do dia','Uma carta nova a cada dia.'),
+   ('pt/tres-cartas/','Três cartas','Passado, presente, futuro.'),
+   ('pt/cruz-celta/','Cruz Celta','Dez cartas para uma grande pergunta.'),
+   ('pt/carta-do-ano/','Carta do ano','Uma carta para o ano inteiro.'),
+  )),
+  ('Com o seu gato',(
+   ('pt/voce-e-seu-gato/','Você e o seu gato','O que une vocês?'),
+   ('pt/dois-gatos/','Dois gatos','Como eles se dão?'),
+   ('pt/quiz/','Quiz','Que carta é o seu gato?'),
+  )),
  ),
 )
 

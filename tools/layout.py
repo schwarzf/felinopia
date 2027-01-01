@@ -3,9 +3,10 @@ import html,json,re
 from address import HOME_URL
 from colours import DARK,LIGHT
 from deck import SITE,cards,slug
+from icons import icon
 from legal import O as OPERATOR
 from scripts import ordered
-from texts import LANGS,LANGUAGE,T,MODES,MORE,CARD,SHARE,ALBUM,EDITOR,APP,DIARY
+from texts import LANGS,LANGUAGE,T,MENU,CHOICE,CARD,SHARE,ALBUM,EDITOR,APP,DIARY
 
 KEYS=(None,'staebe','kelche','schwerter','muenzen') # Reihenfolge der Gruppen in T, None steht für die großen Arkana
 def up(path): return '../'*path.count('/')
@@ -16,12 +17,12 @@ def treat(lang,base):
     return f'<p class="treat"><a href="{OPERATOR["kofi"]}" target="_blank" rel="noopener noreferrer"><img src="{base}assets/treat-cat.svg" alt="" width="224" height="222"><span>{text}</span></a></p>'
 
 def menu(lang,path):
-    """Hauptmenü. Markiert ist die Seite selbst oder der Bereich, zu dem sie gehört."""
-    t=T[lang]; home=LANGUAGE[lang]['home']; overview=t['dir']+'/'
-    drawing_pages=(*(page for page,_ in MODES[lang][1]),*(page for page,_,_ in MORE[lang][1]))
-    area=home if path in drawing_pages else overview if path.startswith(overview) else path
-    links=''.join(f'''<a href="{up(path)+target or './'}"{f' aria-current="{"page" if target==path else "true"}"' if target==area else ''}>{name}</a>'''
-        for target,name in ((home,t['draw']),(ALBUM[lang]['dir']+'/',ALBUM[lang]['nav']),(overview,t['h'])))
+    """Hauptmenü, auf Handys am unteren Rand (style.css). Markiert ist die Seite selbst oder der Bereich, zu dem sie gehört."""
+    t,m=T[lang],MENU[lang]; home,diary,overview=LANGUAGE[lang]['home'],DIARY[lang]['dir']+'/',t['dir']+'/'
+    choices=[target for _,pages in CHOICE[lang]['groups'] for target,_,_ in pages]
+    area=home if path in choices else next((start for start in (diary,overview) if path.startswith(start)),path)
+    links=''.join(f'''<a href="{up(path)+target or './'}"{f' aria-current="{"page" if target==path else "true"}"' if target==area else ''}>{icon(key)}<span>{name}</span></a>'''
+        for key,target,name in (('draw',home,m['draw']),('diary',diary,DIARY[lang]['h']),('cards',overview,m['cards']),('album',ALBUM[lang]['dir']+'/',ALBUM[lang]['nav']),('cat',EDITOR[lang]['dir']+'/',m['cat'])))
     return f'<nav class="menu" aria-label="{t["menu"]}">{links}</nav>'
 
 def folders(texts):
@@ -32,7 +33,7 @@ def languages(lang,paths):
     """Auswahl der Sprache. Sie klappt auch ohne JavaScript auf."""
     base,own=up(paths[lang]),LANGUAGE[lang]
     links=''.join(f'''<a href="{base+paths[l] or './'}" lang="{LANGUAGE[l]['tag']}" hreflang="{LANGUAGE[l]['tag']}">{LANGUAGE[l]['name']}</a>''' for l in LANGS if l!=lang)
-    return f'''<details class="languages"><summary aria-label="{T[lang]['language']}: {own['name']} ({lang.upper()})" data-code="{lang}"><span>{own['name']}</span></summary><div>{links}</div></details>'''
+    return f'''<details class="languages"><summary aria-label="{T[lang]['language']}: {lang.upper()} – {own['name']}">{icon('globe')}<span>{lang.upper()}</span></summary><div>{links}</div></details>'''
 
 def shorten(title,description):
     """Suchmaschinen zeigen etwa 60 Zeichen Titel und 160 Zeichen Beschreibung. Wird es länger, fällt der angehängte Name der Website weg und der letzte Satz."""
@@ -47,7 +48,6 @@ def write(lang,paths,title,description,main,scripts=(),data='',preview='katzenta
     """Schreibt eine Seite mit gemeinsamem Kopf und Fuß. paths nennt ihre Adresse je Sprache: Sie endet mit /, die deutsche Startseite ist leer. scripts nennt nur das eigene Skript der Seite, was es braucht, findet scripts.py. foot ersetzt den Satz und das Trinkgeld im Fuß. counted: Besuche zählen (stats.js). linked: strukturierte Daten für Suchmaschinen (schema.org)."""
     title,description=shorten(title,description)
     t,own,path=T[lang],LANGUAGE[lang],paths[lang]; base=up(path)
-    diary=f'<a href="{base}{DIARY[lang]["dir"]}/">{DIARY[lang]["h"]}</a> ' if foot is None else ''
     foot=f'<p>{t["foot"]}</p>{treat(lang,base)}' if foot is None else foot
     alternates=''.join(f'  <link rel="alternate" hreflang="{tag}" href="{HOME_URL}{paths[l]}">\n' for tag,l in (*((LANGUAGE[l]['tag'],l) for l in LANGS),('x-default','en')))
     wanted=[{'deck.js':f'deck-{lang}.js','labels.js':f'labels-{lang}.js'}.get(s,s) for s in ordered(('page.js',*(('own.js',) if 'class="own"' in main else ()),*scripts,*(('stats.js',) if counted else ())))]
@@ -83,14 +83,15 @@ def write(lang,paths,title,description,main,scripts=(),data='',preview='katzenta
 {scripts}</head>
 <body data-base="{base}"{data}>
   <header>
+    <a class="brand" href="{base+own['home'] or './'}">Felinopia</a>
     {menu(lang,path)}
     {languages(lang,paths)}
-    <button id="theme" type="button" hidden></button>
+    <button id="theme" type="button" hidden>{icon('moon')}{icon('sun')}</button>
   </header>
   <main>
 {main}
   </main>
-  <footer>{foot}<p>{diary}<a href="{base}{own['legal'][0]}/">{t['imprint']}</a> <a href="{base}{own['legal'][1]}/">{t['privacy']}</a></p></footer>
+  <footer>{foot}<p><a href="{base}{own['legal'][0]}/">{t['imprint']}</a> <a href="{base}{own['legal'][1]}/">{t['privacy']}</a></p></footer>
 </body>
 </html>
 ''',encoding='utf-8')
@@ -108,22 +109,22 @@ def choice(lang,key,options):
             <label><input type="radio" name="{key}" value="{v}"><span>{label}</span></label>''' for v,label in e[options].items())+'''
           </div>
         </fieldset>'''
-def modes(lang,path):
-    """Umschalter zwischen Startseite und Legungen, path ist die Seite, auf der er steht"""
-    label,pages=MODES[lang]
-    links=''.join(f'<a href="{up(path)+target or "./"}"{' aria-current="page"' if target==path else ''}>{html.escape(name)}</a>' for target,name in pages)
-    return f'<nav class="modes" aria-label="{label}">{links}</nav>'
-def more(base,lang,path=''):
-    """Verweis auf weitere Seiten zum Ziehen, ohne die Seite selbst"""
-    heading,pages=MORE[lang]
-    items=''.join(f'''
-        <li><a href="{base}{target}">{name}</a> <span>{line}</span></li>''' for target,name,line in pages if target!=path)
-    return f'''
-    <section class="others">
-      <h2>{heading}</h2>
-      <ul>{items}
-      </ul>
-    </section>'''
+def choose(lang,path):
+    """Auswahl aller Legungen und Spiele. Sie klappt auch ohne JavaScript auf, path ist die Seite, auf der sie steht."""
+    c=CHOICE[lang]; current=next(name for _,pages in c['groups'] for target,name,_ in pages if target==path)
+    groups=''.join(f'''
+        <section>
+          <h3>{heading}</h3>
+          <ul>'''+''.join(f'''
+            <li><a href="{up(path)+target or './'}"{' aria-current="page"' if target==path else ''}>{html.escape(name)} <small>{line}</small></a></li>''' for target,name,line in pages)+'''
+          </ul>
+        </section>''' for heading,pages in c['groups'])
+    return f'''<details class="choice">
+      <summary><span><small>{c['label']}</small> {html.escape(current)}</span> <span class="change">{c['change']}</span></summary>
+      <div>
+        <h2>{c['h']}</h2>{groups}
+      </div>
+    </details>'''
 # Merkt sich Karten, die jemand antippt, bevor das Programm geladen ist (siehe draw.js).
 EARLY="""<script>var early=[];function keepEarly(e){var p=e.target.closest('.pick');if(p&&early.indexOf(p)<0)early.push(p)}addEventListener('click',keepEarly)</script>"""
 SOUND='<p class="sound"><button id="sound" type="button" hidden></button></p>'

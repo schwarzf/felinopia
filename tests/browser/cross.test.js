@@ -1,7 +1,7 @@
 // Keltisches Kreuz: zehn Karten.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { IDS, MINKA, axeClean, fakeShare, home, open, overflow, saveMinka, turned, switchTo } from './helpers.js';
+import { IDS, MINKA, axeClean, choose, fakeShare, home, open, overflow, saveMinka, turned, switchTo } from './helpers.js';
 
 const CROSS = 'keltisches-kreuz/';
 const TEN = `#${IDS.slice(0, 10).join()}`;
@@ -11,10 +11,10 @@ const overlap = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.le
 test('Keltisches Kreuz: zehn Karten in beliebiger Reihenfolge umdrehen und lesen', async (t) => {
   const { page, problems } = await open(t, '');
   await saveMinka(page);
-  await page.locator('.others a', { hasText: 'Keltisches Kreuz' }).click();
+  await choose(page, 'Keltisches Kreuz');
   await page.waitForURL(`**/${CROSS}`);
   assert.equal(await page.locator('.pick').count(), 10);
-  assert.equal(await page.locator('.menu [aria-current]').innerText(), 'Karte ziehen');
+  assert.equal(await page.locator('.menu [aria-current]').innerText(), 'Ziehen');
   await axeClean(page, 'verdeckt');
   // Auch die untere Karte in der Mitte ist noch zu treffen.
   const [first] = await boxes(page);

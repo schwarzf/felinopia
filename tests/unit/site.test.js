@@ -169,29 +169,21 @@ test('In jeder Sprache steht nur diese Sprache', () => {
   }
 });
 
-test('Startseite und Legungen verweisen aufeinander', () => {
-  for (const group of LANGS.map((lang) => ['', 'drei-karten/', 'du-und-deine-katze/'].map((page) => inLanguage(page, lang)))) {
-    for (const page of group) {
-      const [modes] = /<nav class="modes".*?<\/nav>/s.exec(html[page]);
-      const links = [...modes.matchAll(/<a href="([^"]+)"( aria-current="page")?>/g)].map(([, target, current]) => [new URL(target, HOME + page).href.slice(HOME.length), Boolean(current)]);
-      assert.deepEqual(links, group.map((target) => [target, target === page]), page);
-    }
+const DRAWING = ['', 'drei-karten/', 'keltisches-kreuz/', 'jahreskarte/', 'du-und-deine-katze/', 'zwei-katzen/', 'quiz/'];
+test('Jede Seite zum Ziehen bietet alle Legungen an und nennt ihre eigene', () => {
+  for (const page of pages) {
+    const group = DRAWING.map((one) => inLanguage(one, language(page)));
+    const [choice] = /<details class="choice">.*?<\/details>/s.exec(html[page]) ?? [];
+    assert.equal(Boolean(choice), group.includes(page), page);
+    if (!choice) continue;
+    const links = [...choice.matchAll(/<a href="([^"]+)"( aria-current="page")?>(.+?) <small>/g)].map(([, target, current, name]) => ({ target: new URL(target, HOME + page).href.slice(HOME.length), current: Boolean(current), name }));
+    assert.deepEqual(links.map(({ target, current }) => [target, current]), group.map((target) => [target, target === page]), page);
+    assert.ok(/<summary>.*<\/summary>/.exec(choice)[0].includes(`</small> ${links.find(({ current }) => current).name}</span>`), page);
   }
 });
 
 test('Die Legung für Mensch und Katze verweist bei Krankheit an die Tierarztpraxis', () => {
   for (const page of ['du-und-deine-katze/', 'zwei-katzen/'].flatMap(everywhere)) assert.match(html[page], /Tierarztpraxis|\bvet\b|vétérinaire|veterin[aá]ri/, page);
-});
-
-test('Startseite und alle Seiten zum Ziehen verweisen auf die weiteren Seiten, nur nicht auf sich selbst', () => {
-  const drawing = pages.filter((page) => html[page].includes('class="others"'));
-  assert.ok(['', 'drei-karten/', 'keltisches-kreuz/', 'zwei-katzen/', 'jahreskarte/', 'quiz/'].flatMap(everywhere).every((page) => drawing.includes(page)));
-  for (const page of drawing) {
-    const [list] = /<section class="others">.*?<\/section>/s.exec(html[page]);
-    const targets = [...list.matchAll(/href="([^"]+)"/g)].map(([, target]) => new URL(target, HOME + page).href.slice(HOME.length));
-    assert.ok(targets.length >= 2 && !targets.includes(page), page);
-    assert.ok(targets.every((target) => pages.includes(target) && language(target) === language(page)), page);
-  }
 });
 
 test('Die Datenschutzerklärung nennt jeden Eintrag im Browserspeicher', () => {
@@ -263,13 +255,13 @@ test('Die Übersicht führt zu jeder Kartenseite', () => {
 });
 
 test('Jede Seite zeigt dasselbe Menü und markiert den passenden Bereich', () => {
-  const sections = Object.fromEntries(LANGS.map((lang) => [lang, ['', 'album/', 'karten/'].map((page) => inLanguage(page, lang))]));
+  const sections = Object.fromEntries(LANGS.map((lang) => [lang, ['', 'taros-tagebuch/', 'karten/', 'album/', 'meine-katze/'].map((page) => inLanguage(page, lang))]));
   const areaOf = (page) => {
-    const [draw, album, cards] = sections[language(page)];
-    if (page === album) return album;
+    const [draw, diary, cards, album, cat] = sections[language(page)];
+    if (page === album || page === cat) return page;
     if (page.startsWith(cards)) return cards;
-    if (isDiary(page)) return null;
-    return html[page].includes('class="modes"') || ['jahreskarte/', 'quiz/'].includes(inLanguage(page, 'de')) ? draw : null;
+    if (isDiary(page)) return diary;
+    return html[page].includes('class="choice"') ? draw : null;
   };
   for (const page of pages) {
     const [menu] = /<nav class="menu".*?<\/nav>/s.exec(html[page]) ?? assert.fail(`${page}: kein Menü`);
@@ -312,8 +304,7 @@ test('Jede Seite verlinkt Trinkgeld, Impressum und Datenschutz und ist für Such
     const footer = html[page].slice(html[page].indexOf('<footer>'));
     const targets = [...footer.matchAll(/href="([^"]+)"/g)].map(([, target]) => new URL(target, HOME + page).href.replace(HOME, ''));
     const tip = page === inLanguage('erinnerung/', language(page)) ? [] : [KOFI]; // Wer trauert, soll nicht um Geld gebeten werden.
-    const diary = tip.length ? [inLanguage('taros-tagebuch/', language(page))] : [];
-    assert.deepEqual(targets, [...tip, ...diary, ...['impressum/', 'datenschutz/'].map((legal) => inLanguage(legal, language(page)))], page);
+    assert.deepEqual(targets, [...tip, ...['impressum/', 'datenschutz/'].map((legal) => inLanguage(legal, language(page)))], page);
     assert.equal(html[page].includes(KOFI), tip.length > 0, page);
     assert.equal(footer.includes('treat-cat.svg'), tip.length > 0, page);
     assert.doesNotMatch(html[page], /noindex/, page);

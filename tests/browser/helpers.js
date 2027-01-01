@@ -168,3 +168,9 @@ export async function openAt(t, time, path = '', options = {}) {
 export const IDS = readFileSync(new URL('../../data/cards/de.tsv', import.meta.url), 'utf8').trim().split('\n').slice(1).map((line) => line.split('\t')[0]);
 const dayAfter = (start, days) => new Date(Date.parse(`${start}T12:00Z`) + days * 864e5).toISOString().slice(0, 10);
 export const collect = (page, ids, start = '2027-01-05') => page.evaluate((entries) => localStorage.setItem('katzentarot-album', JSON.stringify(entries)), ids.map((id, i) => ({ date: dayAfter(start, i), id })));
+
+// Öffnet die Auswahl der Legung und tippt einen Eintrag an.
+export async function choose(page, name) {
+  await page.click('.choice summary');
+  await page.locator('.choice a', { hasText: name }).click();
+}

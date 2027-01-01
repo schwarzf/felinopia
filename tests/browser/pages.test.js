@@ -29,7 +29,10 @@ for (const lang of LANGS) {
 test('Hell und dunkel: Die Wahl bleibt auf anderen Seiten erhalten', async (t) => {
   const { page } = await open(t, '', { colorScheme: 'light' });
   assert.equal(await page.evaluate(() => localStorage.length), 0);
+  assert.equal(await page.locator('#theme').getAttribute('aria-label'), 'Dunkler Modus');
   await page.click('#theme');
+  assert.equal(await page.locator('#theme').getAttribute('aria-label'), 'Heller Modus');
+  assert.deepEqual([await page.locator('#theme .sun').isVisible(), await page.locator('#theme .moon').isVisible()], [true, false]);
   await page.goto(`${home}en/cards/`);
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark');
 });

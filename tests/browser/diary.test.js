@@ -20,7 +20,7 @@ test('Von der Startseite führt der Weg zum neuesten Eintrag, zu seiner Karte un
   const card = await page.locator('.drawn strong').innerText();
   await page.locator('.drawn a').click();
   await page.waitForFunction((name) => document.querySelector('h1')?.innerText === name, card);
-  await page.locator('footer a', { hasText: 'Taros Tagebuch' }).click();
+  await page.locator('.menu a', { hasText: 'Taros Tagebuch' }).click();
   await page.locator('.entries').waitFor();
   assert.ok((await page.locator('.entries a').first().innerText()).includes(title));
   assert.deepEqual(problems, []);

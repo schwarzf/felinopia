@@ -78,24 +78,30 @@ CARD=dict(
  alt='Carte de tarot {}',
 )
 
-# Umschalter über den Karten: Name, dann Ordner und Beschriftung der drei Seiten
-MODES=(
- 'Tirage',
- (
-  ('fr/','Une carte'),
-  ('fr/trois-cartes/','Trois cartes'),
-  ('fr/toi-et-ton-chat/','Toi et le chat'),
- ),
+# Hauptmenü. Die Namen von Tagebuch und Album stehen bei DIARY und ALBUM.
+MENU=dict(
+ draw='Tirer',
+ cards='Cartes',
+ cat='Mon chat',
 )
 
-# Weitere Seiten zum Ziehen, die nicht im Umschalter stehen: Ordner, Name und ein Satz dazu
-MORE=(
- 'Encore plus de cartes',
- (
-  ('fr/quiz/','Quelle carte est ton chat ?','Six questions, une réponse.'),
-  ('fr/croix-celtique/','Croix celtique','Dix cartes pour une grande question.'),
-  ('fr/deux-chats/','Deux chats','S’entendent-ils bien ?'),
-  ('fr/carte-de-l-annee/','Carte de l’année','Une carte pour toute l’année.'),
+# Auswahl auf allen Seiten zum Ziehen: Gruppen mit Ordner, Name und einem Satz dazu. Eine neue Seite braucht hier nur eine Zeile.
+CHOICE=dict(
+ label='Tirage :',
+ change='changer',
+ h='Que veux-tu tirer ?',
+ groups=(
+  ('Pour toi',(
+   ('fr/','Carte du jour','Une carte, chaque jour une nouvelle.'),
+   ('fr/trois-cartes/','Trois cartes','Passé, présent, avenir.'),
+   ('fr/croix-celtique/','Croix celtique','Dix cartes pour une grande question.'),
+   ('fr/carte-de-l-annee/','Carte de l’année','Une carte pour toute l’année.'),
+  )),
+  ('Avec ton chat',(
+   ('fr/toi-et-ton-chat/','Toi et ton chat','Qu’est-ce qui vous lie ?'),
+   ('fr/deux-chats/','Deux chats','S’entendent-ils bien ?'),
+   ('fr/quiz/','Quiz','Quelle carte est ton chat ?'),
+  )),
  ),
 )
 

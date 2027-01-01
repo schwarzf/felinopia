@@ -78,24 +78,30 @@ CARD=dict(
  alt='Tarot card {}',
 )
 
-# Umschalter über den Karten: Name, dann Ordner und Beschriftung der drei Seiten
-MODES=(
- 'Spread',
- (
-  ('en/','One card'),
-  ('en/three-cards/','Three cards'),
-  ('en/you-and-your-cat/','You & cat'),
- ),
+# Hauptmenü. Die Namen von Tagebuch und Album stehen bei DIARY und ALBUM.
+MENU=dict(
+ draw='Draw',
+ cards='Cards',
+ cat='My cat',
 )
 
-# Weitere Seiten zum Ziehen, die nicht im Umschalter stehen: Ordner, Name und ein Satz dazu
-MORE=(
- 'More cards',
- (
-  ('en/quiz/','Which card is your cat?','Six questions, one answer.'),
-  ('en/celtic-cross/','Celtic Cross','Ten cards for a big question.'),
-  ('en/two-cats/','Two cats','How do the two get along?'),
-  ('en/year-card/','Card of the year','One card for the whole year.'),
+# Auswahl auf allen Seiten zum Ziehen: Gruppen mit Ordner, Name und einem Satz dazu. Eine neue Seite braucht hier nur eine Zeile.
+CHOICE=dict(
+ label='Spread:',
+ change='change',
+ h='What would you like to draw?',
+ groups=(
+  ('For you',(
+   ('en/','Card of the day','One card, new every day.'),
+   ('en/three-cards/','Three cards','Past, present, future.'),
+   ('en/celtic-cross/','Celtic Cross','Ten cards for a big question.'),
+   ('en/year-card/','Card of the year','One card for the whole year.'),
+  )),
+  ('With your cat',(
+   ('en/you-and-your-cat/','You & your cat','What connects you?'),
+   ('en/two-cats/','Two cats','How do the two get along?'),
+   ('en/quiz/','Quiz','Which card is your cat?'),
+  )),
  ),
 )
 

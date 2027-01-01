@@ -78,24 +78,30 @@ CARD=dict(
  alt='Tarotkarte {}',
 )
 
-# Umschalter über den Karten: Name, dann Ordner und Beschriftung der drei Seiten
-MODES=(
- 'Legung',
- (
-  ('','Eine Karte'),
-  ('drei-karten/','Drei Karten'),
-  ('du-und-deine-katze/','Du & Katze'),
- ),
+# Hauptmenü. Die Namen von Tagebuch und Album stehen bei DIARY und ALBUM.
+MENU=dict(
+ draw='Ziehen',
+ cards='Karten',
+ cat='Meine Katze',
 )
 
-# Weitere Seiten zum Ziehen, die nicht im Umschalter stehen: Ordner, Name und ein Satz dazu
-MORE=(
- 'Noch mehr Karten',
- (
-  ('quiz/','Welche Karte ist deine Katze?','Sechs Fragen, eine Antwort.'),
-  ('keltisches-kreuz/','Keltisches Kreuz','Zehn Karten für eine große Frage.'),
-  ('zwei-katzen/','Zwei Katzen','Wie kommen die beiden miteinander aus?'),
-  ('jahreskarte/','Jahreskarte','Eine Karte für das ganze Jahr.'),
+# Auswahl auf allen Seiten zum Ziehen: Gruppen mit Ordner, Name und einem Satz dazu. Eine neue Seite braucht hier nur eine Zeile.
+CHOICE=dict(
+ label='Legung:',
+ change='ändern',
+ h='Was möchtest du ziehen?',
+ groups=(
+  ('Für dich',(
+   ('','Karte des Tages','Eine Karte, jeden Tag neu.'),
+   ('drei-karten/','Drei Karten','Vergangenheit, Gegenwart, Zukunft.'),
+   ('keltisches-kreuz/','Keltisches Kreuz','Zehn Karten für eine große Frage.'),
+   ('jahreskarte/','Jahreskarte','Eine Karte für das ganze Jahr.'),
+  )),
+  ('Mit deiner Katze',(
+   ('du-und-deine-katze/','Du & deine Katze','Was verbindet euch?'),
+   ('zwei-katzen/','Zwei Katzen','Wie kommen die beiden miteinander aus?'),
+   ('quiz/','Quiz','Welche Karte ist deine Katze?'),
+  )),
  ),
 )
 

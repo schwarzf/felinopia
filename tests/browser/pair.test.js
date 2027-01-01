@@ -1,7 +1,7 @@
 // Legung „Du und deine Katze“.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FIELD, MINKA, axeClean, calls, fakeShare, headings, home, names, open, overflow, saveMinka, shareLink, switchTo, textOf, turnThree, turned } from './helpers.js';
+import { FIELD, MINKA, axeClean, calls, choose, fakeShare, headings, home, names, open, overflow, saveMinka, shareLink, switchTo, textOf, turnThree, turned } from './helpers.js';
 
 const PAIR = 'du-und-deine-katze/';
 const TRIO = '#19-sonne,kelche-01,staebe-02';
@@ -9,7 +9,7 @@ const TRIO = '#19-sonne,kelche-01,staebe-02';
 test('Du und deine Katze: Die eigene Katze steht auf ihrem Platz, nicht auf deinem', async (t) => {
   const { page, problems } = await open(t, '');
   await saveMinka(page);
-  await page.click('.modes a:nth-of-type(3)');
+  await choose(page, 'Du & deine Katze');
   await page.waitForURL(`**/${PAIR}`);
   assert.deepEqual(await names(page), ['Du', 'Minka', 'Ihr beide']);
   assert.equal(await page.locator('.pick').nth(1).getAttribute('aria-label'), 'Minka: Karte umdrehen');
@@ -100,8 +100,8 @@ for (const [width, height] of [[320, 568], [390, 844], [820, 1180]]) {
       await page.goto(home + path + (path ? TRIO : ''));
       if (path) await turned(page, 3);
       assert.ok(await overflow(page) <= 0, `${path}: kein seitliches Scrollen`);
-      const rows = await page.locator('.modes a').evaluateAll((links) => [new Set(links.map((link) => link.getBoundingClientRect().y)).size, Math.max(...links.map((link) => link.clientHeight))]);
-      assert.ok(rows[0] === 1 && rows[1] < 60, `${path}: Umschalter in einer Zeile, ${rows}`);
+      const tall = await page.locator('.choice summary').evaluate((one) => one.clientHeight);
+      assert.ok(tall < 60, `${path}: Auswahl in einer Zeile, ${tall}`);
       const heights = await page.locator('.spot-name').evaluateAll((all) => all.map((name) => name.clientHeight));
       assert.ok(heights.every((one) => one < 40), `${path}: Platznamen einzeilig`);
     }

@@ -1,7 +1,7 @@
 """Quiz „Welche Karte ist deine Katze?“: Fragen, Ergebnisse und Seite."""
 import html
 from deck import ids
-from layout import folders,more,own_panel,reading,SOUND,up,write
+from layout import choose,folders,own_panel,reading,SOUND,up,write
 from texts import T,QUIZ
 
 # Je Karte die passende Antwort (0 bis 3) auf jede der sechs Fragen. „Der Tod“ ist absichtlich nicht dabei.
@@ -28,6 +28,7 @@ def page(lang):
         <p class="verdict" data-id="{key}" data-answers="{ANSWERS[key]}" hidden>{text}</p>''' for key,text in q['results'].items())
     write(lang,folders(QUIZ),f"{q['title']} | {T[lang]['site']}",q['about'],f'''    <h1>{q['h']}</h1>
     <p class="lead">{q['lead']}</p>
+    {choose(lang,path)}
     <noscript><p>{q['noscript']}</p></noscript>
     <div id="quiz" data-mine="{html.escape(q['mine'])}">{questions}
       <p class="actions" hidden><button id="back" type="button">{q['back']}</button></p>
@@ -35,4 +36,4 @@ def page(lang):
 {reading(lang,base,f'''<button id="again" type="button" data-again="{q['again']}" data-yours="{q['yours']}">{q['again']}</button>''',
       day=f'''<p class="day">{q['day']}</p>''',result=results,more=f'''<p><a class="more" href="../">{q['more']}</a></p>''')}
     {SOUND}
-{own_panel(base,lang)}{more(base,lang,path)}''',('quiz.js',))
+{own_panel(base,lang)}''',('quiz.js',))

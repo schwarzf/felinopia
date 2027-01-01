@@ -29,7 +29,10 @@ window.Page = (() => {
   const metas = document.querySelectorAll('meta[name=theme-color]');
   const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : systemDark.matches);
   const labelTheme = () => {
-    themeButton.textContent = isDark() ? LABELS.toLight : LABELS.toDark;
+    const label = isDark() ? LABELS.toLight : LABELS.toDark;
+    themeButton.setAttribute('aria-label', label);
+    themeButton.title = label;
+    themeButton.classList.toggle('dark', isDark()); // Mond oder Sonne (style.css)
     // Die Leiste des Browsers richtet sich sonst nur nach dem Gerät.
     if (root.dataset.theme) for (const meta of metas) meta.content = getComputedStyle(root).getPropertyValue('--ground').trim();
   };
@@ -85,13 +88,15 @@ window.Page = (() => {
     for (const { link, url } of translations) link.href = url + hash;
   };
 
-  // Die Sprachauswahl schließt sich, wenn man woanders hintippt oder Escape drückt.
-  addEventListener('click', ({ target }) => { if (!languages.contains(target)) languages.open = false; });
-  languages.addEventListener('keydown', ({ key }) => {
-    if (key !== 'Escape' || !languages.open) return;
-    languages.open = false;
-    languages.querySelector('summary').focus();
-  });
+  // Die Auswahl von Sprache und Legung schließt sich, wenn man woanders hintippt oder Escape drückt.
+  for (const list of document.querySelectorAll('.languages, .choice')) {
+    addEventListener('click', ({ target }) => { if (!list.contains(target)) list.open = false; });
+    addEventListener('keydown', ({ key }) => {
+      if (key !== 'Escape' || !list.open) return;
+      list.open = false;
+      list.querySelector('summary').focus();
+    });
+  }
 
   // Als App auf dem Startbildschirm geöffnet? Safari meldet das auf iPhone und iPad auf eigene Art.
   const isApp = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;

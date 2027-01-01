@@ -60,7 +60,7 @@ test('Das Album zeigt nur gesammelte Karten, die fehlenden verrät es nicht', as
   await page.clock.setFixedTime(new Date('2027-01-28T08:00:00+01:00'));
   await page.reload();
   assert.equal(await page.locator('#album .start').isVisible(), true, 'die Karte für heute wartet');
-  await page.locator('.menu a', { hasText: 'Alle Karten' }).click();
+  await page.locator('.menu a', { hasText: 'Karten' }).click();
   await page.waitForURL('**/karten/');
   assert.equal(await shown(page).count(), 78, 'zum Nachschlagen bleiben alle da');
   assert.deepEqual(problems, []);

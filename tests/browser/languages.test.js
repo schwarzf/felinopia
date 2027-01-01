@@ -58,7 +58,7 @@ for (const lang of LANGS) {
     const weekday = new Intl.DateTimeFormat(TAG[lang], { weekday: 'long' }).format(new Date('2027-02-03T12:00Z'));
     assert.ok((await eyebrow(page).innerText()).includes(weekday));
     assert.ok((await page.locator('main').innerText()).includes(LABELS.home.newCard.replace('{n}', 4).replace('{total}', 78)));
-    await page.locator('.menu a').nth(1).click();
+    await page.locator('.menu a').nth(3).click();
     await page.waitForSelector('#diary summary');
     const months = await page.locator('#diary summary').allInnerTexts();
     assert.equal(months.length, 2);

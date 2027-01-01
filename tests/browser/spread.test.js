@@ -1,13 +1,13 @@
 // Drei Karten ziehen.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MINKA, calls, fakeShare, heading, home, open, shareLink, turned, switchTo } from './helpers.js';
+import { MINKA, calls, choose, fakeShare, heading, home, open, shareLink, turned, switchTo } from './helpers.js';
 
 const TRIO = '#19-sonne,kelche-01,staebe-02';
 
 test('Drei Karten: umdrehen, lesen, teilen, neu mischen', async (t) => {
   const { page, problems } = await open(t, '');
-  await page.click('.modes a:nth-of-type(2)');
+  await choose(page, 'Drei Karten');
   await page.waitForURL('**/drei-karten/');
   const picks = page.locator('.pick');
   assert.equal(await picks.count(), 3);
