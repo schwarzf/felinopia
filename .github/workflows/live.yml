@@ -1,0 +1,41 @@
+name: Echte Website prüfen
+
+# Geht felinopia.com in allen gängigen Browsern durch, siehe tools/live.js. Startet nur von Hand.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  visit:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Chrome, browser: chromium, path: /usr/bin/google-chrome }
+          - { name: Edge, browser: chromium, path: /usr/bin/microsoft-edge }
+          - { name: Safari-Technik, browser: webkit }
+          - { name: Firefox, browser: firefox }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/browser
+        with:
+          browser: ${{ matrix.browser }}
+        timeout-minutes: 18
+      - run: |
+          if [ -n "$CHOSEN" ]; then export BROWSER_PATH="$CHOSEN"; fi
+          node tools/live.js
+        env:
+          BROWSER: ${{ matrix.browser }}
+          CHOSEN: ${{ matrix.path }}
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: bilder-${{ matrix.name }}
+          path: .cache/live/
+          include-hidden-files: true
+          retention-days: 7
