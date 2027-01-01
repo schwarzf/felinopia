@@ -280,6 +280,7 @@ EDITOR={
  'title': 'Ton chat en carte de tarot : Tarot des chats',
  'h': 'Ton chat dans le tarot',
  'lead': 'Compose ton chat. Il jouera ensuite le rôle principal sur les cartes.',
+ 'about': 'Crée ton propre chat : pelage, motif, couleur des yeux et nom. Il joue ensuite le rôle principal sur les 78 cartes de tarot. Gratuit, sans inscription.',
  'which': 'Quel chat ?',
  'first': 'Premier chat',
  'second': 'Deuxième chat',

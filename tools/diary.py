@@ -8,7 +8,7 @@ import comics,ink,stock
 from address import HOME_URL
 from deck import SITE,ROOT,cards,slug
 from ink import WIDTH,HEIGHT,PAPER
-from layout import folder,folders,up,write
+from layout import NAME,folder,folders,trail,up,write
 from stock import due
 from texts import LANGS,LANGUAGE,T,DIARY
 
@@ -50,7 +50,7 @@ def body(lang,day,base):
 def entry_page(lang,day,older,newer):
     d,e,here=DIARY[lang],entries[lang][day],path(lang,day); base=up(here); key=comics.COMICS[day].CARD; title=html.escape(e['title'],quote=False)
     link=lambda other,rel:f'<a href="{base}{path(lang,other)}" rel="{rel}">{html.escape(entries[lang][other]["title"],quote=False)}</a>' if other else '<span></span>'
-    linked={'@type':'BlogPosting','headline':e['title'],'description':e['about'],'datePublished':day,'inLanguage':lang,'url':HOME_URL+here,'image':f'{HOME_URL}assets/previews/{lang}/taro-{day}.jpg','author':{'@type':'Organization','name':'Felinopia','url':HOME_URL},'isPartOf':{'@type':'Blog','name':d['h'],'url':HOME_URL+d['dir']+'/'}}
+    linked={'@type':'BlogPosting','headline':e['title'],'description':e['about'],'datePublished':day,'inLanguage':lang,'url':HOME_URL+here,'image':f'{HOME_URL}assets/previews/{lang}/taro-{day}.jpg','author':{'@type':'Organization','name':NAME,'url':HOME_URL},'isPartOf':{'@type':'Blog','name':d['h'],'url':HOME_URL+d['dir']+'/'}}
     write(lang,{l:path(l,day) for l in LANGS},f"{title} | {d['h']}",html.escape(e['about']),f'''    <article class="diary">
       <p class="place"><a href="../">{d['h']}</a> · <time datetime="{day}">{date(lang,day)}</time></p>
       <h1>{title}</h1>{body(lang,day,base)}
@@ -61,7 +61,7 @@ def entry_page(lang,day,older,newer):
       {link(older,'prev')}
       <a href="../">{d['all']}</a>
       {link(newer,'next')}
-    </nav>''',preview=f'taro-{day}',linked=linked)
+    </nav>''',preview=f'taro-{day}',linked=(linked,trail((T[lang]['site'],LANGUAGE[lang]['home']),(d['h'],d['dir']+'/'),(e['title'],here))))
 
 def overview_page(lang,shown):
     d=DIARY[lang]; here=d['dir']+'/'; base=up(here); items=''
@@ -72,7 +72,7 @@ def overview_page(lang,shown):
     write(lang,folders(DIARY),d['title'],d['about'],f'''    <h1>{d['h']}</h1>
     <p class="lead">{d['lead']}</p>
     <ol class="entries" reversed>{items}
-    </ol>''',linked={'@type':'Blog','name':d['h'],'description':d['about'],'url':HOME_URL+here,'inLanguage':lang})
+    </ol>''',linked=({'@type':'Blog','name':d['h'],'description':d['about'],'url':HOME_URL+here,'inLanguage':lang},))
 
 TARO='assets/diary/taro.svg'
 def portrait():

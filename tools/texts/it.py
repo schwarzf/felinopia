@@ -280,6 +280,7 @@ EDITOR={
  'title': 'Il tuo gatto come carta dei tarocchi: Tarocchi dei gatti',
  'h': 'Il tuo gatto nei tarocchi',
  'lead': 'Componi il tuo gatto. Poi sarà il protagonista delle carte.',
+ 'about': 'Crea il tuo gatto con pelo, disegno, colore degli occhi e nome. Poi sarà il protagonista di tutte le 78 carte dei tarocchi. Gratis, senza registrazione.',
  'which': 'Quale gatto?',
  'first': 'Primo gatto',
  'second': 'Secondo gatto',

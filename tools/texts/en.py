@@ -280,6 +280,7 @@ EDITOR={
  'title': 'Your cat as a tarot card: Cat Tarot',
  'h': 'Your cat in the tarot',
  'lead': 'Put your cat together. It will then play the leading role on the cards.',
+ 'about': 'Design your own cat with coat, pattern, eye colour and name. It then plays the leading role on all 78 tarot cards. Free, no sign-up.',
  'which': 'Which cat?',
  'first': 'First cat',
  'second': 'Second cat',

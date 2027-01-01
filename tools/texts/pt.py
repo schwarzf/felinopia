@@ -280,6 +280,7 @@ EDITOR={
  'title': 'Seu gato como carta de tarô: Tarô dos gatos',
  'h': 'Seu gato no tarô',
  'lead': 'Monte o seu gato. Depois disso, ele será o protagonista das cartas.',
+ 'about': 'Crie o seu próprio gato com pelagem, padrão, cor dos olhos e nome. Depois ele é o protagonista das 78 cartas de tarô. Grátis, sem cadastro.',
  'which': 'Qual gato?',
  'first': 'Primeiro gato',
  'second': 'Segundo gato',

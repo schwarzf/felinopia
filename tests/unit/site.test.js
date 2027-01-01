@@ -57,8 +57,11 @@ test('Jede Seite nennt ihre eigene Adresse als die richtige', () => {
 
 test('Suchmaschinen erfahren den Namen der Website und den Weg zu jeder Karte', () => {
   const linked = (page) => [...html[page].matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(([, json]) => JSON.parse(json));
-  const [name] = linked('');
-  assert.deepEqual([name['@type'], name.name, name.url], ['WebSite', 'Katzentarot', HOME]);
+  const [name, publisher] = linked('');
+  assert.deepEqual([name['@type'], name.name, name.url], ['WebSite', 'Felinopia', HOME]);
+  assert.deepEqual([publisher['@type'], publisher.sameAs], ['Organization', ['https://www.youtube.com/@felinopia']]);
+  assert.ok(read(publisher.logo.replace(HOME, '')).length > 0, 'das Logo gibt es');
+  for (const page of pages) assert.match(html[page], /og:site_name" content="Felinopia"/, page);
   for (const overview of everywhere('karten/')) {for (const page of pages.filter((one) => one.startsWith(overview) && one !== overview)) {
     const [trail] = linked(page);
     assert.equal(trail['@type'], 'BreadcrumbList', page);

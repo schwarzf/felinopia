@@ -2,11 +2,12 @@
 import html
 import app,diary,legal,memorial,missing,quiz
 from deck import TOPICS,cards,ids,art,slug,topics
-from layout import HOME_URL,KEYS,EARLY,SOUND,up,write,folder,folders,facedown,choice,choose,invite,share_button,sharing,own_panel,reading
+from layout import NAME,trail,HOME_URL,KEYS,EARLY,SOUND,up,write,folder,folders,facedown,choice,choose,invite,share_button,sharing,own_panel,reading
 from texts import LANGS,LANGUAGE,T,HOME,CARD,SPREAD,YEAR,ALBUM,EDITOR,APP,MEMORIAL,LABELS
 
 # So soll Google die Website nennen. Das zählt nur auf der Startseite der Domain.
-SITE_NAME={'@type':'WebSite','name':T['de']['site'],'alternateName':['Felinopia',*(T[l]['site'] for l in LANGS if l!='de')],'url':HOME_URL}
+SITE_NAME={'@type':'WebSite','name':NAME,'alternateName':[T[l]['site'] for l in LANGS],'url':HOME_URL}
+PUBLISHER={'@type':'Organization','name':NAME,'url':HOME_URL,'logo':HOME_URL+'assets/icons/app-512.png','sameAs':['https://www.youtube.com/@felinopia']}
 
 def intro(base,lang):
     """Kurzer Text über das Tarot, auch für alle, die über eine Suche kommen"""
@@ -45,12 +46,10 @@ def home_page(lang):
         </div>''')}
     <p class="yearly" data-text="{YEAR[lang]['hint']}" hidden><span></span> <a href="{YEAR[lang]['dir'].removeprefix(path)}/">{YEAR[lang]['link']}</a></p>
     {SOUND}
-{intro(base,lang)}''',('home.js',),linked=SITE_NAME if not path else None)
+{intro(base,lang)}''',('home.js',),linked=() if path else (SITE_NAME,PUBLISHER))
 
-def trail(lang,key):
-    """Weg zur Karte: Startseite, Übersicht, Karte. Suchmaschinen zeigen ihn statt der Adresse."""
-    steps=((T[lang]['site'],LANGUAGE[lang]['home']),(T[lang]['h'],T[lang]['dir']+'/'),(cards[lang][key]['name'],folder(key,lang)))
-    return {'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':n,'name':name,'item':HOME_URL+path} for n,(name,path) in enumerate(steps,1)]}
+def way(lang,key):
+    return trail((T[lang]['site'],LANGUAGE[lang]['home']),(T[lang]['h'],T[lang]['dir']+'/'),(cards[lang][key]['name'],folder(key,lang)))
 
 def card_page(i,lang):
     key,t,c=ids[i],T[lang],CARD[lang]; path=folder(key,lang); base=up(path)
@@ -79,7 +78,7 @@ def card_page(i,lang):
       <a href="../{slug(before)}/" rel="prev">{html.escape(before)}</a>
       <a href="../">{c['all']}</a>
       <a href="../{slug(after)}/" rel="next">{html.escape(after)}</a>
-    </nav>''',('card.js',),preview=key,linked=trail(lang,key))
+    </nav>''',('card.js',),preview=key,linked=(way(lang,key),))
 
 # Art eines Platzes: welche eigene Katze dort steht, ob er ihren Namen trägt und welcher Text zur Karte passt
 SPOTS={'own':(' data-owner="0"','detail'),'you':('','detail'),'cat':(' data-owner="0" data-named','cat'),'second':(' data-owner="1" data-named','cat'),'both':('','both')}
@@ -243,7 +242,7 @@ def editor_page(lang):
           </div>
         </fieldset>'''
     data=''.join(f' data-{k}="{html.escape(e[k])}"' for k in ('draw','draw-named','draw-both','cleared','blocked','failed'))
-    write(lang,folders(EDITOR),e['title'],e['lead'],f'''    <h1>{e['h']}</h1>
+    write(lang,folders(EDITOR),e['title'],e['about'],f'''    <h1>{e['h']}</h1>
     <p class="lead">{e['lead']}</p>
     <noscript><p>{e['noscript']}</p><style>.studio, .which {{ display: none !important; }}</style></noscript>
     <nav class="modes which" id="which" aria-label="{e['which']}" hidden><a href="#1">{e['first']}</a><a href="#2">{e['second']}</a></nav>

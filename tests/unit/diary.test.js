@@ -69,8 +69,9 @@ for (const [index, dir] of DIRS.entries()) { test(`${LANGS[index]}: Jeder Eintra
     const words = article.replace(/<figure>.*?<\/figure>/gs, ' ').replace(/<[^<>]+>/g, ' ').trim().split(/\s+/).length;
     assert.ok(words >= 150 && words <= 340, `${page}: ${words} Wörter`);
     cards.add(/class="drawn"><a href="([^"]+)"/.exec(html)[1]);
-    const linked = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(html)[1]);
+    const [linked, trail] = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(([, json]) => JSON.parse(json));
     assert.deepEqual([linked['@type'], linked.datePublished, linked.url], ['BlogPosting', dayOf(page), HOME + page]);
+    assert.equal(trail.itemListElement.at(-1).item, HOME + page);
   }
   assert.equal(cards.size, days.length, 'jede Karte nur einmal');
 }); }

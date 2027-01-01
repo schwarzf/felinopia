@@ -280,6 +280,7 @@ EDITOR={
  'title': 'Deine Katze als Tarotkarte: Katzentarot',
  'h': 'Deine Katze im Tarot',
  'lead': 'Stell deine Katze zusammen. Danach spielt sie auf den Karten die Hauptrolle.',
+ 'about': 'Gestalte deine eigene Katze mit Fell, Muster, Augenfarbe und Namen. Danach spielt sie auf allen 78 Tarotkarten die Hauptrolle. Kostenlos, ohne Anmeldung.',
  'which': 'Welche Katze?',
  'first': 'Erste Katze',
  'second': 'Zweite Katze',

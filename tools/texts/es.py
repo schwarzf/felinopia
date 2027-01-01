@@ -280,6 +280,7 @@ EDITOR={
  'title': 'Tu gato como carta del tarot: Tarot de gatos',
  'h': 'Tu gato en el tarot',
  'lead': 'Diseña a tu gato. Después será el protagonista de las cartas.',
+ 'about': 'Diseña a tu propio gato con pelaje, dibujo, color de ojos y nombre. Después será el protagonista de las 78 cartas del tarot. Gratis, sin registro.',
  'which': '¿Qué gato?',
  'first': 'Primer gato',
  'second': 'Segundo gato',

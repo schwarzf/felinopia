@@ -8,6 +8,7 @@ from legal import O as OPERATOR
 from scripts import ordered
 from texts import LANGS,LANGUAGE,T,MENU,CHOICE,CARD,SHARE,ALBUM,EDITOR,APP,DIARY
 
+NAME='Felinopia' # So heißt die Website in Suchergebnissen und Vorschauen.
 KEYS=(None,'staebe','kelche','schwerter','muenzen') # Reihenfolge der Gruppen in T, None steht für die großen Arkana
 def up(path): return '../'*path.count('/')
 
@@ -62,15 +63,15 @@ ARRIVAL="""<script>(()=>{
   location.replace(target+location.search+location.hash);
 })()</script>""".replace('HOMES',json.dumps({l:LANGUAGE[l]['home'] for l in LANGS}))
 
-def write(lang,paths,title,description,main,scripts=(),data='',preview='katzentarot',foot=None,counted=True,linked=None):
-    """Schreibt eine Seite mit gemeinsamem Kopf und Fuß. paths nennt ihre Adresse je Sprache: Sie endet mit /, die deutsche Startseite ist leer. scripts nennt nur das eigene Skript der Seite, was es braucht, findet scripts.py. foot ersetzt den Satz und das Trinkgeld im Fuß. counted: Besuche zählen (stats.js). linked: strukturierte Daten für Suchmaschinen (schema.org)."""
+def write(lang,paths,title,description,main,scripts=(),data='',preview='katzentarot',foot=None,counted=True,linked=()):
+    """Schreibt eine Seite mit gemeinsamem Kopf und Fuß. paths nennt ihre Adresse je Sprache: Sie endet mit /, die deutsche Startseite ist leer. scripts nennt nur das eigene Skript der Seite, was es braucht, findet scripts.py. foot ersetzt den Satz und das Trinkgeld im Fuß. counted: Besuche zählen (stats.js). linked: Liste strukturierter Daten für Suchmaschinen (schema.org)."""
     title,description=shorten(title,description)
     t,own,path=T[lang],LANGUAGE[lang],paths[lang]; base=up(path)
     foot=f'<p>{t["foot"]}</p>{treat(lang,base)}' if foot is None else foot
     alternates=''.join(f'  <link rel="alternate" hreflang="{tag}" href="{HOME_URL}{paths[l]}">\n' for tag,l in (*((LANGUAGE[l]['tag'],l) for l in LANGS),('x-default','en')))
     wanted=[{'deck.js':f'deck-{lang}.js','labels.js':f'labels-{lang}.js'}.get(s,s) for s in ordered(('page.js',*(('own.js',) if 'class="own"' in main else ()),*scripts,*(('stats.js',) if counted else ())))]
     scripts=''.join(f'  <script src="{base}assets/{s}" defer></script>\n' for s in wanted)
-    linked='' if linked is None else '  <script type="application/ld+json">'+json.dumps({'@context':'https://schema.org',**linked},ensure_ascii=False).replace('<','\\u003c')+'</script>\n'
+    linked=''.join('  <script type="application/ld+json">'+json.dumps({'@context':'https://schema.org',**one},ensure_ascii=False).replace('<','\\u003c')+'</script>\n' for one in linked)
     out=SITE/path; out.mkdir(parents=True,exist_ok=True)
     (out/'index.html').write_text(f'''<!doctype html>
 <html lang="{own['tag']}">
@@ -84,7 +85,7 @@ def write(lang,paths,title,description,main,scripts=(),data='',preview='katzenta
   <meta property="og:title" content="{title.split(' | ')[0]}">
   <meta property="og:description" content="{description}">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="{t['site']}">
+  <meta property="og:site_name" content="{NAME}">
   <meta property="og:locale" content="{own['locale']}">
   <meta property="og:url" content="{HOME_URL}{path}">
   <meta property="og:image" content="{HOME_URL}assets/previews/{lang}/{preview}.jpg">
@@ -115,6 +116,9 @@ def write(lang,paths,title,description,main,scripts=(),data='',preview='katzenta
 </html>
 ''',encoding='utf-8')
 
+def trail(*steps):
+    """Weg zu einer Seite aus Name und Adresse jeder Stufe. Suchmaschinen zeigen ihn statt der Adresse."""
+    return {'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':n,'name':name,'item':HOME_URL+path} for n,(name,path) in enumerate(steps,1)]}
 def folder(key,lang): return f"{T[lang]['dir']}/{slug(cards[lang][key]['name'])}/" # Seite einer Karte
 def facedown(base,label): return f'<button class="pick" type="button" aria-label="{label}"><img src="{base}cards/back.svg" alt="" width="700" height="1200"></button>'
 def open_card(base): return f'<div class="card"><img class="front" alt="" width="700" height="1200"><img class="back" src="{base}cards/back.svg" alt="" width="700" height="1200"></div>'
