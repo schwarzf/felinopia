@@ -25,3 +25,15 @@ test('Von der Startseite führt der Weg zum neuesten Eintrag, zu seiner Karte un
   assert.ok((await page.locator('.entries a').first().innerText()).includes(title));
   assert.deepEqual(problems, []);
 });
+
+test('In der Übersicht steht der Text auf dem Handy über dem Bild, sonst daneben', async (t) => {
+  const { page } = await open(t, 'taros-tagebuch/');
+  for (const [width, above] of [[320, true], [390, true], [480, true], [820, false], [1280, false]]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const entry of await page.locator('.entries a').all()) {
+      const [text, image] = await entry.evaluate((one) => ['span', 'img'].map((part) => one.querySelector(part).getBoundingClientRect().toJSON()));
+      assert.equal(text.bottom <= image.top, above, `${width} px`);
+      assert.equal(image.right <= text.left, !above, `${width} px`);
+    }
+  }
+});

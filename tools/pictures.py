@@ -17,7 +17,8 @@ def cards():
         for lang in LANGS: save(f'cards/{lang}/{key}.svg',card(num,texts_of[lang][key]['name'],picture,top))
     save('cards/back.svg',rueckseite())
     save('cards/back-gold.svg',rueckseite('#c8963c',field='#e9c97c',pattern='#d9ae5a',line='#4a2f12',cat=('#fff6dc','#eeb49c','#7fae72','#fffdf8')))
-    for key,(_,back) in occasions.OCCASIONS.items(): save(f'cards/back-{key}.svg',back())
+    for key,(_,back) in occasions.OCCASIONS.items():
+        if back: save(f'cards/back-{key}.svg',back())
     save('assets/favicon.svg',face_icon())
 
 # Karten, auf denen eine junge Katze im Ganzen kleiner sein darf, weil sie nichts hält oder trägt

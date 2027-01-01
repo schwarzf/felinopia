@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { dataOf, root, run } from '../site.js';
 
-const { days: DAYS } = dataOf('de').LABELS.occasions;
+const { days: DAYS, backs: BACKS } = dataOf('de').LABELS.occasions;
 const { of } = run(['labels-de.js', 'occasions.js']).Occasions;
 const key = (year, month, day, hour = 12) => of(new Date(year, month - 1, day, hour))?.key ?? null;
 
@@ -35,11 +35,12 @@ test('Neujahr, Weltkatzentag und Halloween haben jedes Jahr ihren Tag', () => {
   assert.equal(key(2027, 11, 1), null);
 });
 
-test('Jeder Anlass hat einen Spruch und eine Rückseite', () => {
+test('Jeder Anlass hat einen Spruch und außer Neujahr eine Rückseite', () => {
   for (const [month, day] of [...Object.keys(DAYS).map((date) => date.split('-').map(Number)), [1, 22]]) {
     const { key: name, text } = of(new Date(2027, month - 1, day, 14));
     assert.ok(text.length > 20 && text.length < 110, text);
-    assert.ok(existsSync(new URL(`site/cards/back-${name}.svg`, root)), name);
+    assert.equal(existsSync(new URL(`site/cards/back-${name}.svg`, root)), name !== 'newyear', name);
+    assert.equal(BACKS.includes(name), name !== 'newyear', name);
   }
   const moons = new Set(MOONS.map((moon) => of(new Date(moon)).text));
   assert.equal(moons.size, 3, 'die Sprüche zum Vollmond wechseln sich ab');

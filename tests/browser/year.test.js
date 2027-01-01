@@ -8,18 +8,19 @@ const backs = (page) => page.locator('.pick img, img.back').evaluateAll((images)
 const lead = (page) => page.locator('.lead').innerText();
 const at = (page, time) => page.clock.setFixedTime(new Date(time));
 
-test('An besonderen Tagen hat die Katze einen eigenen Spruch und die Karten eine andere Rückseite', async (t) => {
+test('An besonderen Tagen hat die Katze einen eigenen Spruch und die Karten meist eine andere Rückseite', async (t) => {
   const { page, problems } = await openAt(t, '2027-01-05T10:00:00+01:00');
   assert.match(await lead(page), /^Jeden Tag wartet eine neue Botschaft/);
   assert.deepEqual(await backs(page), ['back.svg']);
-  for (const [time, words, back] of [['2028-01-01T00:05:00+01:00', /^Frohes neues Jahr!/, 'newyear'], ['2027-08-08T10:00:00+02:00', /Weltkatzentag/, 'catday'], ['2027-10-31T23:50:00+01:00', /Halloween/, 'halloween'],
+  for (const [time, words, back] of [['2028-01-01T00:05:00+01:00', /^Frohes neues Jahr!/, ''], ['2027-08-08T10:00:00+02:00', /Weltkatzentag/, 'catday'], ['2027-10-31T23:50:00+01:00', /Halloween/, 'halloween'],
     ['2027-02-21T10:00:00+01:00', /Vollmond/, 'fullmoon']]) {
+    const file = back ? `back-${back}.svg` : 'back.svg'; // An Neujahr bleibt es bei der gewöhnlichen Rückseite.
     await at(page, time);
     await page.goto(home);
     assert.match(await lead(page), words);
-    assert.deepEqual(await backs(page), [`back-${back}.svg`]);
+    assert.deepEqual(await backs(page), [file]);
     await page.goto(`${home}drei-karten/`);
-    assert.deepEqual(await backs(page), [`back-${back}.svg`]);
+    assert.deepEqual(await backs(page), [file]);
     await page.goto(`${home}en/`);
     assert.doesNotMatch(await lead(page), /^A new card/);
   }
@@ -38,7 +39,6 @@ test('Bleibt die Seite über Nacht offen, kommt der besondere Tag trotzdem', asy
   await page.evaluate(() => dispatchEvent(new Event('focus')));
   await page.waitForSelector('#deck:not([hidden])');
   assert.match(await lead(page), /^Frohes neues Jahr!/);
-  assert.deepEqual(await backs(page), ['back-newyear.svg']);
 });
 
 test('Die Jahreskarte zieht man einmal, sie bleibt das ganze Jahr', async (t) => {

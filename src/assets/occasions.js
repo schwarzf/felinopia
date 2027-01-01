@@ -1,8 +1,8 @@
 'use strict';
 
-// Besondere Tage (tools/occasions.py): Jeder hat einen eigenen Spruch und eine eigene Kartenrückseite (cards/back-<Anlass>.svg).
+// Besondere Tage (tools/occasions.py): Jeder hat einen eigenen Spruch, die meisten auch eine eigene Kartenrückseite (cards/back-<Anlass>.svg).
 window.Occasions = (() => {
-  const LABELS = window.LABELS.occasions; // days und texts, aus tools/occasions.py und tools/texts/
+  const LABELS = window.LABELS.occasions; // days, backs und texts, aus tools/occasions.py und tools/texts/
 
   // Zeitpunkt des Vollmonds Nummer k, gezählt ab Januar 2000. Größte Glieder nach Jean Meeus, Astronomical Algorithms, Kapitel 49.
   // Bis 2076 mit einer Astronomie-Bibliothek verglichen: höchstens vier Minuten daneben.
@@ -32,5 +32,8 @@ window.Occasions = (() => {
     return k === undefined ? null : { key: 'fullmoon', text: LABELS.texts.fullmoon[k % LABELS.texts.fullmoon.length] };
   };
 
-  return { of };
+  // Anlass, wenn er eine eigene Rückseite hat
+  const backOf = (now) => LABELS.backs.find((key) => key === of(now)?.key);
+
+  return { of, backOf };
 })();

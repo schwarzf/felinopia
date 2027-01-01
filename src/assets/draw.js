@@ -46,7 +46,7 @@ window.Draw = (() => {
   // Rückseite: an besonderen Tagen die des Anlasses, sonst auf Wunsch die goldene
   const backUrl = () => {
     const gold = window.Rewards.isGold() ? 'gold' : '';
-    const kind = window.Occasions.of(new Date())?.key ?? gold;
+    const kind = window.Occasions.backOf(new Date()) ?? gold;
     return `${base}cards/back${kind && `-${kind}`}.svg`;
   };
   const turnBacks = () => { for (const image of document.querySelectorAll('.pick img, img.back')) image.src = backUrl(); };

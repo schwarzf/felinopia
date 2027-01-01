@@ -302,7 +302,11 @@ input.link { margin-top: .75rem; font-size: 1rem; }
 .entries time { color: var(--soft); font-size: 1rem; }
 .entries strong { font-size: 1.3rem; line-height: 1.25; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .2em; }
 .entries a:hover strong { color: var(--accent); }
-@media (max-width: 26rem) { .entries a { grid-template-columns: minmax(0, 1fr); gap: .6rem; } }
+@media (max-width: 34rem) { /* Handy: erst der Text, dann das Bild */
+  .entries a { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .entries img { order: 1; }
+  .entries li + li { margin-top: 2.5rem; }
+}
 @media (max-width: 40rem) { .diary + .pages { grid-template-columns: minmax(0, 1fr); } .diary + .pages a:last-child { justify-self: start; text-align: left; } .diary + .pages span { display: none; } }
 /* Hinweis ganz oben auf der Startseite, immer in den Farben der Comics */
 .diary-new { display: flex; align-items: center; gap: .7rem; width: fit-content; max-width: 100%; margin: 0 auto 1.5rem; padding: 0 1rem 0 .6rem; border: 3px solid #1d1b22; border-radius: .8rem; background: #f2bd3a; color: #1d1b22; line-height: 1.25; text-decoration: none; }
