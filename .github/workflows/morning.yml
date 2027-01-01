@@ -1,0 +1,35 @@
+name: Taros Tagebuch am Morgen
+
+# GitHub startet geplante Läufe oft Stunden zu spät oder gar nicht. Deshalb beginnen die Versuche schon in der Nacht, der erste wartet bis zum Morgen und veröffentlicht dann.
+# Die späteren holen nach, was nicht geklappt hat. Ist alles online, enden sie sofort.
+on:
+  schedule:
+    - cron: '7,22,37,52 0-9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: morning
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - run: |
+          while [ "$(TZ=Europe/Berlin date +%H%M)" -lt 0545 ]; do sleep 30; done
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pip install -q -r tools/requirements.txt
+          curl -sSf --retry 5 --retry-all-errors --max-time 30 -o published.xml https://felinopia.com/sitemap.xml
+          due=$(python3 tools/diary.py --due published.xml)
+          echo "Neuer Eintrag fällig: $due"
+          if [ "$due" = true ]; then gh workflow run pages.yml --ref main; fi
