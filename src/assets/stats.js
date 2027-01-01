@@ -19,7 +19,8 @@
     button.hidden = false;
   }
 
-  if (location.hostname !== 'felinopia.com' || isOff()) return; // Tests und lokale Vorschau zählen nicht.
+  // Tests und lokale Vorschau zählen nicht. Wer gerade zur eigenen Sprache wechselt, zählt erst dort.
+  if (location.hostname !== 'felinopia.com' || isOff() || 'leaving' in document.documentElement.dataset) return;
 
   // Nur der Name der Website, denn in ihrer Adresse können Suchbegriffe, Karten und Namen stehen.
   const from = URL.canParse(document.referrer) ? new URL(document.referrer).hostname : '';

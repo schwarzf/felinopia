@@ -1,6 +1,14 @@
 # Backlog
 
-Zurzeit ist nichts offen. Alle dreizehn Ideen vom Dezember 2026 sind umgesetzt: Karte des Tages, Sammelalbum mit Sicherung, App und Erinnerung, Teilen als Bild, Tagebuch, Belohnungen, besondere Tage mit Jahreskarte, vier Legungen, Quiz und Erinnerungskarte. Wie sie funktionieren, steht in der `README.md`.
+## Offen
+
+1. **Quiz-Short:** Kurzvideo „Welche Tarotkarte ist deine Katze?“ auf Deutsch und Englisch. Zwei Fragen aus dem Quiz im Bild, das Ergebnis gibt es auf der Website.
+2. **Tagebuch teilen:** Knopf zum Teilen unter jedem Eintrag, möglichst mit Comicbild.
+3. **Folgen:** Link zum YouTube-Kanal `@felinopia` im Tagebuch, als einfacher Link ohne Skripte von dort.
+
+## Umgesetzt
+
+Alle dreizehn Ideen vom Dezember 2026 sind umgesetzt: Karte des Tages, Sammelalbum mit Sicherung, App und Erinnerung, Teilen als Bild, Tagebuch, Belohnungen, besondere Tage mit Jahreskarte, vier Legungen, Quiz und Erinnerungskarte. Wie sie funktionieren, steht in der `README.md`.
 
 ## Leitlinien
 

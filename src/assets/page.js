@@ -83,6 +83,8 @@ window.Page = (() => {
   // Schreibt Karten und Katze hinter die Adresse, auch in die Links zu den anderen Sprachen. Leer: nichts davon.
   const languages = document.querySelector('.languages');
   const translations = [...languages.querySelectorAll('[hreflang]')].map((link) => ({ link, url: link.getAttribute('href') }));
+  // Die gewählte Sprache gilt auch, wenn man später wieder felinopia.com öffnet (ARRIVAL in tools/layout.py).
+  for (const { link } of translations) link.addEventListener('click', () => window.Common.write('language', link.lang.slice(0, 2)));
   const setHash = (hash) => {
     history.replaceState(null, '', hash || location.pathname);
     for (const { link, url } of translations) link.href = url + hash;

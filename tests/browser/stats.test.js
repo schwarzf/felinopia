@@ -10,8 +10,8 @@ const LIVE = 'https://felinopia.com/';
 const COUNTER = 'https://felinopia-zaehler.florian-schwarz2.workers.dev/besuch.gif';
 
 // Öffnet eine Seite so, als läge sie unter felinopia.com.
-const openLive = async (t, path, referer) => {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+const openLive = async (t, path, referer, locale = 'de-DE') => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', locale });
   context.setDefaultTimeout(8000);
   t.after(() => context.close());
   const foreign = [];
@@ -37,6 +37,13 @@ test('Zählung: Auf der echten Adresse wird nur Seite und Herkunft gemeldet, in 
   const local = await open(t, '');
   assert.deepEqual(await local.page.evaluate(() => performance.getEntriesByType('resource').filter(({ name }) => name.includes('besuch.gif'))), []);
   assert.deepEqual(local.problems, []);
+});
+
+test('Zählung: Wer zur eigenen Sprache wechselt, zählt einmal und nicht als Klick innerhalb der Website', async (t) => {
+  const { page, foreign } = await openLive(t, '', undefined, 'en-US');
+  await page.waitForURL(`${LIVE}en/`);
+  await page.waitForLoadState('networkidle');
+  assert.deepEqual(foreign, [visit('/en/')]);
 });
 
 test('Zählung: Bildschirm, Zeitzone und Browserkennung liest die Seite dafür nicht aus', async () => {

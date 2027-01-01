@@ -26,7 +26,7 @@ const server = createServer((request, response) => {
 await new Promise((done) => { server.listen(0, '127.0.0.1', done); });
 const home = `http://127.0.0.1:${server.address().port}/${lang === 'de' ? '' : `${lang}/`}`;
 const browser = await launch();
-const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, reducedMotion: 'reduce', timezoneId: 'Europe/Berlin', colorScheme: 'light' });
+const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, reducedMotion: 'reduce', timezoneId: 'Europe/Berlin', locale: 'de-DE', colorScheme: 'light' });
 await context.addInitScript(() => localStorage.setItem('tbTrackingEnabled', 'no'));
 const page = await context.newPage();
 await page.clock.setFixedTime(new Date('2027-01-05T10:00:00+01:00'));

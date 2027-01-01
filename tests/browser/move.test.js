@@ -12,7 +12,7 @@ const { folder, remove } = buildOldSite();
 after(remove);
 
 async function visitor(t, options = {}) {
-  const context = await browser.newContext(options);
+  const context = await browser.newContext({ locale: 'de-DE', ...options });
   context.setDefaultTimeout(8000);
   t.after(() => context.close());
   for (const [address, root] of [[OLD, folder], [HOME, site]]) {

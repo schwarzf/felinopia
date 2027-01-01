@@ -187,7 +187,7 @@ test('Die Legung für Mensch und Katze verweist bei Krankheit an die Tierarztpra
 });
 
 test('Die Datenschutzerklärung nennt jeden Eintrag im Browserspeicher', () => {
-  for (const page of everywhere('datenschutz/')) for (const key of ['cat', 'cat-2', 'theme', 'sound', 'katzentarot-album', 'katzentarot-notizen', 'katzentarot-rueckseite', 'katzentarot-jahreskarten', 'tbTrackingEnabled']) assert.match(html[page], new RegExp(`[„“«]\\s?${key}\\s?[“”»]`), `${page}: ${key}`);
+  for (const page of everywhere('datenschutz/')) for (const key of ['cat', 'cat-2', 'theme', 'sound', 'language', 'katzentarot-album', 'katzentarot-notizen', 'katzentarot-rueckseite', 'katzentarot-jahreskarten', 'tbTrackingEnabled']) assert.match(html[page], new RegExp(`[„“«]\\s?${key}\\s?[“”»]`), `${page}: ${key}`);
 });
 
 test('Album und Erinnerungskarte zählen keine Besuche, alle anderen Seiten schon', () => {

@@ -23,7 +23,7 @@ const report = (where, text) => { const line = `${where}: ${text}`; if (!problem
 const browser = await launch(ENGINE);
 
 async function open(name, where) {
-  const options = { ...DEVICES[name], deviceScaleFactor: 1, timezoneId: 'Europe/Berlin', reducedMotion: 'reduce' };
+  const options = { ...DEVICES[name], deviceScaleFactor: 1, timezoneId: 'Europe/Berlin', locale: 'de-DE', reducedMotion: 'reduce' };
   if (ENGINE !== 'chromium') delete options.userAgent; // sonst gibt sich Firefox als Chrome aus
   if (ENGINE === 'firefox') delete options.isMobile; // kennt Firefox nicht
   const context = await browser.newContext(options);

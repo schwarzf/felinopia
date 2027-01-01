@@ -66,7 +66,7 @@ after(async () => {
 
 // Öffnet eine Seite und sammelt alles, was nie vorkommen darf: Fehler, fehlende Dateien, fremde Server, übertragene Namen.
 export async function open(t, path, options = {}) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', ...options });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', locale: 'de-DE', ...options });
   context.setDefaultTimeout(8000);
   context.setDefaultNavigationTimeout(25_000); // Auf ausgelasteten Testservern lädt Safari eine Seite manchmal erst nach vielen Sekunden.
   const page = await context.newPage();

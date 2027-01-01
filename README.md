@@ -20,6 +20,10 @@ Adresse: https://felinopia.com/ (weitere Sprachen: `/en/`, `/fr/`, `/es/`, `/pt/
 - `data/legal/`: Impressum und Datenschutzerklärung je Sprache. `tools/legal.py` setzt die Angaben des Betreibers aus `data/operator.json` ein. Neue Funktionen, die Daten speichern oder übertragen, gehören auch dort hinein. In `operator.json` steht auch die Adresse der Ko-fi-Seite (`kofi`). Der Link dorthin steht im Fuß und im Feld zum Teilen, bewusst nicht auf der Erinnerungskarte.
 - `tests/`: Prüfungen ohne Browser (`unit`) und im Browser (`browser`), je Datei ein Thema.
 
+### Sprache beim Ankommen
+
+Wer `felinopia.com` von außen öffnet, kommt zur Startseite in der Sprache des Browsers (`ARRIVAL` in `tools/layout.py`), ohne passende Sprache zur englischen. Eine selbst gewählte Sprache geht vor (Local Storage, `language`). Alle anderen Adressen leiten nie weiter. Suchmaschinen sind ausgenommen: Googles Browser ist auf Englisch eingestellt und sähe die deutsche Startseite sonst nie.
+
 ### Eine weitere Sprache
 
 1. `tools/texts/<Sprache>.py`, `data/cards/<Sprache>.tsv`, `data/topics/<Sprache>.tsv` und `data/legal/<Sprache>/` nach dem Vorbild einer vorhandenen Sprache anlegen.

@@ -44,6 +44,21 @@ def shorten(title,description):
 # Gewählte Farben gelten, bevor etwas zu sehen ist.
 THEME="""<script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>"""
 
+# Nur auf der deutschen Startseite, der Adresse zum Eintippen: Wer sie von außen öffnet, kommt gleich zur Startseite in der eigenen Sprache.
+# Es gilt die selbst gewählte Sprache (page.js), sonst die erste passende des Browsers, sonst Englisch. Innerhalb der Website, in der App und bei Suchmaschinen bleibt es beim Deutschen.
+# Ohne Herkunft, damit die Zählung den Sprung nicht für einen Klick innerhalb der Website hält.
+ARRIVAL="""<script>(()=>{
+  const homes=HOMES,known=(tag)=>homes[String(tag).slice(0,2).toLowerCase()]!==undefined;
+  const inside=document.referrer.startsWith(`${location.origin}/`)||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+  if(inside||/bot|crawl|spider|slurp|Google-|GoogleOther|Lighthouse/i.test(navigator.userAgent))return;
+  let chosen=null;try{chosen=localStorage.getItem('language')}catch{}
+  const target=homes[[chosen,...navigator.languages,'en'].find(known).slice(0,2).toLowerCase()];
+  if(!target)return;
+  document.documentElement.dataset.leaving='';
+  document.head.append(Object.assign(document.createElement('meta'),{name:'referrer',content:'no-referrer'}));
+  location.replace(target+location.search+location.hash);
+})()</script>""".replace('HOMES',json.dumps({l:LANGUAGE[l]['home'] for l in LANGS}))
+
 def write(lang,paths,title,description,main,scripts=(),data='',preview='katzentarot',foot=None,counted=True,linked=None):
     """Schreibt eine Seite mit gemeinsamem Kopf und Fuß. paths nennt ihre Adresse je Sprache: Sie endet mit /, die deutsche Startseite ist leer. scripts nennt nur das eigene Skript der Seite, was es braucht, findet scripts.py. foot ersetzt den Satz und das Trinkgeld im Fuß. counted: Besuche zählen (stats.js). linked: strukturierte Daten für Suchmaschinen (schema.org)."""
     title,description=shorten(title,description)
@@ -59,7 +74,7 @@ def write(lang,paths,title,description,main,scripts=(),data='',preview='katzenta
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{title}</title>
+{'' if path else f'  {ARRIVAL}{chr(10)}'}  <title>{title}</title>
   <meta name="description" content="{description}">
   <meta name="robots" content="max-image-preview:large">
   <link rel="canonical" href="{HOME_URL}{path}">
