@@ -29,4 +29,4 @@ def page(lang):
         <p class="hint">{m['hint']}</p>
       </form>
     </div>
-    <p class="comfort">{m['help']}</p>''',('cat.js','page.js','picture.js','chooser.js','memorial.js'),data,foot='',counted=False)
+    <p class="comfort">{m['help']}</p>''',('memorial.js',),data,foot='',counted=False)

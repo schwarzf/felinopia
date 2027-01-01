@@ -1,0 +1,34 @@
+name: Pflege
+
+# Meldet als Issue, wenn Taros Tagebuch bald leer ist (täglich) und wenn es neuere Pakete gibt (am Ersten des Monats). Ist nichts mehr zu tun, schließt sich das Issue wieder.
+on:
+  schedule:
+    - cron: '41 10 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          report() {
+            todo=$(npm run --silent care "$1")
+            number=$(gh issue list --state open --author app/github-actions --json number,title | jq -r --arg title "$2" 'map(select(.title == $title))[0].number // empty')
+            echo "$2: ${todo:-nichts}"
+            if [ -n "$todo" ] && [ -z "$number" ]; then gh issue create --title "$2" --body "$todo" --assignee "$OWNER"
+            elif [ -n "$todo" ]; then gh issue edit "$number" --body "$todo"
+            elif [ -n "$number" ]; then gh issue close "$number" --comment 'Erledigt.'; fi
+          }
+          report diary 'Taros Tagebuch: Vorrat geht zu Ende'
+          if [ "$EVENT" = workflow_dispatch ] || [ "$(date +%d)" = 01 ]; then report packages 'Pakete: Neuere Fassungen verfügbar'; fi

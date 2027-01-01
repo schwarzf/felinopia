@@ -2,8 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { HOME, LANGS, TAG, pagesIn, read, root, site, translationsOf } from '../site.js';
@@ -85,16 +84,4 @@ test('Jede Startseite zeigt den neuesten Eintrag in ihrer Sprache', () => {
 test('Der erste Tag im Monat und die Reihenfolge des Datums passen zur Sprache', () => {
   const dates = pages.filter((page) => dayOf(page) === '2027-01-01').map((page) => /<time[^>]*>([^<]+)</.exec(read(`${page}index.html`))[1]);
   assert.deepEqual(dates.sort(), ['Freitag, 1. Januar 2027', 'Friday, 1 January 2027', 'sexta-feira, 1º de janeiro de 2027', 'vendredi 1er janvier 2027', 'venerdì 1º gennaio 2027', 'viernes, 1 de enero de 2027']);
-});
-
-test('Zu jedem Eintrag gibt es ein aktuelles Vorschaubild', () => {
-  // Nach Änderungen an Titel oder letztem Bild: npm run previews
-  const made = JSON.parse(readFileSync(new URL('data/previews.json', root), 'utf8'));
-  const wanted = JSON.parse(python(['tools/diary.py', '--previews']));
-  assert.equal(Object.keys(wanted).length, LANGS.length * days.length);
-  for (const entry of Object.keys(wanted)) {
-    const [lang, day] = entry.split('/');
-    assert.equal(made[`diary/${entry}`], createHash('sha256').update(wanted[entry].panel + wanted[entry].title).digest('hex').slice(0, 12), entry);
-    assert.equal(readFileSync(new URL(`data/diary/${day}/preview-${lang}.jpg`, root)).readUInt16BE(0), 0xffd8, entry);
-  }
 });

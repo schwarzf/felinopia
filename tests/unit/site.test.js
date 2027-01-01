@@ -113,7 +113,11 @@ test('Alle Seiten laden Programm und Gestaltung mit dem Stempel des aktuellen In
 
 // Die Skripte bauen aufeinander auf. Fehlt eines oder kommt es zu spät, bleibt die Seite stehen.
 test('Jede Seite lädt ihre Skripte vollständig und in der richtigen Reihenfolge', () => {
-  const offers = { DECK: 'deck.js', LABELS: 'labels.js', OwnCat: 'cat.js', Days: 'days.js', Notes: 'notes.js', Backup: 'backup.js', Meow: 'sound.js', Rewards: 'rewards.js', Occasions: 'occasions.js', Years: 'years.js', Match: 'match.js', Chooser: 'chooser.js', Page: 'page.js', Picture: 'picture.js', Sharing: 'share.js', Draw: 'draw.js' };
+  const offers = { DECK: 'deck.js', LABELS: 'labels.js' };
+  for (const [file, text] of Object.entries(code)) for (const [, name] of text.matchAll(/^window\.(?!DECK|LABELS)([A-Z]\w*) = /gm)) offers[name] = file;
+  // window.Days und const { Days, Notes } = window;
+  const needsOf = (script) => [...(code[script] ?? '').matchAll(/\bwindow\.([A-Z]\w*)|\{([^{}]*)\} = window;/g)].flatMap(([, name, several]) => (name ? [name] : several.match(/\w+/g)))
+    .map((name) => offers[name] ?? assert.fail(`${script}: window.${name} gibt es nicht`)).filter((file) => file !== script);
   const used = new Set();
   for (const page of pages) {
     const scripts = [...html[page].matchAll(/<script src="[^"]*assets\/([\w-]+\.js)/g)].map((match) => {
@@ -122,13 +126,11 @@ test('Jede Seite lädt ihre Skripte vollständig und in der richtigen Reihenfolg
       return name ? `${name}.js` : match[1];
     });
     assert.ok(scripts.includes('page.js'), page);
+    assert.equal(scripts.includes('own.js'), html[page].includes('class="own"'), `${page}: Feld der eigenen Katze`);
     assert.equal(new Set(scripts).size, scripts.length, `${page}: doppelt`);
     scripts.forEach((script, index) => {
       used.add(script);
-      // page.js braucht die eigene Katze nur auf Seiten mit dem Feld dafür.
-      const needs = Object.entries(offers).filter(([name, file]) => file !== script && new RegExp(`window\\.${name}\\b`).test(code[script] ?? '')
-        && !(script === 'page.js' && name === 'OwnCat' && !html[page].includes('class="own"')));
-      for (const [, file] of needs) assert.ok(scripts.slice(0, index).includes(file), `${page}: ${script} braucht ${file}`);
+      for (const file of needsOf(script)) assert.ok(scripts.slice(0, index).includes(file), `${page}: ${script} braucht ${file}`);
     });
   }
   used.add('missing.js'); // gehört zu 404.html, dort prüft sie missing.test.js
@@ -305,21 +307,6 @@ test('Jede Seite hat Titel, Text und Bild für die Vorschau eines Links', () => 
   }
 });
 
-test('Die Vorschaubilder gehören zum aktuellen Stand der Karten', () => {
-  // Nach Änderungen an Bild, Name oder Spruch: node tools/previews.js
-  const made = JSON.parse(readFileSync(new URL('data/previews.json', root), 'utf8'));
-  for (const lang of LANGS) {
-    for (const { id, texts: [name, quote] } of dataOf(lang).DECK) {
-      const hash = createHash('sha256').update(readFileSync(new URL(`cards/${lang}/${id}.svg`, site))).update(name + quote).digest('hex').slice(0, 12);
-      assert.equal(made[`${lang}/${id}`], hash, `${lang}/${id}`);
-      const jpg = readFileSync(new URL(`assets/previews/${lang}/${id}.jpg`, site));
-      assert.equal(jpg.readUInt16BE(0), 0xffd8, id);
-      assert.ok(jpg.length > 15_000 && jpg.length < 200_000, `${lang}/${id}: ${jpg.length}`);
-    }
-    assert.ok(existsSync(new URL(`assets/previews/${lang}/katzentarot.jpg`, site)));
-  }
-});
-
 test('Jede Seite verlinkt Trinkgeld, Impressum und Datenschutz und ist für Suchmaschinen offen', () => {
   for (const page of pages) {
     const footer = html[page].slice(html[page].indexOf('<footer>'));
@@ -338,4 +325,10 @@ test('Keine Seite lädt Inhalte anderer Anbieter', () => {
     assert.doesNotMatch(html[page], /<(?:script|img|iframe)[^>]+src="(?:https?:)?\/\//, page);
     assert.doesNotMatch(html[page], /<link rel="(?:stylesheet|preconnect|preload)"[^>]+href="(?:https?:)?\/\//, page);
   }
+});
+
+test('Der dunkle Modus hat dieselben Farben, ob vom Gerät oder selbst gewählt', () => {
+  const css = read('assets/style.css');
+  const [device, chosen] = [/:root:not\(\[data-theme="light"\]\) \{([^}]+)\}/, /:root\[data-theme="dark"\] \{([^}]+)\}/].map((block) => block.exec(css)[1].split(';').map((line) => line.trim()));
+  assert.deepEqual(device, chosen);
 });

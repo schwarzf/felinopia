@@ -1,4 +1,4 @@
-// Prüft alles in einem Zug: bauen, ESLint, Ruff und Tests. Gezeigt werden nur Fehler und je Schritt eine Zeile.
+// Prüft alles in einem Zug: bauen, ESLint, Ruff, Vorschaubilder und Tests. Gezeigt werden nur Fehler und je Schritt eine Zeile.
 //   npm run check              alles
 //   npm run check sound day    nur diese Themen, also tests/*/sound.test.js und tests/*/day.test.js
 //   npm run check -- --quick   ohne Browser
@@ -42,6 +42,7 @@ const results = await run('Bau', 'python3', 'tools/build.py') && await Promise.a
   onlyBrowser || run('ESLint', process.execPath, 'node_modules/eslint/bin/eslint.js', '--max-warnings=0', '--cache', '--cache-location=.cache/eslint', '.'),
   onlyBrowser || run('Tagebuch', 'python3', 'tools/stock.py'),
   onlyBrowser || run('Ruff', 'ruff', 'check', '-q', 'tools', 'data', 'video'),
+  onlyBrowser || topics.length || args.includes('--quick') || run('Vorschaubilder', process.execPath, 'tools/previews.js'),
   tests('Unit', unit, cores),
   tests('Browser', browser, atOnce, ...(part ? [`--test-shard=${part}`] : [])),
 ]);

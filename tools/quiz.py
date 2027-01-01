@@ -1,8 +1,8 @@
 """Quiz „Welche Karte ist deine Katze?“: Fragen, Ergebnisse und Seite."""
 import html
 from deck import ids
-from layout import drawing,folders,more,open_card,own_panel,sharing,SOUND,up,write
-from texts import T,CARD,QUIZ
+from layout import folders,more,own_panel,reading,SOUND,up,write
+from texts import T,QUIZ
 
 # Je Karte die passende Antwort (0 bis 3) auf jede der sechs Fragen. „Der Tod“ ist absichtlich nicht dabei.
 ANSWERS={
@@ -32,15 +32,7 @@ def page(lang):
     <div id="quiz" data-mine="{html.escape(q['mine'])}">{questions}
       <p class="actions" hidden><button id="back" type="button">{q['back']}</button></p>
     </div>
-    <section id="reading" class="reading" hidden>
-      {open_card(base)}
-      <div class="text">
-        <p class="day">{q['day']}</p>
-        <h2 tabindex="-1"></h2>{results}
-        <blockquote></blockquote>
-        <p class="actions"><button id="share" type="button" data-label="{CARD[lang]['share']}">{CARD[lang]['share']}</button> <button id="again" type="button" data-again="{q['again']}" data-yours="{q['yours']}">{q['again']}</button></p>{sharing(lang,base)}
-        <p><a class="more" href="../">{q['more']}</a></p>
-      </div>
-    </section>
+{reading(lang,base,f'''<button id="again" type="button" data-again="{q['again']}" data-yours="{q['yours']}">{q['again']}</button>''',
+      day=f'''<p class="day">{q['day']}</p>''',result=results,more=f'''<p><a class="more" href="../">{q['more']}</a></p>''')}
     {SOUND}
-{own_panel(base,lang)}{more(base,lang,path)}''',drawing('match.js','quiz.js'))
+{own_panel(base,lang)}{more(base,lang,path)}''',('quiz.js',))

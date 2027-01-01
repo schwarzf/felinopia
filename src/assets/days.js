@@ -4,10 +4,11 @@
 // Daraus entsteht das Sammelalbum, deshalb bleiben auch vergangene Tage erhalten.
 window.Days = (() => {
   const KEY = 'katzentarot-album';
+  const { canStore, readData, write, writeData } = window.Common;
   const ids = window.DECK.map(({ id }) => id);
   const known = new Set(ids);
   const DAY = 864e5;
-  let usable = true;
+  let usable = canStore();
 
   // Kalendertage als fortlaufende Nummer, null bei einem Datum, das es nicht gibt
   const toNumber = (date) => {
@@ -19,17 +20,12 @@ window.Days = (() => {
 
   const valid = (entries) => (Array.isArray(entries) ? entries.filter((entry) => toNumber(entry?.date) !== null && known.has(entry.id)) : []);
   // Einträge: [{ date: '2027-01-05', id: '19-sonne' }, …]
-  const load = () => {
-    let text;
-    try { text = localStorage.getItem(KEY); } catch { usable = false; return []; }
-    try { return valid(JSON.parse(text)); } catch { return []; }
-  };
-  load();
+  const load = () => valid(readData(KEY));
 
   const dateOf = (now) => [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, '0')).join('-');
   const today = (now = new Date()) => load().find(({ date }) => date === dateOf(now))?.id ?? null;
   const save = (entries) => {
-    try { localStorage.setItem(KEY, JSON.stringify(entries)); } catch { usable = false; }
+    usable = writeData(KEY, entries);
     return usable;
   };
   const keep = (id, now = new Date()) => save([...load().filter(({ date }) => date !== dateOf(now)), { date: dateOf(now), id }]);
@@ -91,7 +87,7 @@ window.Days = (() => {
     return entries.filter(({ date, id }) => !mine.some((entry) => entry.date === date && entry.id === id));
   };
   const add = (entries) => save(byDate([...load(), ...missing(entries)]));
-  const erase = () => { try { localStorage.removeItem(KEY); } catch { usable = false; } };
+  const erase = () => write(KEY, null);
 
   const entries = () => byDate(load());
 

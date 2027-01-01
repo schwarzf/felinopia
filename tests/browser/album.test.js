@@ -142,6 +142,26 @@ test('Ein Sicherungslink bringt das Album auf ein anderes Gerät und überschrei
   assert.deepEqual(problems, []);
 });
 
+test('Die eigene Katze zieht mit der Sicherung um, auch ohne Album', async (t) => {
+  const old = await openAt(t, '2027-01-27T08:00:00+01:00', 'album/');
+  await saveMinka(old.page);
+  await old.page.reload();
+  await old.page.click('#backup summary');
+  assert.equal(await old.page.locator('#erase').isVisible(), false, 'ohne Album gibt es hier nichts zu löschen');
+  await fakeShare(old.page, { share: 'ok' });
+  await old.page.click('#save');
+  const [[, link]] = await calls(old.page);
+
+  const { page, problems } = await openAt(t, '2027-01-27T08:00:00+01:00', '');
+  await page.goto(link);
+  assert.match(await page.locator('#restore').innerText(), /bringt dir eine eigene Katze\./);
+  await page.click('#restore .yes');
+  await page.goto(`${home}meine-katze/`);
+  assert.equal(await page.inputValue('#name'), 'Minka');
+  assert.equal(await page.isChecked('[name=coat][value=black]'), true);
+  assert.deepEqual([...old.problems, ...problems], []);
+});
+
 test('Ein leeres Gerät kann ein Album aus dem Link übernehmen, auch mitten auf der Seite', async (t) => {
   const { page } = await openAt(t, '2027-01-27T08:00:00+01:00', 'en/album/');
   await collect(page, IDS);

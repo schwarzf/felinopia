@@ -19,7 +19,8 @@
   let drawn = [];
   let cats = [];
   let open = 0;
-  let round = 0;
+  const begin = window.Common.newest();
+  let isNewest = begin(); // gilt, bis neu gemischt wird
 
   const ownerOf = (index) => spots[index].dataset.owner;
   const catOf = (index) => cats[ownerOf(index)] ?? null;
@@ -48,9 +49,9 @@
 
   const turn = async (index) => {
     const card = drawn[index];
-    const run = round;
+    const isCurrent = isNewest;
     const picture = await depict(card, catOf(index));
-    if (run !== round || !facedown[index].isConnected) return;
+    if (!isCurrent() || !facedown[index].isConnected) return;
     const sides = document.createElement('div');
     sides.className = 'card';
     const front = Object.assign(new Image(700, 1200), { className: 'front', src: picture.src, alt: picture.title });
@@ -66,7 +67,7 @@
   };
 
   const reset = () => {
-    round += 1;
+    isNewest = begin();
     open = 0;
     spots.forEach((spot, i) => { if (!facedown[i].isConnected) spot.querySelector('.card').replaceWith(facedown[i]); });
     for (const part of [...texts, summary, actions]) part.hidden = true;

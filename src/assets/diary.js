@@ -4,7 +4,7 @@
 (() => {
   const { cardUrl, suitOf, dateWriter, fill } = window.Page;
   const { entries, isUsable } = window.Days;
-  const { LONGEST, get, set } = window.Notes;
+  const { lengthFor, get, set } = window.Notes;
   const LABELS = window.LABELS.diary;
 
   const diary = document.getElementById('diary');
@@ -44,7 +44,7 @@
         show();
         return;
       }
-      field = make('textarea', { rows: 4, maxLength: LONGEST, value: get(date) });
+      field = make('textarea', { rows: 4, maxLength: lengthFor(get(date)), value: get(date) });
       field.setAttribute('aria-label', fill(LABELS.noteFor, { date: dayOf(date) }));
       field.addEventListener('input', () => set(date, field.value));
       field.addEventListener('change', () => dispatchEvent(new Event('notechange')));

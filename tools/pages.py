@@ -2,7 +2,7 @@
 import html
 import app,diary,legal,memorial,missing,quiz
 from deck import TOPICS,cards,ids,art,slug,topics
-from layout import HOME_URL,KEYS,EARLY,SOUND,up,write,folder,folders,facedown,open_card,drawing,choice,modes,more,invite,sharing,own_panel
+from layout import HOME_URL,KEYS,EARLY,SOUND,up,write,folder,folders,facedown,choice,modes,more,invite,share_button,sharing,own_panel,reading
 from texts import LANGS,LANGUAGE,T,HOME,CARD,SPREAD,YEAR,ALBUM,EDITOR,APP,MEMORIAL,LABELS
 
 # So soll Google die Website nennen. Das zählt nur auf der Startseite der Domain.
@@ -25,19 +25,12 @@ def home_page(lang):
     {modes(lang,path)}
     <noscript><p>{x['noscript']}</p></noscript>
     {EARLY}
-    <p id="prompt" hidden><span></span> <button class="today" type="button" hidden>{x['today']}</button></p>
+    <p id="prompt"><span>&nbsp;</span> <button class="today" type="button" hidden>{x['today']}</button></p>
     <div id="deck" role="group" aria-label="{x['deck']}">
 {picks}
     </div>
-    <section id="reading" class="reading" hidden>
-      {open_card(base)}
-      <div class="text">
-        <p class="day" hidden></p>
-        <h2 tabindex="-1"></h2>
-        <blockquote></blockquote>
-        <p class="meaning"></p>
-        <p class="actions"><button id="share" type="button" data-label="{x['share']}">{x['share']}</button> <button id="again" type="button">{x['again']}</button> <button class="today" type="button" hidden>{x['today']}</button></p>{sharing(lang,base)}
-        <p class="asleep" hidden>{x['asleep']}</p>
+{reading(lang,base,f'''<button id="again" type="button">{x['again']}</button> <button class="today" type="button" hidden>{x['today']}</button>''',
+      day='<p class="day" hidden></p>',meaning='<p class="meaning"></p>',more=f'''<p class="asleep" hidden>{x['asleep']}</p>
         <p class="collected" hidden><span></span> <a href="{album_dir}">{x['album']}</a></p>
         <p class="reward" hidden><span></span> <a href="{EDITOR[lang]['dir'].removeprefix(path)}/#extras">{x['reward']}</a></p>
         {invite(base,lang)}
@@ -49,13 +42,11 @@ def home_page(lang):
           <label for="note">{x['note']}</label>
           <textarea id="note" rows="4" maxlength="2000" autocomplete="off"></textarea>
           <p id="noted" class="hint" role="status"></p>
-        </div>
-      </div>
-    </section>
+        </div>''')}
     <p class="yearly" data-text="{YEAR[lang]['hint']}" hidden><span></span> <a href="{YEAR[lang]['dir'].removeprefix(path)}/">{YEAR[lang]['link']}</a></p>
     {SOUND}
 {own_panel(base,lang)}{more(base,lang)}
-{intro(base,lang)}''',drawing('years.js','notes.js','home.js'),linked=SITE_NAME if not path else None)
+{intro(base,lang)}''',('home.js',),linked=SITE_NAME if not path else None)
 
 def trail(lang,key):
     """Weg zur Karte: Startseite, Übersicht, Karte. Suchmaschinen zeigen ihn statt der Adresse."""
@@ -77,7 +68,7 @@ def card_page(i,lang):
         <p class="place">{place}</p>
         <blockquote>{opening}{text['quote']}{closing}</blockquote>
         <p class="meaning">{text['meaning']}</p>
-        <p class="actions"><button id="share" type="button" data-label="{c['share']}" hidden>{c['share']}</button></p>{sharing(lang,base)}
+        <p class="actions">{share_button(c['share'],hidden=True)}</p>{sharing(lang,base)}
         <h2>{c['detail']}</h2>
         <p>{text['detail']}</p>{more_text}
         <h2>{c['question']}</h2>
@@ -89,7 +80,7 @@ def card_page(i,lang):
       <a href="../{slug(before)}/" rel="prev">{html.escape(before)}</a>
       <a href="../">{c['all']}</a>
       <a href="../{slug(after)}/" rel="next">{html.escape(after)}</a>
-    </nav>''',('cat.js','page.js','picture.js','share.js','card.js'),preview=key,linked=trail(lang,key))
+    </nav>''',('card.js',),preview=key,linked=trail(lang,key))
 
 # Art eines Platzes: welche eigene Katze dort steht, ob er ihren Namen trägt und welcher Text zur Karte passt
 SPOTS={'own':(' data-owner="0"','detail'),'you':('','detail'),'cat':(' data-owner="0" data-named','cat'),'second':(' data-owner="1" data-named','cat'),'both':('','both')}
@@ -135,10 +126,10 @@ def spread_page(lang,number):
         <h2>{x['sum']}</h2>
         <p></p>{vet}
       </section>
-      <p class="actions" hidden><button id="share" type="button" data-label="{s['share']}">{s['share']}</button> <button id="again" type="button">{s['again']}</button></p>{sharing(lang,base)}
+      <p class="actions" hidden>{share_button(s['share'])} <button id="again" type="button">{s['again']}</button></p>{sharing(lang,base)}
     </div>
     {SOUND}
-{panels}{more(base,lang,path)}''',drawing('spread.js'))
+{panels}{more(base,lang,path)}''',('spread.js',))
 
 def year_page(lang):
     y,x=YEAR[lang],HOME[lang]; path=y['dir']+'/'; base=up(path); album_url=f"{base}{ALBUM[lang]['dir']}/"
@@ -148,24 +139,16 @@ def year_page(lang):
     <p class="lead">{y['lead']}</p>
     <noscript><p>{x['noscript']}</p></noscript>
     {EARLY}
-    <p id="prompt" hidden>{y['prompt']}</p>
+    <p id="prompt">{y['prompt']}</p>
     <div id="deck" role="group" aria-label="{x['deck']}">{picks}
     </div>
-    <section id="reading" class="reading" hidden>
-      {open_card(base)}
-      <div class="text">
-        <h2 tabindex="-1"></h2>
-        <blockquote></blockquote>
-        <p class="actions"><button id="share" type="button" data-label="{x['share']}">{x['share']}</button> <a href="{album_url}">{y['to_album']}</a></p>{sharing(lang,base)}
-        <p class="unsaved" hidden>{y['unsaved']}</p>
+{reading(lang,base,f'''<a href="{album_url}">{y['to_album']}</a>''',more=f'''<p class="unsaved" hidden>{y['unsaved']}</p>
         <h3>{x['detail']}</h3>
         <p class="detail"></p>
         <h3>{y['question']}</h3>
-        <p class="question"></p>
-      </div>
-    </section>
+        <p class="question"></p>''')}
     {SOUND}
-{own_panel(base,lang)}{more(base,lang,path)}''',drawing('years.js','year.js'))
+{own_panel(base,lang)}{more(base,lang,path)}''',('year.js',))
 
 def groups(lang,base,hidden=''):
     """Alle Karten nach Gruppen. Im Album sind sie versteckt, bis man sie hat."""
@@ -220,7 +203,7 @@ def album_page(lang):
         </form>
         <p class="actions"><label class="file"><input type="file" id="open-file" accept=".txt,text/plain"><span>{a['open_file']}</span></label></p>
         <p class="hint" role="status"></p>
-        <div class="filled">
+        <div id="delete">
           <p class="actions"><button id="erase" type="button">{a['erase']}</button></p>
           <div id="sure" hidden>
             <p>{a['sure']}</p>
@@ -237,12 +220,12 @@ def album_page(lang):
     <section id="diary" hidden>
       <h2>{a['diary']}</h2>
       <div class="months"></div>
-    </section>''',('deck.js','days.js','years.js','notes.js','page.js','backup.js','rewards.js','album.js','diary.js','safe.js'),counted=False)
+    </section>''',('album.js','diary.js','safe.js'),counted=False)
 
 def overview_page(lang):
     t=T[lang]; path=t['dir']+'/'; base=up(path)
     write(lang,folders(T),t['title'],t['about'],f"""    <h1>{t['h']}</h1>
-    <p class="lead">{t['lead']}</p>{groups(lang,base).replace(f'href="{base}{path}','href="')}""",('page.js','overview.js'))
+    <p class="lead">{t['lead']}</p>{groups(lang,base).replace(f'href="{base}{path}','href="')}""",('overview.js',))
 
 def legal_pages(lang):
     for number,texts in enumerate((legal.IMPRINT,legal.PRIVACY)):
@@ -274,7 +257,7 @@ def editor_page(lang):
         <p class="hint">{e['hint']}</p>
       </form>
     </div>
-    <p class="remember">{e['remember'][0]} <a href="{base}{MEMORIAL[lang]['dir']}/">{e['remember'][1]}</a></p>''',('deck.js','cat.js','days.js','page.js','rewards.js','chooser.js','editor.js'),data)
+    <p class="remember">{e['remember'][0]} <a href="{base}{MEMORIAL[lang]['dir']}/">{e['remember'][1]}</a></p>''',('editor.js',),data)
 
 def app_page(lang):
     a=APP[lang]
@@ -298,7 +281,7 @@ def app_page(lang):
           <p>{a['elsewhere']}</p>
           <p>{a['hidden']}</p>
         </div>
-        <p>{a['cat']}</p>
+        <p class="filled" hidden>{a['cat']}</p>
         <h3>{a['android']}</h3>
         <ol>
           <li>{a['menu']}</li>
@@ -313,7 +296,7 @@ def app_page(lang):
         <p class="actions"><a id="remind" href="{a['reminders']}/0800.ics">{a['remind_button']}</a></p>
         <p>{a['how']}</p>
       </section>
-    </article>''',('deck.js','days.js','years.js','notes.js','page.js','backup.js','app.js'))
+    </article>''',('app.js',))
 
 def build():
     missing.page()

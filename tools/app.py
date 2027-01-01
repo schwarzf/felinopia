@@ -1,5 +1,6 @@
 """Manifest für den Startbildschirm und Kalenderdateien für die tägliche Erinnerung."""
 import json
+from colours import LIGHT
 from deck import SITE
 from texts import APP,LANGUAGE,T
 
@@ -11,7 +12,7 @@ def manifest(lang):
     icon=lambda name,size,**more: {'src':f'icons/{name}-{size}.png','sizes':f'{size}x{size}','type':'image/png',**more}
     home='../'+LANGUAGE[lang]['home']
     data={'id':home,'name':T[lang]['site'],'short_name':APP[lang]['short'],'description':APP[lang]['about'],'lang':LANGUAGE[lang]['tag'],
-      'start_url':home,'scope':'../','display':'standalone','background_color':'#f1e8d4','theme_color':'#f1e8d4',
+      'start_url':home,'scope':'../','display':'standalone','background_color':LIGHT['ground'],'theme_color':LIGHT['ground'],
       'icons':[icon('app',192),icon('app',512),icon('maskable',512,purpose='maskable')]}
     (SITE/f'assets/app-{lang}.webmanifest').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 

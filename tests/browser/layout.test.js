@@ -1,7 +1,7 @@
 // Alle Seiten in allen Sprachen: nichts ragt über den Rand, alles ist barrierefrei, das Menü passt in eine Zeile.
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MINKA, axeClean, home, open, opened, overflow, pagesOf } from './helpers.js';
+import { MINKA, axeClean, home, open, openAt, opened, overflow, pagesOf } from './helpers.js';
 import { LANGS, dataOf, homeOf } from '../site.js';
 
 const WIDTHS = [320, 360, 390, 820, 1280];
@@ -60,5 +60,21 @@ describe('Aufbau der Seiten', { concurrency: 3 }, () => {
       assert.notEqual(await look('.menu [aria-current]'), await look('.menu a:not([aria-current])'), 'der aktive Link sieht anders aus');
       assert.deepEqual(problems, []);
     });
+  }
+});
+
+test('Beim Laden rutschen die Karten nicht weg', async (t) => {
+  // Ein Tag ohne Anlass und ohne Hinweis auf die Jahreskarte
+  for (const [path, below] of [['', '.sound'], ['drei-karten/', '.own'], ['jahreskarte/', '.sound']]) {
+    const { page } = await openAt(t, '2027-03-03T08:00:00+01:00', '', { viewport: { width: 1280, height: 900 } });
+    const tops = () => page.evaluate((selector) => ['.pick', selector].map((one) => Math.round(document.querySelector(one).getBoundingClientRect().top)), below);
+    await page.route('**/assets/*.js*', (route) => route.abort());
+    await page.goto(home + path);
+    await page.evaluate(() => document.fonts.ready);
+    const before = await tops();
+    await page.unroute('**/assets/*.js*');
+    await page.goto(home + path);
+    await page.evaluate(() => document.fonts.ready);
+    assert.deepEqual(await tops(), before, path);
   }
 });

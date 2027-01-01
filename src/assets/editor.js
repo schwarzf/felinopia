@@ -30,19 +30,18 @@
     form.elements.name.value = cat.name;
   };
 
-  let latest = 0;
+  const begin = window.Common.newest();
   const update = async () => {
     const cat = read();
-    latest += 1;
-    const run = latest;
+    const isNewest = begin();
     if (slot === 1) submit.textContent = page.drawBoth;
     else submit.textContent = cat.name ? fill(page.drawNamed, { name: cat.name }) : page.draw;
     try {
       const card = await render(base, 'preview', cat, '');
       await chooser.paint(cat);
-      if (run === latest) preview.src = card;
+      if (isNewest()) preview.src = card;
     } catch {
-      if (run === latest) status.textContent = page.failed;
+      if (isNewest()) status.textContent = page.failed;
     }
   };
 
