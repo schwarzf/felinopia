@@ -83,7 +83,7 @@ Unter `/taros-tagebuch/` erscheint jeden Morgen gegen 6 Uhr ein Eintrag mit Comi
 - **Übersetzung:** Frei nacherzählen, einfach und lustig. Taro, Ben, Lotte und Onkel Rolf behalten ihre Namen. Knödel heißt Dumpling, Gnocchi, Albóndigo, Bolinho, Gnocco. Unter das Sofa gerutscht ist das letzte T (en, fr, es), das Hütchen auf dem ô (pt) oder der Rest des Namens (it).
 - **Neuer Eintrag:** `npm run diary new` legt den nächsten Ordner mit Vorlagen und der nächsten Karte an. Texte und Comic füllen, mit `npm run diary look` ansehen (auch wenn noch Sprachen fehlen), dann `npm run previews`, `npm run check`, Push. Solange irgendwo `???` steht, bricht der Bau ab. Die Tests bauen auch alle künftigen Einträge.
 - **Probelesen:** `DIARY_NOW=2027-01-13T12:00 npm run build` baut die Website mit dem Stand dieses Tages.
-- **Morgenlauf:** `.github/workflows/pages.yml` startet nach Zeitplan und veröffentlicht nur, wenn ein fälliger Eintrag noch nicht online ist. GitHub kann den Start verzögern.
+- **Morgenlauf:** `.github/workflows/morning.yml` startet nachts, wartet bis 5:45 Uhr und stößt dann `pages.yml` an, falls ein fälliger Eintrag noch nicht online ist. GitHub lässt geplante Läufe oft aus, deshalb gibt es bis zum Vormittag viele Versuche.
 - **Fortsetzung:** Karten der Reihe nach, jede einmal. Offene Rätsel: Wo ist das letzte T von „Tarot“ (Eintrag 1)? Was ist in Omas neunter Kiste, auf der „Erst im Frühling“ steht (12. Januar)?
 
 ## Kurzvideo
