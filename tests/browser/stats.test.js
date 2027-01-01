@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { extname } from 'node:path';
-import { browser, drawFreely, open, saveMinka, types } from './helpers.js';
+import { ENGINE, browser, drawFreely, open, saveMinka, types } from './helpers.js';
 import { site } from '../site.js';
 
 const LIVE = 'https://felinopia.com/';
@@ -59,6 +59,8 @@ test('Zählung: Karten, Katze, Notizen und Klicks bleiben geheim', async (t) => 
   assert.deepEqual(foreign, [visit('/'), visit('/')]);
   // Links sollen nicht wegführen.
   await page.evaluate(() => addEventListener('click', (event) => { if (event.target.closest('a')) event.preventDefault(); }, true));
+  // Playwright hält das Vorausladen (AHEAD in layout.py) in WebKit für einen Seitenwechsel und wartet darauf, obwohl der Link nicht wegführt.
+  if (ENGINE === 'webkit') await page.evaluate(() => document.querySelector('script[type=speculationrules]').remove());
   await drawFreely(page);
   await page.click('.languages summary');
   await page.locator('.languages a').first().click();
