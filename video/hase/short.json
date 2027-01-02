@@ -1,0 +1,24 @@
+{
+ "card": "17-stern",
+ "meow": [11.1],
+ "de": {
+  "title": "Ohne ihren Hasen kann sie nicht schlafen 🐰",
+  "about": "Lottes Stoffhase ist weg, und Taro sucht Ersatz. Hast du den echten Hasen entdeckt? Welche Tarotkarte ist deine Katze? Kostenlos auf",
+  "start": ["Ohne ihren Hasen", "kann Lotte nicht schlafen."], "sniff": "schnief",
+  "sock": ["Eine Socke?"], "spoon": ["Ein Löffel?"], "pillow": ["Papas Kissen?"], "no": "Nein.",
+  "think": ["Moment mal …"],
+  "bunny": ["Heute bin ICH", "der Hase."],
+  "sleep": ["Schlaf gut, Lotte."], "stay": ["(Ich bleibe,", "bis es hell wird.)"],
+  "end": ["Welche Tarotkarte", "ist deine Katze?"], "free": "Mach das Quiz, kostenlos"
+ },
+ "en": {
+  "title": "She can’t sleep without her bunny 🐰",
+  "about": "Lotte’s toy bunny is missing, so Taro looks for a replacement. Did you spot the real bunny? Which tarot card is your cat? Free at",
+  "start": ["Lotte can’t sleep", "without her bunny."], "sniff": "sniff",
+  "sock": ["A sock?"], "spoon": ["A spoon?"], "pillow": ["Dad’s pillow?"], "no": "No.",
+  "think": ["Wait a minute …"],
+  "bunny": ["Tonight I am", "the bunny."],
+  "sleep": ["Sleep well, Lotte."], "stay": ["(I’ll stay", "until morning.)"],
+  "end": ["Which tarot card", "is your cat?"], "free": "Take the quiz, it’s free"
+ }
+}

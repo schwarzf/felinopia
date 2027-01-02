@@ -16,7 +16,8 @@ SHARED={'floor':lambda:floor(440),'heart':lambda:heart(0,0,1),'gold':lambda:rays
 out={}
 if story:
     scenes=module.story(words); sprites={}
-    assert abs(sum(s['seconds'] for s in scenes)-24)<.01, f"{film}: Die Szenen dauern {sum(s['seconds'] for s in scenes)} statt 24 Sekunden"
+    length=json.loads((folder/'film.json').read_text())['story'] if (folder/'film.json').exists() else 24
+    assert abs(sum(s['seconds'] for s in scenes)-length)<.01, f"{film}: Die Szenen dauern {sum(s['seconds'] for s in scenes)} statt {length} Sekunden"
     for i,s in enumerate(scenes):
         for j,l in enumerate(s['layers']): l['key']=f's{i}-{j}'; sprites[l['key']]=l.pop('draw')
 else: sprites=module.sprites(words)

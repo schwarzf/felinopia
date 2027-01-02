@@ -19,9 +19,9 @@ const [number, ...languages] = args.filter((arg) => !arg.startsWith('--'));
 const folder = /^\d{4}-/.test(number) ? `data/diary/${number}/` : `video/${number}/`;
 const story = existsSync(new URL(`${folder}short.py`, root));
 const words = JSON.parse(read(`${folder}${story ? 'short' : 'words'}.json`));
-// film.json nur, wenn ein Film anders ist als die Kurzvideos. page: eigene Filmseite, photos: capture.js fotografiert vorher die Website
+// film.json nur, wenn ein Film anders ist als die Kurzvideos. story: Länge der Szenen ohne Abspann, page: eigene Filmseite, photos: capture.js fotografiert vorher die Website
 const has = (file) => existsSync(new URL(folder + file, root));
-const { width: WIDTH, height: HEIGHT, seconds: SECONDS, name: NAME } = { width: 1080, height: 1920, seconds: 30, name: `taro-${number}`, ...(has('film.json') ? JSON.parse(read(`${folder}film.json`)) : {}) };
+const { width: WIDTH, height: HEIGHT, seconds: SECONDS, story: STORY, name: NAME } = { width: 1080, height: 1920, seconds: 30, story: 24, name: `taro-${number}`, ...(has('film.json') ? JSON.parse(read(`${folder}film.json`)) : {}) };
 
 // Abspann der Kurzvideos zum Tagebuch
 const END = {
@@ -42,7 +42,7 @@ const soundOf = ({ meows, rushes }) => {
 };
 
 // Beim Tagebuch miaut die Karte des Tages: in short.json unter „meow“ steht, wann.
-const soundFile = () => (story ? { meows: [...words.meow, 24.9].map((at) => [words.card ?? /^CARD='(.+)'/m.exec(read(`${folder}comic.py`))[1], at, 0.85]), rushes: [] } : JSON.parse(read(`${folder}sound.json`)));
+const soundFile = () => (story ? { meows: [...words.meow, STORY + 0.9].map((at) => [words.card ?? /^CARD='(.+)'/m.exec(read(`${folder}comic.py`))[1], at, 0.85]), rushes: [] } : JSON.parse(read(`${folder}sound.json`)));
 
 const filmOf = (lang) => {
   const sprites = execFileSync('python3', ['video/draw.py', number, lang], { cwd: root, encoding: 'utf8', maxBuffer: 1e8 });

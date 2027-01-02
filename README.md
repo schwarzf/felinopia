@@ -109,6 +109,8 @@ Je Film ein Ordner: `words.json` (Wörter je Sprache), `sprites.py` (Zeichnungen
 
 `video/meme/` ist ein Meme aus dem ersten Kurzvideo (`npm run video meme en`, 14 Sekunden, 4:5): weiße Zeile oben, Adresse nur klein am Rand, kein Abspann.
 
+`video/hase/` ist ein einzelnes Kurzvideo ohne Tagebucheintrag: „Lottes Hase“ (`npm run video hase de en`, 22,5 Sekunden). `film.json` legt dafür Länge und Dauer der Szenen fest. Der echte Hase liegt in den Szenen mit Bett von Anfang an darunter, das Schnurren am Schluss steckt in `music.mp3`.
+
 `video/4/` ist die Kurzfassung des Rundgangs, mit denselben Dateien. `picture()` zeigt dort Karten, die `node video/tour/capture.js de` vorher fotografiert hat.
 
 Der lange Rundgang durch die Website (`npm run video tour de en`, gut drei Minuten, Querformat) liegt in `video/tour/`. `film.json` legt Größe und Länge fest, `capture.js` fotografiert vorher die gebaute Website. Für eine weitere Sprache genügen ihre Wörter in `words.json`. `--keep` nimmt die vorhandenen Aufnahmen.
